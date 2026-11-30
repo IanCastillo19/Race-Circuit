@@ -61,6 +61,38 @@
                 </label>
               </div>
             </fieldset>
+            <div class="selectores-coches">
+              <fieldset id="coche1" class="ajuste-menu selector-coche" data-jugador="1">
+                <legend data-i18n="cocheJ1">Coche J1</legend>
+                <div class="segmentos segmentos-coche">
+                  <label>
+                    <input type="radio" name="coche1" value="clasico" checked />
+                    <span class="segmento"><span data-i18n="clasico">Clásico</span>
+                      <small data-i18n="cocheClasicoAyuda">Prototipo original</small></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="coche1" value="mustang" />
+                    <span class="segmento"><span>Mustang</span>
+                      <small data-i18n="cocheMustangAyuda">Nuevo modelo</small></span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset id="coche2" class="ajuste-menu selector-coche" data-jugador="2" hidden>
+                <legend data-i18n="cocheJ2">Coche J2</legend>
+                <div class="segmentos segmentos-coche">
+                  <label>
+                    <input type="radio" name="coche2" value="clasico" />
+                    <span class="segmento"><span data-i18n="clasico">Clásico</span>
+                      <small data-i18n="cocheClasicoAyuda">Prototipo original</small></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="coche2" value="mustang" checked />
+                    <span class="segmento"><span>Mustang</span>
+                      <small data-i18n="cocheMustangAyuda">Nuevo modelo</small></span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
             <fieldset id="division" class="ajuste-menu" hidden>
               <legend data-i18n="orientacion">Orientación de pantalla</legend>
               <div class="segmentos segmentos-division">
