@@ -4,6 +4,7 @@ import * as THREE from 'three';
 export function clonarConjuntoCoche(origen) {
   const modelo = origen.modelo.clone(true);
   const localizar = (objeto) => {
+    if (!objeto) return null;
     const ruta = [];
     for (let p = objeto; p && p !== origen.modelo; p = p.parent)
       ruta.unshift(p.parent.children.indexOf(p));
@@ -18,8 +19,33 @@ export function clonarConjuntoCoche(origen) {
   return { modelo, delanteras: localizar(origen.delanteras), traseras: localizar(origen.traseras) };
 }
 
+async function cargarCocheCompleto(loader, rutas) {
+  const gltf = await loader.loadAsync(rutas.modelo);
+  const escena = gltf.scene;
+  escena.updateWorldMatrix(true, true);
+  const nombres = rutas.objetos ?? [];
+  const objetos = nombres.map((nombre) => {
+    const coincidencias = [];
+    escena.traverse((objeto) => {
+      if (objeto.name === nombre) coincidencias.push(objeto);
+    });
+    if (coincidencias.length !== 1)
+      throw new Error(
+        `${rutas.modelo}: ${nombre} ${coincidencias.length ? 'está duplicado' : 'no se encuentra'}.`,
+      );
+    return coincidencias[0];
+  });
+  const modelo = new THREE.Group();
+  modelo.name = 'CocheCompleto';
+  for (const objeto of objetos) modelo.attach(objeto);
+  if (new THREE.Box3().setFromObject(modelo, true).isEmpty())
+    throw new Error(`${rutas.modelo} no contiene geometría visible.`);
+  return { modelo, delanteras: null, traseras: null };
+}
+
 // Los tres archivos mantienen las posiciones relativas exportadas en Blender.
 export async function cargarConjuntoCoche(loader, rutas, ajustes) {
+  if (rutas.modelo) return cargarCocheCompleto(loader, rutas);
   const claves = ['chasis', 'ruedasDelanteras', 'ruedasTraseras'];
   const resultados = await Promise.allSettled(
     claves.map((clave) => loader.loadAsync(rutas[clave])),

@@ -5,6 +5,7 @@ export const CONFIG = {
     chasis: './assets/Modelos/modelos_prototipos/Chasis.glb',
     ruedasDelanteras: './assets/Modelos/modelos_prototipos/RuedasD.glb',
     ruedasTraseras: './assets/Modelos/modelos_prototipos/RuedasT.glb',
+    mustang: './assets/Modelos/modelos_prototipos/mustang_texturizado.glb',
     circuito: './assets/Modelos/modelos_prototipos/Circuito.glb',
   },
   coche: {
@@ -69,5 +70,34 @@ export const CONFIG = {
     altura: 6.5,
     mirarDelante: 4,
     suavidad: 7,
+  },
+};
+
+// Los dos coches comparten física y prestaciones. Solo cambia el modelo visual.
+export const COCHES = {
+  clasico: {
+    modelos: {
+      chasis: CONFIG.modelos.chasis,
+      ruedasDelanteras: CONFIG.modelos.ruedasDelanteras,
+      ruedasTraseras: CONFIG.modelos.ruedasTraseras,
+    },
+    ajustes: CONFIG.coche,
+  },
+  mustang: {
+    modelos: {
+      modelo: CONFIG.modelos.mustang,
+      objetos: ['Chasis', 'Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'],
+    },
+    ajustes: {
+      ...CONFIG.coche,
+      giroModeloGrados: 180,
+      piezas: {},
+      ruedas: {
+        delanteraIzquierda: 'Wheel_FL',
+        delanteraDerecha: 'Wheel_FR',
+        traseraIzquierda: 'Wheel_RL',
+        traseraDerecha: 'Wheel_RR',
+      },
+    },
   },
 };

@@ -22,15 +22,18 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
-| `config.js` | Rutas y parámetros generales del coche, pista y cámara |
+| `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
+| `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 
-`config.js` espera `Chasis.glb`, `RuedasD.glb`, `RuedasT.glb` y `Circuito.glb` en `assets/Modelos/modelos_prototipos/`. Las rutas son relativas a `jugar.html`. Los nombres de asfalto y césped se declaran en `CONFIG.cesped`; si cambian los nombres de las superficies, hay que actualizar esa lista. El prototipo requiere ambas superficies incluso al desactivar la penalización de césped; esto se revisará al incorporar los circuitos definitivos.
+`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. `Circuito.glb` y los modelos de ejecución están en `assets/Modelos/modelos_prototipos/`, con rutas relativas a `jugar.html`.
+
+Los nombres de asfalto y césped se declaran en `CONFIG.cesped`; si cambian los nombres de las superficies, hay que actualizar esa lista. El prototipo requiere ambas superficies incluso al desactivar la penalización de césped; esto se revisará al incorporar los circuitos definitivos.
 
 Los checkpoints, la meta y la salida están en `TRAZADO` de `carrera.js`. Las posiciones de nitro están en `nitro.js` y las de rocas y plátanos en `ajustes-juego.js`. Sus coordenadas son locales al circuito y se convierten a coordenadas del mundo al cargar.
 
 ## Flujo de una partida
 
-1. El menú lee modo, orientación, ambiente, obstáculos, sonido e idioma y crea uno o dos jugadores.
+1. El menú lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma y crea uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
 4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al terminar la tercera vuelta se muestran tiempos y resultados.

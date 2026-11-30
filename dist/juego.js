@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { crearFisica } from './fisica.js';
-import { CONFIG } from './config.js';
+import { CONFIG, COCHES } from './config.js';
 import { crearEstado, conduccionEnTerreno } from './movimiento.js';
 import { crearVehiculo } from './vehiculo.js';
 import { cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
@@ -47,12 +47,16 @@ const permitidos = {
   modo: ['1', '2'],
   division: ['vertical', 'horizontal'],
   ambiente: ['costa', 'neon', 'alpino'],
+  coche1: Object.keys(COCHES),
+  coche2: Object.keys(COCHES),
   idioma: ['es', 'ca', 'en'],
 };
 let opciones = {
   modo: '1',
   division: window.innerWidth >= 850 ? 'vertical' : 'horizontal',
   ambiente: 'costa',
+  coche1: 'clasico',
+  coche2: 'mustang',
   objetos: true,
   sonido: false,
   idioma: 'es',
@@ -76,13 +80,14 @@ opciones.idioma = permitidos.idioma.includes(parametros.get('lang'))
   : permitidos.idioma.includes(idiomaAnterior)
     ? idiomaAnterior
     : opciones.idioma;
-for (const k of ['modo', 'ambiente'])
+for (const k of ['modo', 'ambiente', 'coche1', 'coche2'])
   if (permitidos[k].includes(parametros.get(k))) opciones[k] = parametros.get(k);
 for (const k of Object.keys(opciones)) {
   if (typeof opciones[k] === 'boolean') $(k).checked = opciones[k];
   else $(k).querySelector(`input[value="${opciones[k]}"]`).checked = true;
 }
 $('division').hidden = opciones.modo !== '2';
+$('coche2').hidden = opciones.modo !== '2';
 ui.traducir(opciones.idioma);
 $('pantalla-menu').dataset.ambiente = opciones.ambiente;
 
@@ -94,7 +99,7 @@ let fisica,
   renderer,
   orbit,
   circuito,
-  baseCoche,
+  basesCoche = {},
   terreno,
   limite,
   objetos,
@@ -243,31 +248,47 @@ function liberarJugadores() {
   }
   jugadores = [];
 }
+
+function personalizarCarroceria(conjunto, color) {
+  let materialesCarroceria = [];
+  conjunto.modelo.traverse((objeto) => {
+    if (!objeto.isMesh) return;
+    for (const material of Array.isArray(objeto.material) ? objeto.material : [objeto.material])
+      if (material?.color && /carroceria|body/i.test(material.name))
+        materialesCarroceria.push(material);
+  });
+  if (!materialesCarroceria.length) {
+    let carroceria = null, volumen = -1;
+    conjunto.modelo.traverse((objeto) => {
+      if (!objeto.isMesh) return;
+      const tamaño = new THREE.Box3().setFromObject(objeto, true).getSize(new THREE.Vector3()),
+        actual = tamaño.x * tamaño.y * tamaño.z;
+      if (actual > volumen) {
+        volumen = actual;
+        carroceria = objeto;
+      }
+    });
+    materialesCarroceria = carroceria
+      ? Array.isArray(carroceria.material)
+        ? carroceria.material
+        : [carroceria.material]
+      : [];
+  }
+  for (const material of new Set(materialesCarroceria))
+    if (material?.color && Math.max(material.color.r, material.color.g, material.color.b) > 0.12)
+      material.color.set(color);
+}
+
 function prepararJugadores() {
   liberarJugadores();
   const n = Number(opciones.modo);
   for (let i = 0; i < n; i++) {
-    const conjunto = clonarConjuntoCoche(baseCoche),
+    const coche = opciones['coche' + (i + 1)],
+      definicion = COCHES[coche],
+      conjunto = clonarConjuntoCoche(basesCoche[coche]),
       color = AJUSTES.colores[i];
-    let carroceria = null,
-      volumen = -1;
-    conjunto.modelo.children[0].traverse((m) => {
-      if (m.isMesh) {
-        const s = new THREE.Box3().setFromObject(m, true).getSize(new THREE.Vector3()),
-          v = s.x * s.y * s.z;
-        if (v > volumen) {
-          volumen = v;
-          carroceria = m;
-        }
-      }
-    });
-    if (carroceria)
-      for (const mat of Array.isArray(carroceria.material)
-        ? carroceria.material
-        : [carroceria.material])
-        if (mat.color && Math.max(mat.color.r, mat.color.g, mat.color.b) > 0.12)
-          mat.color.set(color);
-    const vehiculo = crearVehiculo(conjunto.modelo, CONFIG.coche, conjunto);
+    personalizarCarroceria(conjunto, color);
+    const vehiculo = crearVehiculo(conjunto.modelo, definicion.ajustes, conjunto);
     vehiculo.actor.name = 'Jugador_' + (i + 1);
     escena.add(vehiculo.actor);
     const sombra = new THREE.Mesh(
@@ -285,6 +306,7 @@ function prepararJugadores() {
       id: i + 1,
       esBot: false,
       color,
+      coche,
       vehiculo,
       sombra,
       camara: new THREE.PerspectiveCamera(65, 1, 0.05, 2500),
@@ -784,6 +806,7 @@ function enlazar() {
   $('pantalla-menu').addEventListener('change', (e) => {
     leerOpciones();
     $('division').hidden = opciones.modo !== '2';
+    $('coche2').hidden = opciones.modo !== '2';
     $('pantalla-menu').dataset.ambiente = opciones.ambiente;
     if (e.target.name === 'idioma') {
       ui.traducir(opciones.idioma);
@@ -900,13 +923,18 @@ async function inicializar() {
       $('estado-carga').textContent = ui.t.cargando + ' ' + cargados + '/' + total;
     };
     const loader = new GLTFLoader(gestor),
+      coches = Object.entries(COCHES),
       resultados = await Promise.all([
         loader.loadAsync(CONFIG.modelos.circuito),
-        cargarConjuntoCoche(loader, CONFIG.modelos, CONFIG.coche),
+        Promise.all(
+          coches.map(([, definicion]) =>
+            cargarConjuntoCoche(loader, definicion.modelos, definicion.ajustes),
+          ),
+        ),
         crearFisica(AJUSTES.pasoFisica),
       ]);
     circuito = resultados[0].scene;
-    baseCoche = resultados[1];
+    basesCoche = Object.fromEntries(coches.map(([id], i) => [id, resultados[1][i]]));
     fisica = resultados[2];
     circuito.scale.multiplyScalar(CONFIG.circuito.escala);
     circuito.rotation.y += (CONFIG.circuito.giroGrados * Math.PI) / 180;
@@ -934,8 +962,10 @@ async function inicializar() {
     $('empezar').textContent = ui.t.empezar;
     $('estado-carga').textContent = ui.t.listo;
     $('lista-modelos').textContent =
-      'Coche: ' +
-      CONFIG.modelos.chasis +
+      'Coches:\n' +
+      coches
+        .map(([id, definicion]) => '  ' + id + ': ' + (definicion.modelos.modelo ?? definicion.modelos.chasis))
+        .join('\n') +
       '\nCircuito: ' +
       CONFIG.modelos.circuito +
       '\nNitro: ' +

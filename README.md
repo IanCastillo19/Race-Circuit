@@ -6,7 +6,7 @@ Juego de carreras arcade 3D para uno o dos jugadores locales, desarrollado por I
 
 La base jugable se integra por milestones. `MS2` contiene el prototipo con pantalla dividida; `T15` añade el cambio manual y `T17` reúne correcciones posteriores. El equipo integrará el trabajo en `main` después de MS3.
 
-El prototipo incluye tres vueltas con checkpoints obligatorios, contrarreloj y récord local, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
+El prototipo incluye tres vueltas con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
 
 Costa, neón y montaña son **ambientes visuales del mismo circuito**. No son tres trazados distintos todavía. El modo de dos jugadores es local; no hay multijugador online ni bots por ahora.
 
@@ -25,7 +25,7 @@ Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el
 | Bajar / subir marcha | Q / E | K / L |
 | Volver al último control | F | Enter |
 
-En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, orientación de pantalla, ambiente, obstáculos, sonido e idioma (ES/CA/EN).
+En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, coche, orientación de pantalla, ambiente, obstáculos, sonido e idioma (ES/CA/EN). En dos jugadores, J1 y J2 eligen su coche de forma independiente.
 
 ## Reglas de carrera y récord
 
@@ -38,6 +38,7 @@ El cronómetro avanza con los pasos de física mientras la carrera está activa.
 - `dist/index.html`, `dist/script.js`, `dist/style.css`, `dist/themes.css`: web e idiomas.
 - `dist/jugar.html`, `dist/juego.js`, `dist/juego.css`, `dist/interfaz.js`: partida, menús y HUD.
 - `dist/carrera.js`, `dist/movimiento.js`, `dist/marchas.js`, `dist/fisica.js`: reglas, conducción y colisiones.
+- `dist/modelos.js`, `dist/vehiculo.js`, `dist/config.js`: catálogo, carga y montaje de los coches.
 - `dist/terreno.js`, `dist/limites.js`, `dist/objetos.js`, `dist/nitro.js`: pista y elementos de carrera.
 - `dist/vendor/`: bibliotecas usadas por el navegador; `dist/assets/`: recursos locales.
 
