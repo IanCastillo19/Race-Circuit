@@ -24,6 +24,14 @@ import {
   ajustarConduccion,
 } from './nitro.js';
 import { crearZonasNitro } from './nitro-modelos.js';
+import {
+  crearDerrape,
+  reiniciarDerrape,
+  cancelarDerrape,
+  actualizarDerrape,
+  ajustarConduccionDerrape,
+} from './derrape.js';
+import { crearEfectosDerrape } from './derrape-efectos.js';
 import { AJUSTES } from './ajustes-juego.js';
 import {
   circuloContraCoche,
@@ -93,6 +101,7 @@ $('pantalla-menu').dataset.ambiente = opciones.ambiente;
 
 const escena = new THREE.Scene();
 escena.background = new THREE.Color('#07111e');
+const efectosDerrape = crearEfectosDerrape(escena);
 const inspeccionCamara = new THREE.PerspectiveCamera(65, 1, 0.05, 2500);
 inspeccionCamara.position.set(0, 80, 90);
 let fisica,
@@ -228,7 +237,8 @@ function colocar(j, pose) {
   j.camaraInmediata = true;
   j.vehiculo.reiniciarRuedas();
   j.distanciaFrame = 0;
-  j.derrape = 0;
+  j.trompo = 0;
+  reiniciarDerrape(j.derrape);
   const y = terreno.alturaEn(pose.x, pose.z);
   fisica.colocar(j, pose, (y ?? 0) + 0.015);
   j.vehiculo.actor.position.set(pose.x, (y ?? 0) + 0.015, pose.z);
@@ -280,6 +290,7 @@ function personalizarCarroceria(conjunto, color) {
 }
 
 function prepararJugadores() {
+  efectosDerrape.limpiar();
   liberarJugadores();
   const n = Number(opciones.modo);
   for (let i = 0; i < n; i++) {
@@ -318,7 +329,8 @@ function prepararJugadores() {
       aturdimiento: 0,
       recuperando: 0,
       fantasma: 0,
-      derrape: 0,
+      trompo: 0,
+      derrape: crearDerrape(CONFIG.derrape, definicion.derrape),
       cesped: 0,
       malSentido: false,
       golpe: 0,
@@ -405,6 +417,7 @@ function salida() {
 function pausar() {
   if (!['corriendo', 'cuenta'].includes(partida.fase)) return;
   partida.previa = partida.fase;
+  jugadores.forEach((j) => cancelarDerrape(j.derrape));
   partida.fase = 'pausa';
   teclas.clear();
   audio.actualizar([], false);
@@ -483,9 +496,10 @@ function entradaJugador(j) {
           }
         : flechas;
   for (const [fisica, logica] of Object.entries(mapa)) if (teclas.has(fisica)) e.add(logica);
-  if (j.derrape > 0) return new Set();
+  if (teclas.has(j.id === 1 ? 'ShiftLeft' : 'ShiftRight')) e.add('Derrape');
+  if (j.trompo > 0) return new Set();
   if (e.has('KeyS')) e.delete('KeyW');
-  else if (j.nitro.restante > 0 && j.estado.velocidad >= 0) e.add('KeyW');
+  else if ((j.nitro.restante > 0 || j.derrape.impulso > 0) && j.estado.velocidad >= 0) e.add('KeyW');
   return e;
 }
 function guardarControl(j, puerta) {
@@ -499,6 +513,7 @@ function guardarControl(j, puerta) {
 function retirarCocheTerminado(j) {
   j.estado.velocidad = 0;
   j.nitro.restante = 0;
+  reiniciarDerrape(j.derrape);
   j.distanciaFrame = 0;
   j.vehiculo.actor.visible = false;
   j.sombra.visible = false;
@@ -516,27 +531,38 @@ function paso(dt) {
     j.golpe = Math.max(0, j.golpe - dt);
     j.fantasma = Math.max(0, j.fantasma - dt);
     j.recuperando = Math.max(0, j.recuperando - dt);
-    j.derrape = Math.max(0, j.derrape - dt);
+    j.trompo = Math.max(0, j.trompo - dt);
     j.cesped = terreno.porcentajeCesped(j.estado, j.puntos);
+    const entrada = entradaJugador(j);
+    const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
+    const eventoDerrape = actualizarDerrape(j.derrape, entrada, j.estado, dt, {
+      bloqueado: inmovil || j.golpe > 0 || j.trompo > 0,
+      fueraPista: j.cesped > 0,
+    });
+    if (eventoDerrape.iniciado) audio.efecto('derrape');
+    if (eventoDerrape.miniturbo) audio.efecto('miniturbo');
     const mejorada = ajustarConduccion(CONFIG.conduccion, j.estado.velocidad, j.nitro);
-    const ajustes = conduccionEnTerreno(mejorada, CONFIG.cesped, j.cesped);
+    const conMiniturbo = ajustarConduccionDerrape(mejorada, j.derrape);
+    const ajustes = conduccionEnTerreno(conMiniturbo, CONFIG.cesped, j.cesped);
     j.limiteHud = j.estado.velocidad < 0
       ? ajustes.velocidadMarchaAtras
       : limiteMarcha(j.estado, ajustes.velocidadMaxima);
-    const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
     j.aturdimiento = Math.max(0, j.aturdimiento - dt);
-    fisica.conducir(j, entradaJugador(j), ajustes, (terreno.alturaEn(j.estado.x, j.estado.z) ?? 0) + .015, inmovil);
+    fisica.conducir(j, entrada, ajustes, (terreno.alturaEn(j.estado.x, j.estado.z) ?? 0) + .015, inmovil);
     j.penalizacionSalida = Math.max(0, j.penalizacionSalida - dt);
   }
   fisica.paso((a, b) => {
+    if (a) cancelarDerrape(a.derrape);
+    if (b) cancelarDerrape(b.derrape);
     if (a?.golpe || b?.golpe) return;
     audio.efecto('golpe');
     if (a) a.golpe = .6;
     if (b) b.golpe = .6;
   }, j => {
     j.aturdimiento = AJUSTES.aturdimientoRocaSegundos;
-    j.derrape = 0;
+    j.trompo = 0;
     j.nitro.restante = 0;
+    cancelarDerrape(j.derrape);
     audio.efecto('golpe');
   });
   for (const j of jugadores) {
@@ -555,14 +581,15 @@ function paso(dt) {
       )
     )
       audio.efecto('nitro');
-    if (opciones.objetos && j.fantasma === 0 && j.derrape === 0) {
+    if (opciones.objetos && j.fantasma === 0 && j.trompo === 0) {
       const b = fisica.platanoEn(j);
       if (b) {
         b.recarga = AJUSTES.recargaPlatano;
         b.modelo.visible = false;
-        j.derrape = AJUSTES.duracionPlatano;
+        j.trompo = AJUSTES.duracionPlatano;
         j.estado.velocidad *= 0.45;
         j.nitro.restante = 0;
+        cancelarDerrape(j.derrape);
         audio.efecto('platano');
       }
     }
@@ -612,7 +639,7 @@ function actualizarVisuales(dt) {
     if (j.carrera.fase === 'terminada') continue;
     const y = terreno.alturaEn(j.estado.x, j.estado.z) ?? j.vehiculo.actor.position.y - 0.015;
     j.vehiculo.actor.position.set(j.estado.x, y + 0.015, j.estado.z);
-    const giro = j.derrape > 0 ? (1 - j.derrape / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
+    const giro = j.trompo > 0 ? (1 - j.trompo / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
     j.vehiculo.actor.rotation.y = j.estado.rumbo + giro;
     j.vehiculo.actor.visible = j.fantasma === 0 || Math.floor(performance.now() / 120) % 2 === 0;
     j.vehiculo.actualizarRuedas(j.distanciaFrame, j.estado.direccion);
@@ -620,7 +647,8 @@ function actualizarVisuales(dt) {
     j.sombra.position.set(j.estado.x, y + 0.025, j.estado.z);
     j.sombra.scale.set(1, 1.6, 1);
     j.sombra.rotation.z = -j.estado.rumbo;
-    const extra = j.nitro.restante > 0 ? 1.12 : 1;
+    const conImpulso = j.nitro.restante > 0 || j.derrape.impulso > 0;
+    const extra = conImpulso ? 1.12 : 1;
     const destino = new THREE.Vector3(
       j.estado.x + Math.sin(j.estado.rumbo) * CONFIG.camara.distancia * extra,
       y + CONFIG.camara.altura,
@@ -636,8 +664,9 @@ function actualizarVisuales(dt) {
     j.objetivoSuave.lerp(objetivo, t);
     j.camara.lookAt(j.objetivoSuave);
     j.camaraInmediata = false;
-    j.camara.fov += ((j.nitro.restante > 0 ? 72 : 65) - j.camara.fov) * (1 - Math.exp(-4 * dt));
+    j.camara.fov += ((conImpulso ? 72 : 65) - j.camara.fov) * (1 - Math.exp(-4 * dt));
   }
+  efectosDerrape.actualizar(jugadores, dt, (x, z) => terreno.alturaEn(x, z));
   nitroVisual?.actualizar({ zonas: compartidas });
   senales?.actualizar(jugadores.filter((j) => j.carrera.fase !== 'terminada'));
   ui.pintar(jugadores);
@@ -833,6 +862,8 @@ function enlazar() {
         'ArrowDown',
         'ArrowLeft',
         'ArrowRight',
+        'ShiftLeft',
+        'ShiftRight',
         'Space',
         'Enter',
       ].includes(e.code)

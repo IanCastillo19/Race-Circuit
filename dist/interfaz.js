@@ -37,8 +37,8 @@ export const TEXTOS = {
     idioma: 'Idioma',
     cargando: 'Cargando modelos…',
     empezar: 'EMPEZAR CARRERA →',
-    controlesJ1: 'WASD · Q/E −/+ · F para recolocarte',
-    controlesJ2: 'Flechas · K/L −/+ · Enter para recolocarte',
+    controlesJ1: 'WASD · Q/E −/+ · Shift izq. derrape · F recoloca',
+    controlesJ2: 'Flechas · K/L −/+ · Shift der. derrape · Enter recoloca',
     modelos: 'Modelos y ajustes',
     ajustarInicio:
       'En Ver circuito, Mayús + clic prueba otra salida para J1. Desactiva el récord de esa sesión.',
@@ -66,7 +66,9 @@ export const TEXTOS = {
     asfalto: 'Asfalto',
     cesped: 'Césped',
     recolocar: 'Recolocar',
-    derrape: '¡Cuidado con el plátano!',
+    platano: '¡Cuidado con el plátano!',
+    derrapeNombre: 'DERRAPE',
+    miniturbo: 'MINITURBO',
     recuperando: 'Recolocando…',
     sentido: 'Sentido contrario',
     completada: '¡CARRERA COMPLETADA!',
@@ -122,8 +124,8 @@ export const TEXTOS = {
     idioma: 'Idioma',
     cargando: 'Carregant models…',
     empezar: 'COMENÇAR CURSA →',
-    controlesJ1: 'WASD · Q/E −/+ · F per recol·locar-te',
-    controlesJ2: 'Fletxes · K/L −/+ · Retorn per recol·locar-te',
+    controlesJ1: 'WASD · Q/E −/+ · Maj. esq. derrapatge · F recol·loca',
+    controlesJ2: 'Fletxes · K/L −/+ · Maj. dreta derrapatge · Retorn recol·loca',
     modelos: 'Models i ajustos',
     ajustarInicio:
       'A Veure circuit, Majúscules + clic prova una altra sortida per a J1. Desactiva el rècord de la sessió.',
@@ -151,7 +153,9 @@ export const TEXTOS = {
     asfalto: 'Asfalt',
     cesped: 'Gespa',
     recolocar: 'Recol·locar',
-    derrape: 'Compte amb el plàtan!',
+    platano: 'Compte amb el plàtan!',
+    derrapeNombre: 'DERRAPATGE',
+    miniturbo: 'MINITURBO',
     recuperando: 'Recol·locant…',
     sentido: 'Sentit contrari',
     completada: 'CURSA COMPLETADA!',
@@ -207,8 +211,8 @@ export const TEXTOS = {
     idioma: 'Language',
     cargando: 'Loading models…',
     empezar: 'START RACE →',
-    controlesJ1: 'WASD · Q/E −/+ · F to recover',
-    controlesJ2: 'Arrow keys · K/L −/+ · Enter to recover',
+    controlesJ1: 'WASD · Q/E −/+ · Left Shift drift · F recover',
+    controlesJ2: 'Arrow keys · K/L −/+ · Right Shift drift · Enter recover',
     modelos: 'Models and settings',
     ajustarInicio:
       'In Track view, Shift + click tests a different start for P1. Personal best saving is disabled for that session.',
@@ -236,7 +240,9 @@ export const TEXTOS = {
     asfalto: 'Road',
     cesped: 'Grass',
     recolocar: 'Recover',
-    derrape: 'Watch out for the banana!',
+    platano: 'Watch out for the banana!',
+    derrapeNombre: 'DRIFT',
+    miniturbo: 'MINI-TURBO',
     recuperando: 'Recovering…',
     sentido: 'Wrong way',
     completada: 'RACE COMPLETE!',
@@ -351,7 +357,9 @@ export function crearInterfaz() {
           <div class="dial-lectura"><small>KM/H</small><strong data-ref="velocidad">0</strong>
             <span class="dial-auto">MAN <b data-ref="marcha">N</b></span></div>
         </div>
-        <div class="motor-panel"><span data-ref="motor"></span><div class="rpm-barra"><i data-ref="rpm"></i></div></div><div class="hud-efecto"><span data-ref="efecto"></span><div class="barra-nitro"><span data-ref="nitro"></span></div></div></div>
+        <div class="motor-panel"><span data-ref="motor"></span><div class="rpm-barra"><i data-ref="rpm"></i></div></div>
+        <div class="hud-efecto"><span data-ref="efecto"></span><div class="barra-nitro"><span data-ref="nitro"></span></div></div>
+        <div class="hud-derrape" data-ref="derrapePanel"><span data-ref="derrapeTexto"></span><div class="barra-derrape"><i data-ref="derrapeCarga"></i></div></div></div>
         <button class="recolocar" data-ref="recolocar" data-jugador="${j.id}" type="button"><kbd>${i ? '↵' : 'F'}</kbd> <span data-i18n="recolocar"></span></button>
         <p class="hud-aviso" data-ref="aviso" hidden></p>
         <div class="hud-finalizado" data-ref="finalizado" hidden aria-live="polite">
@@ -410,14 +418,26 @@ export function crearInterfaz() {
       if (!contenedor.hidden) mapa?.pintar(r.ctx, j, jugadores);
       poner(
         r.efecto,
-        j.nitro.restante > 0
-          ? 'NITRO · ' + j.nitro.restante.toFixed(1) + ' s'
-          : j.cesped > 0
-            ? t.cesped
-            : t.asfalto,
+        j.derrape.impulso > 0
+          ? t.miniturbo + ' · ' + j.derrape.impulso.toFixed(1) + ' s'
+          : j.nitro.restante > 0
+            ? 'NITRO · ' + j.nitro.restante.toFixed(1) + ' s'
+            : j.cesped > 0
+              ? t.cesped
+              : t.asfalto,
       );
       r.nitro.style.width =
         Math.min(100, (j.nitro.restante / Math.max(0.001, j.nitro.config.duracion)) * 100) + '%';
+      const nivelDerrape = j.derrape.nivel || j.derrape.nivelImpulso;
+      const colorDerrape = nivelDerrape
+        ? j.derrape.config.niveles[nivelDerrape - 1].color
+        : '#ffffff66';
+      poner(r.derrapeTexto, j.derrape.impulso > 0 ? t.miniturbo : t.derrapeNombre);
+      r.derrapeCarga.style.width =
+        Math.min(100, (j.derrape.carga / Math.max(0.001, j.derrape.config.cargaMaxima)) * 100) + '%';
+      r.derrapePanel.style.setProperty('--color-derrape', colorDerrape);
+      r.derrapePanel.dataset.nivel = String(nivelDerrape);
+      r.derrapePanel.classList.toggle('activo', j.derrape.activo || j.derrape.impulso > 0);
       r.recolocar.classList.toggle('control-pendiente', c.controlOmitido);
       const aviso = j.aturdimiento > 0
         ? t.golpeRoca + ' · ' + j.aturdimiento.toFixed(1) + ' s'
@@ -427,8 +447,8 @@ export function crearInterfaz() {
           ? t.recuperando + ' ' + j.recuperando.toFixed(1) + ' s'
           : c.controlOmitido ? t.omitido
           : j.cesped >= .5 ? t.volverAsfalto
-          : j.derrape > 0
-            ? t.derrape
+          : j.trompo > 0
+            ? t.platano
             : j.malSentido
               ? t.sentido
               : '';

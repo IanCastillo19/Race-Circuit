@@ -71,11 +71,23 @@ export async function crearFisica(dt) {
     const pos = b.translation();
     if (Math.abs(altura - pos.y) > .002) b.setTranslation({ ...pos, y: altura }, true);
     const objetivo = { ...e };
-    avanzar(objetivo, entrada, dt, ajustes, j.vehiculo.distanciaEjes);
+    const derrapando = j.derrape?.activo;
+    const factorGiro = derrapando ? j.derrape.ajustes.factorGiro : 1;
+    avanzar(objetivo, entrada, dt, ajustes, j.vehiculo.distanciaEjes / factorGiro);
     e.direccion = objetivo.direccion;
     const s = Math.sin(e.rumbo), c = Math.cos(e.rumbo), vel = b.linvel();
-    // Los impactos laterales se disipan por agarre, sin borrar el empujón del rival.
-    const lateral = (vel.x * c - vel.z * s) * Math.exp(-8 * dt);
+    // En derrape se conserva y genera velocidad lateral. Al soltar, el agarre la recupera.
+    const lateralActual = vel.x * c - vel.z * s;
+    let lateral;
+    if (derrapando) {
+      const giro = Number(entrada.has('KeyA')) - Number(entrada.has('KeyD'));
+      const lateralObjetivo =
+        giro * Math.abs(objetivo.velocidad) * j.derrape.ajustes.deslizamiento;
+      const respuesta = 1 - Math.exp(-j.derrape.ajustes.agarreLateral * dt);
+      lateral = lateralActual + (lateralObjetivo - lateralActual) * respuesta;
+    } else {
+      lateral = lateralActual * Math.exp(-8 * dt);
+    }
     b.setLinvel({ x: -s * objetivo.velocidad + c * lateral, y: 0,
       z: -c * objetivo.velocidad - s * lateral }, true);
     const giroImpacto = (b.angvel().y - f.giroMotor) * Math.exp(-7 * dt);

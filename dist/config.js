@@ -56,6 +56,15 @@ export const CONFIG = {
     giroMaximoGrados: 30,
     respuestaDireccion: 9,
   },
+  derrape: {
+    velocidadMinima: 40 / 3.6,
+    cargaMaxima: 2.4,
+    niveles: [
+      { carga: 0.65, duracion: 0.55, factorVelocidad: 1.04, factorAceleracion: 1.45, color: '#45dfff' },
+      { carga: 1.35, duracion: 0.9, factorVelocidad: 1.08, factorAceleracion: 1.7, color: '#ffd84a' },
+      { carga: 2.2, duracion: 1.25, factorVelocidad: 1.12, factorAceleracion: 1.95, color: '#b66cff' },
+    ],
+  },
   cesped: {
     activo: true,
     nombresCesped: ['Plane002'], // Malla verde del Circuito.glb actual.
@@ -73,7 +82,7 @@ export const CONFIG = {
   },
 };
 
-// Los dos coches comparten física y prestaciones. Solo cambia el modelo visual.
+// Cada coche puede ajustar su respuesta de derrape sin cambiar la conducción base.
 export const COCHES = {
   clasico: {
     modelos: {
@@ -82,6 +91,13 @@ export const COCHES = {
       ruedasTraseras: CONFIG.modelos.ruedasTraseras,
     },
     ajustes: CONFIG.coche,
+    derrape: {
+      factorGiro: 1.2,
+      agarreLateral: 3.2,
+      deslizamiento: 0.18,
+      factorCarga: 1,
+      factorImpulso: 0.96,
+    },
   },
   mustang: {
     modelos: {
@@ -98,6 +114,13 @@ export const COCHES = {
         traseraIzquierda: 'Wheel_RL',
         traseraDerecha: 'Wheel_RR',
       },
+    },
+    derrape: {
+      factorGiro: 1.38,
+      agarreLateral: 2.15,
+      deslizamiento: 0.27,
+      factorCarga: 1.18,
+      factorImpulso: 1.08,
     },
   },
 };
