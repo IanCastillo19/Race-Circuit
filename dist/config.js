@@ -60,9 +60,9 @@ export const CONFIG = {
     velocidadMinima: 40 / 3.6,
     cargaMaxima: 1.05,
     niveles: [
-      { carga: 0.28, duracion: 0.32, factorVelocidad: 1.02, factorAceleracion: 1.22, color: '#45dfff' },
-      { carga: 0.58, duracion: 0.5, factorVelocidad: 1.04, factorAceleracion: 1.36, color: '#ffd84a' },
-      { carga: 0.95, duracion: 0.68, factorVelocidad: 1.06, factorAceleracion: 1.5, color: '#b66cff' },
+      { carga: 0.28, duracion: 0.55, factorVelocidad: 1.14, factorAceleracion: 1.65, color: '#45dfff' },
+      { carga: 0.58, duracion: 0.8, factorVelocidad: 1.19, factorAceleracion: 1.9, color: '#ffd84a' },
+      { carga: 0.95, duracion: 1.05, factorVelocidad: 1.24, factorAceleracion: 2.15, color: '#b66cff' },
     ],
   },
   cesped: {
