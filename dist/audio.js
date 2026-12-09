@@ -2,6 +2,7 @@ export function crearAudio() {
   let contexto = null,
     maestro = null,
     motores = [],
+    chirridos = [],
     habilitado = false;
   async function activar(valor) {
     habilitado = valor;
@@ -22,6 +23,15 @@ export function crearAudio() {
           gain.connect(maestro);
           osc.start();
           motores.push({ osc, gain });
+          const roce = contexto.createOscillator(),
+            roceGain = contexto.createGain();
+          roce.type = 'triangle';
+          roce.frequency.value = 165;
+          roceGain.gain.value = 0;
+          roce.connect(roceGain);
+          roceGain.connect(maestro);
+          roce.start();
+          chirridos.push({ osc: roce, gain: roceGain });
         }
       }
       if (valor && contexto.state === 'suspended') await contexto.resume();
@@ -47,6 +57,19 @@ export function crearAudio() {
         0.06,
       ),
     );
+    chirridos.forEach((roce, i) => {
+      const jugador = jugadores[i];
+      roce.osc.frequency.setTargetAtTime(
+        145 + Math.abs(jugador?.estado.velocidad ?? 0) * 3,
+        contexto.currentTime,
+        0.05,
+      );
+      roce.gain.gain.setTargetAtTime(
+        habilitado && corriendo && jugador?.derrape?.activo ? 0.022 : 0,
+        contexto.currentTime,
+        0.04,
+      );
+    });
   }
   function efecto(tipo) {
     if (!contexto || !habilitado) return;
@@ -60,11 +83,13 @@ export function crearAudio() {
       platano: 230,
       victoria: 990,
       recuperar: 390,
+      derrape: 310,
+      miniturbo: 1250,
     };
     const osc = contexto.createOscillator(),
       gain = contexto.createGain(),
       ahora = contexto.currentTime;
-    osc.type = tipo === 'golpe' ? 'triangle' : 'sine';
+    osc.type = tipo === 'golpe' || tipo === 'derrape' ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(frecuencias[tipo] ?? 440, ahora);
     osc.frequency.exponentialRampToValueAtTime(
       tipo === 'victoria' ? 1480 : Math.max(50, (frecuencias[tipo] ?? 440) * 0.65),

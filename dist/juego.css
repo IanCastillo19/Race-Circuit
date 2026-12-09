@@ -757,6 +757,42 @@ h1,
 .hud-efecto { min-width: 72px; }
 .barra-nitro { width: 22px; height: 3px; background: #ffffff50; }
 .barra-nitro span { height: 100%; display: block; background: var(--jugador); }
+.hud-derrape {
+  --color-derrape: #ffffff66;
+  min-width: 92px;
+  padding: 3px 7px;
+  display: grid;
+  gap: 3px;
+  color: #dce8ee;
+  background: #091827bf;
+  font: 700 clamp(8px, .75cqw, 11px)/1 Arial, sans-serif;
+  letter-spacing: .06em;
+  text-align: center;
+  opacity: .72;
+  transition: opacity .12s, filter .12s;
+}
+.hud-derrape.activo {
+  color: var(--color-derrape);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--color-derrape));
+}
+.barra-derrape {
+  width: 78px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 32%, #07111e 32% 35%, transparent 35% 66%, #07111e 66% 69%, transparent 69%),
+    #ffffff32;
+}
+.barra-derrape i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-derrape);
+  box-shadow: 0 0 6px var(--color-derrape);
+  transition: width .04s linear, background .1s;
+}
 .recolocar {
   position: absolute; bottom: var(--margen); left: 50%; transform: translateX(-50%);
   pointer-events: auto; background: #091827a8; border: 1px solid #ffffff50; border-radius: 3px;
