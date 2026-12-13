@@ -36,14 +36,14 @@ Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y 
 1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
-4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al terminar la tercera vuelta se muestran tiempos y resultados.
+4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo ofrece de una a tres vueltas y propone un sprint de una vuelta en solitario.
 5. `F` o `Enter` devuelve al último control validado con una penalización e inmunidad breve. `R` reinicia toda la carrera.
 
-El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que cruza la meta en la tercera vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
+El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que completa la última vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
 
 ## Cambio manual y controles
 
-J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped.
+J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped. En asfalto, el derrape acompaña el giro para conservar mejor el avance. Al soltar Shift con carga, el miniturbo dura entre 0,85 y 1,8 s de base según el nivel, ajustado por coche.
 
 ## Diagnóstico y validación
 

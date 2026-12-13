@@ -12,7 +12,10 @@ export const TEXTOS = {
     volverAsfalto: 'Vuelve al asfalto',
     golpeRoca: 'Golpe con una roca',
 
+    unaVuelta: 'UNA VUELTA.',
+    dosVueltas: 'DOS VUELTAS.',
     tresVueltas: 'TRES VUELTAS.',
+    distanciaCarrera: 'Vueltas',
     aFondo: 'A FONDO.',
     intro: 'Turbos, obstáculos y curvas. Mejora tu marca o reta a alguien a tu lado.',
     local: '1–2 JUGADORES · LOCAL',
@@ -101,7 +104,10 @@ export const TEXTOS = {
     volverAsfalto: 'Torna a l’asfalt',
     golpeRoca: 'Cop amb una roca',
 
+    unaVuelta: 'UNA VOLTA.',
+    dosVueltas: 'DUES VOLTES.',
     tresVueltas: 'TRES VOLTES.',
+    distanciaCarrera: 'Voltes',
     aFondo: 'A FONS.',
     intro: 'Turbos, obstacles i revolts. Millora la teva marca o desafia algú al teu costat.',
     local: '1–2 JUGADORS · LOCAL',
@@ -190,7 +196,10 @@ export const TEXTOS = {
     volverAsfalto: 'Return to the road',
     golpeRoca: 'Rock hit',
 
+    unaVuelta: 'ONE LAP.',
+    dosVueltas: 'TWO LAPS.',
     tresVueltas: 'THREE LAPS.',
+    distanciaCarrera: 'Laps',
     aFondo: 'FULL THROTTLE.',
     intro: 'Boost pads, obstacles and corners. Beat your best or challenge someone beside you.',
     local: '1–2 PLAYERS · LOCAL',

@@ -59,6 +59,7 @@ const permitidos = {
   coche2: Object.keys(COCHES),
   idioma: ['es', 'ca', 'en'],
 };
+const vueltasCostaTurbo = {};
 let opciones = {
   modo: '1',
   pista: 'prototipo',
@@ -72,11 +73,16 @@ let opciones = {
 };
 try {
   const prev = JSON.parse(localStorage.getItem('race-circuit-ajustes-v2'));
-  if (prev && typeof prev === 'object')
+  if (prev && typeof prev === 'object') {
     for (const k of Object.keys(opciones)) {
       if (permitidos[k]?.includes(prev[k]) || (!permitidos[k] && typeof prev[k] === 'boolean'))
         opciones[k] = prev[k];
     }
+    for (const modo of permitidos.modo) {
+      const vueltas = prev.vueltasCostaTurbo?.[modo];
+      if ([1, 2, 3].includes(vueltas)) vueltasCostaTurbo[modo] = vueltas;
+    }
+  }
 } catch {
   /* Almacenamiento opcional. */
 }
@@ -144,7 +150,7 @@ function mensaje(texto) {
 }
 function guardarOpciones() {
   try {
-    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify(opciones));
+    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify({ ...opciones, vueltasCostaTurbo }));
     localStorage.setItem('race-circuit-language', opciones.idioma);
   } catch {
     /* El juego sigue funcionando. */
@@ -155,39 +161,44 @@ function leerOpciones() {
     opciones[k] = typeof opciones[k] === 'boolean' ? $(k).checked : $(k).querySelector(':checked').value;
   guardarOpciones();
 }
+function numeroVueltas(trazado) {
+  if (!trazado.vueltasSolo) return trazado.vueltas;
+  return vueltasCostaTurbo[opciones.modo] ?? (opciones.modo === '1' ? trazado.vueltasSolo : trazado.vueltas);
+}
 function pintarOpcionesMenu() {
   $('division').hidden = opciones.modo !== '2';
   $('coche2').hidden = opciones.modo !== '2';
-  const tieneAmbientes = PISTAS[opciones.pista].ambientes;
-  $('ambiente').hidden = !tieneAmbientes;
-  $('pantalla-menu').dataset.ambiente = tieneAmbientes ? opciones.ambiente : 'costa';
+  const { ambientes, trazado } = PISTAS[opciones.pista];
+  $('ambiente').hidden = !ambientes;
+  $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : 'costa';
+  const vueltas = numeroVueltas(trazado);
+  $('vueltas').hidden = !trazado.vueltasSolo;
+  $('vueltas').querySelector('[value="' + vueltas + '"]').checked = true;
+  const lema = $('lema-vueltas');
+  lema.dataset.i18n = ['unaVuelta', 'dosVueltas', 'tresVueltas'][vueltas - 1];
+  lema.textContent = ui.t[lema.dataset.i18n];
 }
-function claveRecord(trazado = pistaActiva.trazado, conObjetos = opciones.objetos) {
+function claveRecord(trazado, vueltas) {
   return (
     'race-circuit-record:manual-v1:solo:' +
     trazado.id +
     ':' +
-    trazado.vueltas +
+    vueltas +
     ':' +
-    (conObjetos ? 'objetos' : 'libre')
+    (opciones.objetos ? 'objetos' : 'libre')
   );
 }
-function leerRecord() {
+function leerRecord(trazado) {
   try {
-    return leerMarca(localStorage, claveRecord());
+    return leerMarca(localStorage, claveRecord(trazado, numeroVueltas(trazado)));
   } catch {
     return null;
   }
 }
 function pintarMarcaMenu() {
   const e = $('marca-menu');
-  e.hidden = $('modo').querySelector(':checked').value !== '1';
-  const trazado = PISTAS[$('pista').querySelector(':checked').value].trazado;
-  const clave = claveRecord(trazado, $('objetos').checked);
-  let n = null;
-  try {
-    n = leerMarca(localStorage, clave);
-  } catch {}
+  e.hidden = opciones.modo !== '1';
+  const n = leerRecord(PISTAS[opciones.pista].trazado);
   e.textContent = ui.t.record + ': ' + (n === null ? ui.t.sinRecord : formatearTiempo(n));
 }
 
@@ -329,7 +340,7 @@ function prepararJugadores() {
       camara: new THREE.PerspectiveCamera(65, 1, 0.05, 2500),
       objetivoSuave: new THREE.Vector3(),
       nitro: crearNitro(nitroVisual.zonas, pistaActiva.nitro),
-      carrera: crearCarrera(puertas, pistaActiva.trazado.vueltas, 0),
+      carrera: crearCarrera(puertas, numeroVueltas(pistaActiva.trazado), 0),
       puntos: vehiculo.ruedas.map((r) => ({ x: r.centro.x, z: r.centro.z })),
       penalizacionSalida: 0,
       aturdimiento: 0,
@@ -384,7 +395,7 @@ async function iniciarPartida() {
     for (const t of aceleradoresPulsados) teclas.add(t);
     $('cuenta-texto').textContent = String(Math.ceil(partida.cuenta));
     segundoCuenta = 0;
-    recordAnterior = leerRecord();
+    recordAnterior = leerRecord(pistaActiva.trazado);
     nuevoRecord = false;
     document.querySelector('.resultado-tarjeta').classList.remove('ganador');
     objetos.grupo.visible = opciones.objetos;
@@ -632,7 +643,7 @@ function paso(dt) {
       try {
         nuevoRecord = guardarMarca(
           localStorage,
-          claveRecord(),
+          claveRecord(pistaActiva.trazado, jugadores[0].carrera.vueltas),
           jugadores[0].carrera.tiempo,
         ).mejorado;
       } catch {}
@@ -842,6 +853,7 @@ function enlazar() {
     pintarPantallas();
   });
   $('pantalla-menu').addEventListener('change', (e) => {
+    if (e.target.name === 'vueltas') vueltasCostaTurbo[opciones.modo] = Number(e.target.value);
     leerOpciones();
     pintarOpcionesMenu();
     if (e.target.name === 'idioma') {

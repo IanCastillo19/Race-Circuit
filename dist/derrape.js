@@ -14,6 +14,7 @@ export function crearDerrape(config, ajustes) {
     nivel: 0,
     impulso: 0,
     nivelImpulso: 0,
+    tiempoSinGiro: 0,
   };
 }
 
@@ -24,6 +25,7 @@ export function reiniciarDerrape(derrape) {
     nivel: 0,
     impulso: 0,
     nivelImpulso: 0,
+    tiempoSinGiro: 0,
   });
 }
 
@@ -60,6 +62,7 @@ export function actualizarDerrape(derrape, entrada, estado, dt, condiciones = {}
   if (puedeEmpezar) {
     resultado.iniciado = !derrape.activo;
     derrape.activo = true;
+    derrape.tiempoSinGiro = 0;
     const factorVelocidad = Math.min(1.45, velocidad / derrape.config.velocidadMinima);
     derrape.carga = Math.min(
       derrape.config.cargaMaxima,
@@ -71,6 +74,11 @@ export function actualizarDerrape(derrape, entrada, estado, dt, condiciones = {}
 
   if (!derrape.activo) return resultado;
 
+  if (pulsado && giro === 0 && entrada.has('KeyW')) {
+    derrape.tiempoSinGiro += dt;
+    if (derrape.tiempoSinGiro < derrape.config.toleranciaSinGiro) return resultado;
+  }
+
   if (!pulsado && derrape.nivel > 0) {
     const mejora = derrape.config.niveles[derrape.nivel - 1];
     derrape.impulso = mejora.duracion * derrape.ajustes.factorImpulso;
@@ -80,6 +88,7 @@ export function actualizarDerrape(derrape, entrada, estado, dt, condiciones = {}
     resultado.cancelado = true;
   }
   derrape.activo = false;
+  derrape.tiempoSinGiro = 0;
   derrape.carga = 0;
   derrape.nivel = 0;
   return resultado;

@@ -59,10 +59,12 @@ export const CONFIG = {
   derrape: {
     velocidadMinima: 40 / 3.6,
     cargaMaxima: 1.05,
+    seguimientoRumbo: 0.72,
+    toleranciaSinGiro: 0.18,
     niveles: [
-      { carga: 0.28, duracion: 0.55, factorVelocidad: 1.14, factorAceleracion: 1.65, color: '#45dfff' },
-      { carga: 0.58, duracion: 0.8, factorVelocidad: 1.19, factorAceleracion: 1.9, color: '#ffd84a' },
-      { carga: 0.95, duracion: 1.05, factorVelocidad: 1.24, factorAceleracion: 2.15, color: '#b66cff' },
+      { carga: 0.28, duracion: 0.85, factorVelocidad: 1.18, factorAceleracion: 1.85, color: '#45dfff' },
+      { carga: 0.58, duracion: 1.3, factorVelocidad: 1.26, factorAceleracion: 2.2, color: '#ffd84a' },
+      { carga: 0.95, duracion: 1.8, factorVelocidad: 1.34, factorAceleracion: 2.65, color: '#b66cff' },
     ],
   },
   cesped: {
