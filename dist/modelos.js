@@ -1,5 +1,38 @@
 import * as THREE from 'three';
 
+export function agruparPalmeras(circuito) {
+  circuito.updateWorldMatrix(true, true);
+  const grupos = new Map();
+  for (const palmera of circuito.children) {
+    if (!palmera.name.startsWith('Palmera_')) continue;
+    // Lotes por zona para que el motor pueda descartar los árboles fuera de cámara.
+    const x = Math.floor(palmera.position.x / 160);
+    const z = Math.floor(palmera.position.z / 160);
+    palmera.traverse((m) => {
+      if (!m.isMesh || m.isSkinnedMesh || Array.isArray(m.material)) return;
+      const clave = [x, z, m.geometry.uuid, m.material.uuid].join(':');
+      if (!grupos.has(clave)) grupos.set(clave, []);
+      grupos.get(clave).push(m);
+    });
+  }
+
+  const inversa = circuito.matrixWorld.clone().invert();
+  const matriz = new THREE.Matrix4();
+  for (const meshes of grupos.values()) {
+    if (meshes.length < 2) continue;
+    const { geometry, material } = meshes[0];
+    const lote = new THREE.InstancedMesh(geometry, material, meshes.length);
+    lote.name = 'Palmeras agrupadas';
+    meshes.forEach((m, indice) => {
+      lote.setMatrixAt(indice, matriz.multiplyMatrices(inversa, m.matrixWorld));
+      m.removeFromParent();
+    });
+    lote.instanceMatrix.needsUpdate = true;
+    lote.computeBoundingSphere();
+    circuito.add(lote);
+  }
+}
+
 // Geometría compartida, ruedas y materiales independientes para cada jugador.
 export function clonarConjuntoCoche(origen) {
   const modelo = origen.modelo.clone(true);

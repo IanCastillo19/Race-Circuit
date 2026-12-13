@@ -19,6 +19,10 @@ export async function crearFisica(dt) {
   const obstaculos = [];
 
   function instalarObjetos(objetos, terreno) {
+    for (const collider of obstaculos) mundo.removeCollider(collider, false);
+    obstaculos.length = 0;
+    sensores.clear();
+    rocas.clear();
     for (const p of [...objetos.rocas, ...objetos.platanos]) {
       const sensor = objetos.platanos.includes(p);
       const y = terreno.alturaEn(p.x, p.z) ?? 0;
