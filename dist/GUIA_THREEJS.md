@@ -1,6 +1,6 @@
 # Guía técnica de Race Circuit
 
-Esta guía describe el prototipo jugable de la rama `T17`. Para una presentación general, consulta el `README.md` de la raíz.
+Esta guía describe las pistas y el prototipo jugable. Para una presentación general, consulta el `README.md` de la raíz.
 
 ## Puesta en marcha
 
@@ -16,7 +16,7 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | Archivo | Responsabilidad |
 | --- | --- |
 | `juego.js` | Estado de partida, entrada, bucle de simulación y renderizado |
-| `carrera.js` | Salida, checkpoints, meta, vueltas y tiempos |
+| `pistas.js`, `carrera.js` | Configuración por pista, salida, checkpoints, meta, vueltas y tiempos |
 | `movimiento.js`, `marchas.js` | Conducción arcade, límites por marcha, calado y RPM |
 | `fisica.js`, `colisiones.js` | Cuerpos rígidos, contactos y utilidades de choque |
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
@@ -25,15 +25,15 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 
-`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. `Circuito.glb` y los modelos de ejecución están en `assets/Modelos/modelos_prototipos/`, con rutas relativas a `jugar.html`.
+`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Ambas rutas son relativas a `jugar.html`.
 
-Los nombres de asfalto y césped se declaran en `CONFIG.cesped`; si cambian los nombres de las superficies, hay que actualizar esa lista. El prototipo requiere ambas superficies incluso al desactivar la penalización de césped; esto se revisará al incorporar los circuitos definitivos.
+Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista.
 
-Los checkpoints, la meta y la salida están en `TRAZADO` de `carrera.js`. Las posiciones de nitro están en `nitro.js` y las de rocas y plátanos en `ajustes-juego.js`. Sus coordenadas son locales al circuito y se convierten a coordenadas del mundo al cargar.
+Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. El prototipo conserva `TRAZADO` de `carrera.js`, los objetos de `ajustes-juego.js` y las recargas de `nitro.js`. Las coordenadas de ambos trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
 
 ## Flujo de una partida
 
-1. El menú lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma y crea uno o dos jugadores.
+1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
 4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al terminar la tercera vuelta se muestran tiempos y resultados.
