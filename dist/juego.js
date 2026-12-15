@@ -4,20 +4,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { crearFisica } from './fisica.js';
 import { CONFIG, COCHES } from './config.js';
+import { PISTAS } from './pistas.js';
 import { crearEstado, conduccionEnTerreno } from './movimiento.js';
 import { crearVehiculo } from './vehiculo.js';
-import { cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
+import { agruparArboles, cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
 import { crearDetectorTerreno } from './terreno.js';
 import { crearLimite } from './limites.js';
 import {
-  TRAZADO,
   crearCarrera,
   iniciarCarrera,
   actualizarCarrera,
   formatearTiempo,
 } from './carrera.js';
 import {
-  MEJORAS,
   crearNitro,
   reiniciarNitro,
   actualizarNitro,
@@ -44,6 +43,14 @@ import { crearObjetos, crearSenales, crearAmbiente } from './objetos.js';
 import { crearInterfaz, crearMinimapa, TEXTOS } from './interfaz.js';
 import { crearAudio } from './audio.js';
 import { leerMarca, guardarMarca } from './records.js';
+import {
+  claveFantasma,
+  crearGrabacion,
+  grabarPose,
+  guardarFantasma,
+  leerFantasma,
+  poseFantasma,
+} from './fantasma.js';
 
 const $ = (id) => document.getElementById(id),
   ui = crearInterfaz(),
@@ -53,29 +60,41 @@ const parametros = new URLSearchParams(location.search),
   modoTest = parametros.has('test');
 const permitidos = {
   modo: ['1', '2'],
+  pista: Object.keys(PISTAS),
   division: ['vertical', 'horizontal'],
   ambiente: ['costa', 'neon', 'alpino'],
   coche1: Object.keys(COCHES),
   coche2: Object.keys(COCHES),
   idioma: ['es', 'ca', 'en'],
 };
+const vueltasPorPista = {};
 let opciones = {
   modo: '1',
+  pista: 'prototipo',
   division: window.innerWidth >= 850 ? 'vertical' : 'horizontal',
   ambiente: 'costa',
   coche1: 'clasico',
   coche2: 'mustang',
   objetos: true,
   sonido: false,
+  fantasma: false,
   idioma: 'es',
 };
 try {
   const prev = JSON.parse(localStorage.getItem('race-circuit-ajustes-v2'));
-  if (prev && typeof prev === 'object')
+  if (prev && typeof prev === 'object') {
     for (const k of Object.keys(opciones)) {
       if (permitidos[k]?.includes(prev[k]) || (!permitidos[k] && typeof prev[k] === 'boolean'))
         opciones[k] = prev[k];
     }
+    for (const pista of permitidos.pista) {
+      const guardadas = prev.vueltasPorPista?.[pista] ?? (pista === 'costa-turbo' ? prev.vueltasCostaTurbo : null);
+      for (const modo of permitidos.modo) {
+        const vueltas = guardadas?.[modo];
+        if ([1, 2, 3].includes(vueltas)) (vueltasPorPista[pista] ??= {})[modo] = vueltas;
+      }
+    }
+  }
 } catch {
   /* Almacenamiento opcional. */
 }
@@ -88,16 +107,14 @@ opciones.idioma = permitidos.idioma.includes(parametros.get('lang'))
   : permitidos.idioma.includes(idiomaAnterior)
     ? idiomaAnterior
     : opciones.idioma;
-for (const k of ['modo', 'ambiente', 'coche1', 'coche2'])
+for (const k of ['modo', 'pista', 'ambiente', 'coche1', 'coche2'])
   if (permitidos[k].includes(parametros.get(k))) opciones[k] = parametros.get(k);
 for (const k of Object.keys(opciones)) {
   if (typeof opciones[k] === 'boolean') $(k).checked = opciones[k];
   else $(k).querySelector(`input[value="${opciones[k]}"]`).checked = true;
 }
-$('division').hidden = opciones.modo !== '2';
-$('coche2').hidden = opciones.modo !== '2';
 ui.traducir(opciones.idioma);
-$('pantalla-menu').dataset.ambiente = opciones.ambiente;
+pintarOpcionesMenu();
 
 const escena = new THREE.Scene();
 escena.background = new THREE.Color('#07111e');
@@ -108,6 +125,8 @@ let fisica,
   renderer,
   orbit,
   circuito,
+  loader,
+  pistaActiva,
   basesCoche = {},
   terreno,
   limite,
@@ -116,6 +135,8 @@ let fisica,
   senales,
   ambiente,
   minimapa;
+const pistasCargadas = new Map();
+let solicitudPista = 0;
 let listo = false,
   jugadores = [],
   puertas = [],
@@ -134,6 +155,8 @@ let compartidas = [],
   segundoCuenta = 0,
   recordAnterior = null,
   nuevoRecord = false;
+let grabacionFantasma = null;
+let cocheFantasma = null;
 
 function mensaje(texto) {
   $('mensaje').textContent = texto;
@@ -141,7 +164,7 @@ function mensaje(texto) {
 }
 function guardarOpciones() {
   try {
-    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify(opciones));
+    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify({ ...opciones, vueltasPorPista }));
     localStorage.setItem('race-circuit-language', opciones.idioma);
   } catch {
     /* El juego sigue funcionando. */
@@ -152,41 +175,57 @@ function leerOpciones() {
     opciones[k] = typeof opciones[k] === 'boolean' ? $(k).checked : $(k).querySelector(':checked').value;
   guardarOpciones();
 }
-function claveRecord() {
+function numeroVueltas(trazado) {
+  if (!trazado.vueltasSolo) return trazado.vueltas;
+  return vueltasPorPista[opciones.pista]?.[opciones.modo] ?? (opciones.modo === '1' ? trazado.vueltasSolo : trazado.vueltas);
+}
+function pintarOpcionesMenu() {
+  $('division').hidden = opciones.modo !== '2';
+  $('coche2').hidden = opciones.modo !== '2';
+  const { ambientes, ambienteFijo, trazado } = PISTAS[opciones.pista];
+  $('ambiente').hidden = !ambientes;
+  const etiqueta = $('etiqueta-objetos');
+  etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
+  etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
+  $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
+  $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : ambienteFijo ?? 'costa';
+  const vueltas = numeroVueltas(trazado);
+  $('opcion-fantasma').hidden = opciones.modo !== '1';
+  const ayudaFantasma = $('ayuda-fantasma');
+  ayudaFantasma.hidden = opciones.modo !== '1' || !opciones.fantasma;
+  ayudaFantasma.dataset.i18n = vueltas === 1 ? 'fantasmaSprint' : 'fantasmaCarrera';
+  ayudaFantasma.textContent = ui.t[ayudaFantasma.dataset.i18n];
+  $('vueltas').hidden = !trazado.vueltasSolo;
+  $('vueltas').querySelector('[value="' + vueltas + '"]').checked = true;
+  const lema = $('lema-vueltas');
+  lema.dataset.i18n = ['unaVuelta', 'dosVueltas', 'tresVueltas'][vueltas - 1];
+  lema.textContent = ui.t[lema.dataset.i18n];
+}
+function claveRecord(trazado, vueltas) {
   return (
     'race-circuit-record:manual-v1:solo:' +
-    TRAZADO.id +
+    trazado.id +
     ':' +
-    TRAZADO.vueltas +
+    vueltas +
     ':' +
     (opciones.objetos ? 'objetos' : 'libre')
   );
 }
-function leerRecord() {
+function leerRecord(trazado) {
   try {
-    return leerMarca(localStorage, claveRecord());
+    return leerMarca(localStorage, claveRecord(trazado, numeroVueltas(trazado)));
   } catch {
     return null;
   }
 }
 function pintarMarcaMenu() {
   const e = $('marca-menu');
-  e.hidden = $('modo').querySelector(':checked').value !== '1';
-  const clave =
-    'race-circuit-record:manual-v1:solo:' +
-    TRAZADO.id +
-    ':' +
-    TRAZADO.vueltas +
-    ':' +
-    ($('objetos').checked ? 'objetos' : 'libre');
-  let n = null;
-  try {
-    n = leerMarca(localStorage, clave);
-  } catch {}
+  e.hidden = opciones.modo !== '1';
+  const n = leerRecord(PISTAS[opciones.pista].trazado);
   e.textContent = ui.t.record + ': ' + (n === null ? ui.t.sinRecord : formatearTiempo(n));
 }
 
-function transformarPuerta(p) {
+function transformarPuerta(circuito, p) {
   const centro = circuito.localToWorld(new THREE.Vector3(p.x, 0, p.z)),
     n = new THREE.Vector3(p.nx, 0, p.nz).transformDirection(circuito.matrixWorld);
   const l = Math.hypot(p.nx, p.nz),
@@ -201,14 +240,15 @@ function transformarPuerta(p) {
     ancho: 2 * Math.hypot(borde.x - centro.x, borde.z - centro.z),
   };
 }
-function configurarTrazado() {
-  puertas = [...TRAZADO.controles, TRAZADO.meta].map(transformarPuerta);
-  const p = circuito.localToWorld(new THREE.Vector3(...TRAZADO.salida.posicion)),
-    r = (TRAZADO.salida.rumboGrados * Math.PI) / 180;
+function configurarTrazado(circuito, trazado) {
+  const puertas = [...trazado.controles, trazado.meta].map((p) => transformarPuerta(circuito, p));
+  const p = circuito.localToWorld(new THREE.Vector3(...trazado.salida.posicion)),
+    r = (trazado.salida.rumboGrados * Math.PI) / 180;
   const d = new THREE.Vector3(-Math.sin(r), 0, -Math.cos(r)).transformDirection(
     circuito.matrixWorld,
   );
-  salidaBase = { x: p.x, z: p.z, rumbo: Math.atan2(-d.x, -d.z) };
+  const salidaBase = { x: p.x, z: p.z, rumbo: Math.atan2(-d.x, -d.z) };
+  return { puertas, salidaBase };
 }
 function apta(e, huella, asfalto = false) {
   if (limite && !limite.contiene(e.x, e.z, e.rumbo, huella)) return false;
@@ -322,8 +362,8 @@ function prepararJugadores() {
       sombra,
       camara: new THREE.PerspectiveCamera(65, 1, 0.05, 2500),
       objetivoSuave: new THREE.Vector3(),
-      nitro: crearNitro(nitroVisual.zonas),
-      carrera: crearCarrera(puertas, TRAZADO.vueltas, 0),
+      nitro: crearNitro(nitroVisual.zonas, pistaActiva.nitro),
+      carrera: crearCarrera(puertas, numeroVueltas(pistaActiva.trazado), 0),
       puntos: vehiculo.ruedas.map((r) => ({ x: r.centro.x, z: r.centro.z })),
       penalizacionSalida: 0,
       aturdimiento: 0,
@@ -332,6 +372,8 @@ function prepararJugadores() {
       trompo: 0,
       derrape: crearDerrape(CONFIG.derrape, definicion.derrape),
       cesped: 0,
+      nieve: pistaActiva.ambienteFijo === 'alpino',
+      hielo: false,
       malSentido: false,
       golpe: 0,
       distanciaFrame: 0,
@@ -346,7 +388,7 @@ function prepararJugadores() {
     const pose = buscarPosicion(
       i === 0 && salidaPrueba ? salidaPrueba : salidaBase,
       j,
-      n === 2 ? (i === 0 ? -1.5 : 1.5) : 0,
+      n === 2 ? (i === 0 ? -1 : 1) * (pistaActiva.trazado.salida.separacion ?? 1.5) : 0,
     );
     j.fisica = fisica.crearCoche(j);
     colocar(j, pose);
@@ -357,15 +399,99 @@ function prepararJugadores() {
   redimensionar();
 }
 
+function limpiarFantasma() {
+  grabacionFantasma = null;
+  if (!cocheFantasma) return;
+  escena.remove(cocheFantasma.vehiculo.actor);
+  cocheFantasma.material.dispose();
+  cocheFantasma = null;
+}
+
+function rumboVisible(j) {
+  const giro = j.trompo > 0 ? (1 - j.trompo / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
+  return j.estado.rumbo + giro;
+}
+
+function prepararFantasma(piloto) {
+  if (jugadores.length !== 1 || salidaPrueba) return;
+  const clave = claveFantasma(claveRecord(pistaActiva.trazado, piloto.carrera.vueltas));
+  if (!modoTest) {
+    grabacionFantasma = crearGrabacion();
+    grabacionFantasma.clave = clave;
+    grabacionFantasma.tomarPose = () => ({
+      ...piloto.estado,
+      y: (terreno.alturaEn(piloto.estado.x, piloto.estado.z, piloto.estado.y) ?? 0) + 0.015,
+      rumbo: rumboVisible(piloto),
+    });
+    grabarPose(grabacionFantasma, 0, grabacionFantasma.tomarPose);
+  }
+  if (!opciones.fantasma) return;
+  let datos;
+  try {
+    datos = leerFantasma(localStorage, clave);
+  } catch {
+    return;
+  }
+  if (!datos || !Object.hasOwn(COCHES, datos.coche)) return;
+
+  const conjunto = clonarConjuntoCoche(basesCoche[datos.coche]);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x7adffa,
+    emissive: 0x164653,
+    roughness: 0.6,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+  });
+  const descartados = new Set();
+  conjunto.modelo.traverse((objeto) => {
+    if (!objeto.isMesh) return;
+    for (const anterior of Array.isArray(objeto.material) ? objeto.material : [objeto.material])
+      descartados.add(anterior);
+    objeto.material = material;
+  });
+  descartados.forEach((anterior) => anterior.dispose());
+  const vehiculo = crearVehiculo(conjunto.modelo, COCHES[datos.coche].ajustes, conjunto);
+  vehiculo.actor.name = 'FantasmaPersonal';
+  vehiculo.actor.visible = false;
+  escena.add(vehiculo.actor);
+  cocheFantasma = { datos, vehiculo, material, posicionado: false };
+}
+
+function pintarFantasma() {
+  if (!cocheFantasma) return;
+  const piloto = jugadores[0];
+  const { datos, vehiculo } = cocheFantasma;
+  const pose = partida.fase === 'corriendo' || (partida.fase === 'pausa' && partida.previa === 'corriendo')
+    ? poseFantasma(datos, piloto.carrera.tiempo) : null;
+  if (!pose) {
+    vehiculo.actor.visible = false;
+    return;
+  }
+  const { x, y, z, rumbo, direccion } = pose;
+  const dx = x - vehiculo.actor.position.x, dz = z - vehiculo.actor.position.z;
+  const distancia = cocheFantasma.posicionado && Math.hypot(dx, dz) < 6
+    ? -dx * Math.sin(rumbo) - dz * Math.cos(rumbo) : 0;
+  vehiculo.actor.position.set(x, y, z);
+  orientarSobrePista(vehiculo.actor, rumbo, terreno.superficieEn(x, z, y)?.normal);
+  vehiculo.actualizarRuedas(distancia, direccion);
+  // Desvanece el coche fantasma al solaparse con el jugador.
+  const separacion = Math.hypot(x - piloto.estado.x, z - piloto.estado.z);
+  cocheFantasma.material.opacity = 0.38 * THREE.MathUtils.clamp((separacion - 1.4) / 3, 0, 1);
+  vehiculo.actor.visible = cocheFantasma.material.opacity > 0;
+  cocheFantasma.posicionado = true;
+}
+
 async function iniciarPartida() {
   if (!listo || iniciando || bloquearSalidaLocal(jugadores, partida.fase)) return;
   iniciando = true;
   for (const id of ['empezar', 'revancha', 'reiniciar']) $(id).disabled = true;
   try {
     leerOpciones();
+    limpiarFantasma();
     partida = {
       fase: 'cuenta',
-      cuenta: TRAZADO.cuentaAtras,
+      cuenta: pistaActiva.trazado.cuentaAtras,
       previa: 'corriendo',
       ganador: null,
       inspeccion: false,
@@ -378,7 +504,7 @@ async function iniciarPartida() {
     for (const t of aceleradoresPulsados) teclas.add(t);
     $('cuenta-texto').textContent = String(Math.ceil(partida.cuenta));
     segundoCuenta = 0;
-    recordAnterior = leerRecord();
+    recordAnterior = leerRecord(pistaActiva.trazado);
     nuevoRecord = false;
     document.querySelector('.resultado-tarjeta').classList.remove('ganador');
     objetos.grupo.visible = opciones.objetos;
@@ -388,6 +514,8 @@ async function iniciarPartida() {
     nitroVisual.actualizar({ zonas: compartidas });
     ambiente.cambiar(opciones.ambiente);
     prepararJugadores();
+    prepararFantasma(jugadores[0]);
+    pintarPantallas();
     for (const t of aceleradoresPulsados) comprobarSalida(t);
     redimensionar();
     $('escena').focus({ preventScroll: true });
@@ -399,6 +527,7 @@ async function iniciarPartida() {
     }
   } catch (error) {
     console.error(error);
+    limpiarFantasma();
     partida.fase = 'menu';
     mensaje(ui.t.error);
     pintarPantallas();
@@ -440,6 +569,7 @@ function alternarPausa() {
 }
 function volverMenu() {
   if (bloquearSalidaLocal(jugadores, partida.fase)) return;
+  limpiarFantasma();
   partida.fase = 'menu';
   partida.inspeccion = false;
   if (orbit) orbit.enabled = false;
@@ -468,6 +598,7 @@ function recuperar(id) {
   if (!j || j.carrera.fase === 'terminada' || j.aturdimiento > 0 || j.recuperando > 0 || j.penalizacionSalida > 0) return;
   const pose = buscarPosicion(j.ultimoPunto, j, jugadores.length === 2 ? (id === 1 ? -1 : 1) : 0);
   colocar(j, pose);
+  if (grabacionFantasma) grabacionFantasma.salto = true;
   j.carrera.controlOmitido = false;
   if (j.carrera.control === 0) j.carrera.salioDeParrilla = false;
   j.recuperando = AJUSTES.recuperacionSegundos;
@@ -533,6 +664,8 @@ function paso(dt) {
     j.recuperando = Math.max(0, j.recuperando - dt);
     j.trompo = Math.max(0, j.trompo - dt);
     j.cesped = terreno.porcentajeCesped(j.estado, j.puntos);
+    const suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
+    j.hielo = suelo?.hielo ?? false;
     const entrada = entradaJugador(j);
     const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
     const eventoDerrape = actualizarDerrape(j.derrape, entrada, j.estado, dt, {
@@ -543,12 +676,12 @@ function paso(dt) {
     if (eventoDerrape.miniturbo) audio.efecto('miniturbo');
     const mejorada = ajustarConduccion(CONFIG.conduccion, j.estado.velocidad, j.nitro);
     const conMiniturbo = ajustarConduccionDerrape(mejorada, j.derrape);
-    const ajustes = conduccionEnTerreno(conMiniturbo, CONFIG.cesped, j.cesped);
+    const ajustes = conduccionEnTerreno(conMiniturbo, pistaActiva.cesped, j.cesped);
     j.limiteHud = j.estado.velocidad < 0
       ? ajustes.velocidadMarchaAtras
       : limiteMarcha(j.estado, ajustes.velocidadMaxima);
     j.aturdimiento = Math.max(0, j.aturdimiento - dt);
-    fisica.conducir(j, entrada, ajustes, (terreno.alturaEn(j.estado.x, j.estado.z) ?? 0) + .015, inmovil);
+    fisica.conducir(j, entrada, ajustes, (suelo?.y ?? 0) + .015, inmovil);
     j.penalizacionSalida = Math.max(0, j.penalizacionSalida - dt);
   }
   fisica.paso((a, b) => {
@@ -576,7 +709,7 @@ function paso(dt) {
         j.anterior,
         { ...j.estado, avance: j.avance },
         dt,
-        (x, z) => terreno.tipoEn(x, z) === 'asfalto',
+        (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
         compartidas,
       )
     )
@@ -603,8 +736,10 @@ function paso(dt) {
       j.anterior,
       { ...j.estado, avance: j.avance },
       dt,
-      (x, z) => terreno.tipoEn(x, z) === 'asfalto',
+      (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
     );
+    if (grabacionFantasma)
+      grabarPose(grabacionFantasma, j.carrera.tiempo, grabacionFantasma.tomarPose, terminado);
     if (terminado) {
       retirarCocheTerminado(j);
       continue;
@@ -613,7 +748,9 @@ function paso(dt) {
       guardarControl(j, puertas[(j.carrera.control + puertas.length - 1) % puertas.length]);
     const siguiente = puertas[j.carrera.control],
       dot = -Math.sin(j.estado.rumbo) * siguiente.nx - Math.cos(j.estado.rumbo) * siguiente.nz;
-    j.malSentido = j.estado.velocidad > 2 && dot < -0.55;
+    const distanciaControl = Math.hypot(j.estado.x - siguiente.x, j.estado.z - siguiente.z);
+    const radioAviso = pistaActiva.trazado.radioAvisoSentido ?? Infinity;
+    j.malSentido = j.estado.velocidad > 2 && distanciaControl <= radioAviso && dot < -0.55;
   }
   if (localesFinalizados(jugadores)) {
     const ganador = resolverGanador(jugadores);
@@ -623,40 +760,64 @@ function paso(dt) {
       try {
         nuevoRecord = guardarMarca(
           localStorage,
-          claveRecord(),
+          claveRecord(pistaActiva.trazado, jugadores[0].carrera.vueltas),
           jugadores[0].carrera.tiempo,
         ).mejorado;
       } catch {}
     }
+    if (grabacionFantasma) {
+      const piloto = jugadores[0];
+      try {
+        guardarFantasma(localStorage, grabacionFantasma.clave, grabacionFantasma, piloto.coche, piloto.carrera.tiempo);
+      } catch {
+        // El almacenamiento puede estar desactivado.
+      }
+    }
+    limpiarFantasma();
     audio.efecto('victoria');
     mostrarResultados();
     pintarPantallas();
   }
 }
 
+const vertical = new THREE.Vector3(0, 1, 0);
+function orientarSobrePista(actor, rumbo, normal) {
+  if (normal) {
+    actor.quaternion.setFromUnitVectors(vertical, normal);
+    actor.rotateY(rumbo);
+  } else {
+    actor.rotation.set(0, rumbo, 0);
+  }
+}
+
 function actualizarVisuales(dt) {
   for (const j of jugadores) {
     if (j.carrera.fase === 'terminada') continue;
-    const y = terreno.alturaEn(j.estado.x, j.estado.z) ?? j.vehiculo.actor.position.y - 0.015;
+    const suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
+    const y = suelo?.y ?? j.vehiculo.actor.position.y - 0.015;
     j.vehiculo.actor.position.set(j.estado.x, y + 0.015, j.estado.z);
-    const giro = j.trompo > 0 ? (1 - j.trompo / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
-    j.vehiculo.actor.rotation.y = j.estado.rumbo + giro;
+    orientarSobrePista(j.vehiculo.actor, rumboVisible(j), suelo?.normal);
     j.vehiculo.actor.visible = j.fantasma === 0 || Math.floor(performance.now() / 120) % 2 === 0;
     j.vehiculo.actualizarRuedas(j.distanciaFrame, j.estado.direccion);
     j.distanciaFrame = 0;
     j.sombra.position.set(j.estado.x, y + 0.025, j.estado.z);
     j.sombra.scale.set(1, 1.6, 1);
-    j.sombra.rotation.z = -j.estado.rumbo;
+    orientarSobrePista(j.sombra, j.estado.rumbo, suelo?.normal);
+    j.sombra.rotateX(-Math.PI / 2);
+    const normal = suelo?.normal;
+    const pendiente = normal
+      ? (normal.x * Math.sin(j.estado.rumbo) + normal.z * Math.cos(j.estado.rumbo)) / normal.y
+      : 0;
     const conImpulso = j.nitro.restante > 0 || j.derrape.impulso > 0;
     const extra = conImpulso ? 1.12 : 1;
     const destino = new THREE.Vector3(
       j.estado.x + Math.sin(j.estado.rumbo) * CONFIG.camara.distancia * extra,
-      y + CONFIG.camara.altura,
+      y + CONFIG.camara.altura - pendiente * CONFIG.camara.distancia * extra,
       j.estado.z + Math.cos(j.estado.rumbo) * CONFIG.camara.distancia * extra,
     );
     const objetivo = new THREE.Vector3(
       j.estado.x - Math.sin(j.estado.rumbo) * CONFIG.camara.mirarDelante,
-      y + 0.8,
+      y + 0.8 + pendiente * CONFIG.camara.mirarDelante,
       j.estado.z - Math.cos(j.estado.rumbo) * CONFIG.camara.mirarDelante,
     );
     const t = j.camaraInmediata ? 1 : 1 - Math.exp(-CONFIG.camara.suavidad * dt);
@@ -666,7 +827,8 @@ function actualizarVisuales(dt) {
     j.camaraInmediata = false;
     j.camara.fov += ((conImpulso ? 72 : 65) - j.camara.fov) * (1 - Math.exp(-4 * dt));
   }
-  efectosDerrape.actualizar(jugadores, dt, (x, z) => terreno.alturaEn(x, z));
+  pintarFantasma();
+  efectosDerrape.actualizar(jugadores, dt, terreno.alturaEn);
   nitroVisual?.actualizar({ zonas: compartidas });
   senales?.actualizar(jugadores.filter((j) => j.carrera.fase !== 'terminada'));
   ui.pintar(jugadores);
@@ -833,15 +995,18 @@ function enlazar() {
     pintarPantallas();
   });
   $('pantalla-menu').addEventListener('change', (e) => {
+    if (e.target.name === 'vueltas') {
+      vueltasPorPista[opciones.pista] ??= {};
+      vueltasPorPista[opciones.pista][opciones.modo] = Number(e.target.value);
+    }
     leerOpciones();
-    $('division').hidden = opciones.modo !== '2';
-    $('coche2').hidden = opciones.modo !== '2';
-    $('pantalla-menu').dataset.ambiente = opciones.ambiente;
+    pintarOpcionesMenu();
     if (e.target.name === 'idioma') {
       ui.traducir(opciones.idioma);
-      if (listo) $('estado-carga').textContent = ui.t.listo;
       pintarPantallas();
     } else {
+      if (e.target.name === 'pista') seleccionarPista();
+      if (e.target.name === 'ambiente' && listo) ambiente.cambiar(opciones.ambiente);
       pintarMarcaMenu();
     }
   });
@@ -925,6 +1090,116 @@ function enlazar() {
   });
 }
 
+async function cargarPista(id) {
+  const definicion = PISTAS[id];
+  const grupo = new THREE.Group();
+  grupo.name = 'Pista_' + id;
+  const { scene: circuito } = await loader.loadAsync(definicion.modelo);
+  if (definicion.ocultar) {
+    for (const objeto of [...circuito.children])
+      if (definicion.ocultar.test(objeto.name)) circuito.remove(objeto);
+  }
+  circuito.scale.multiplyScalar(CONFIG.circuito.escala);
+  circuito.rotation.y += (CONFIG.circuito.giroGrados * Math.PI) / 180;
+  circuito.position.add(new THREE.Vector3(...CONFIG.circuito.posicion));
+  grupo.add(circuito);
+  circuito.updateWorldMatrix(true, true);
+
+  if (definicion.coloresMateriales) {
+    circuito.traverse((objeto) => {
+      if (!objeto.isMesh) return;
+      for (const material of Array.isArray(objeto.material) ? objeto.material : [objeto.material]) {
+        const color = definicion.coloresMateriales[material.name];
+        if (typeof color === 'number' && !material.map && material.color?.getHex() === 0xffffff)
+          material.color.setHex(color);
+      }
+    });
+  }
+  if (definicion.prefijoArbol) agruparArboles(circuito, definicion.prefijoArbol);
+  const terreno = crearDetectorTerreno(circuito, definicion.cesped);
+  if (!terreno.disponible) throw new Error(terreno.avisos.join('\n'));
+  const limite = crearLimite(circuito, CONFIG.limites, terreno);
+  const { puertas, salidaBase } = configurarTrazado(circuito, definicion.trazado);
+  const [nitroVisual, objetos] = await Promise.all([
+    crearZonasNitro(loader, circuito, terreno, grupo, definicion.nitro),
+    crearObjetos(loader, circuito, terreno, grupo, definicion.obstaculos),
+  ]);
+  const senales = crearSenales(puertas, terreno, grupo);
+  senales.grupo.visible = definicion.trazado.mostrarControles;
+  const minimapa = crearMinimapa(circuito, puertas, definicion.cesped.nombresAsfalto);
+  const ambiente = crearAmbiente(escena, circuito, grupo, definicion.ambientes, definicion.ambienteFijo);
+  return {
+    ...definicion, grupo, circuito, terreno, limite, puertas, salidaBase,
+    nitroVisual, objetos, senales, minimapa, ambiente,
+  };
+}
+
+function mostrarEstadoCarga(estado) {
+  listo = estado === 'listo';
+  const boton = $('empezar');
+  boton.disabled = !listo;
+  boton.dataset.i18n = estado === 'cargando' ? 'cargando' : 'empezar';
+  boton.textContent = ui.t[boton.dataset.i18n];
+  $('estado-carga').dataset.i18n = estado;
+  $('estado-carga').textContent = ui.t[estado];
+}
+
+function mostrarErrorCarga(error) {
+  console.error(error);
+  mostrarEstadoCarga('error');
+  $('lista-modelos').textContent = String(error.stack || error);
+  $('diagnostico').open = true;
+}
+
+async function seleccionarPista() {
+  if (!fisica) return;
+  const id = opciones.pista;
+  const solicitud = ++solicitudPista;
+  mostrarEstadoCarga('cargando');
+  try {
+    if (!pistasCargadas.has(id)) {
+      pistasCargadas.set(id, cargarPista(id).catch((error) => {
+        pistasCargadas.delete(id);
+        throw error;
+      }));
+    }
+    const pista = await pistasCargadas.get(id);
+    if (solicitud !== solicitudPista) return;
+
+    if (pistaActiva !== pista) {
+      liberarJugadores();
+      if (pistaActiva) escena.remove(pistaActiva.grupo);
+      pistaActiva = pista;
+      ({ circuito, terreno, limite, puertas, salidaBase, nitroVisual, objetos, senales, ambiente, minimapa } = pista);
+      salidaPrueba = null;
+      escena.add(pista.grupo);
+      fisica.instalarObjetos(objetos, terreno);
+      objetos.reiniciar();
+      objetos.grupo.visible = opciones.objetos;
+      fisica.activarObjetos(opciones.objetos);
+      compartidas = nitroVisual.zonas.map((p) => ({ ...p, recarga: 0 }));
+      diagnosticos = [...nitroVisual.avisos, ...objetos.avisos];
+      prepararJugadores();
+      actualizarVisuales(0);
+    }
+    ambiente.cambiar(opciones.ambiente);
+    mostrarEstadoCarga('listo');
+    $('lista-modelos').textContent =
+      'Coches:\n' +
+      Object.entries(COCHES)
+        .map(([id, definicion]) => '  ' + id + ': ' + (definicion.modelos.modelo ?? definicion.modelos.chasis))
+        .join('\n') +
+      '\nCircuito: ' + pista.modelo +
+      '\nNitro: ' + pista.nitro.modelo +
+      '\n' +
+      (diagnosticos.length ? diagnosticos.join('\n') : 'OK · GLB / 4 ruedas por jugador / terreno / controles');
+    if (diagnosticos.length) $('diagnostico').open = true;
+    pintarPantallas();
+  } catch (error) {
+    if (solicitud === solicitudPista) mostrarErrorCarga(error);
+  }
+}
+
 async function inicializar() {
   try {
     renderer = new THREE.WebGLRenderer({
@@ -949,71 +1224,21 @@ async function inicializar() {
       cuadro(dt);
       dibujar();
     });
-    const gestor = new THREE.LoadingManager();
-    gestor.onProgress = (url, cargados, total) => {
-      $('estado-carga').textContent = ui.t.cargando + ' ' + cargados + '/' + total;
-    };
-    const loader = new GLTFLoader(gestor),
-      coches = Object.entries(COCHES),
-      resultados = await Promise.all([
-        loader.loadAsync(CONFIG.modelos.circuito),
-        Promise.all(
-          coches.map(([, definicion]) =>
-            cargarConjuntoCoche(loader, definicion.modelos, definicion.ajustes),
-          ),
+    mostrarEstadoCarga('cargando');
+    loader = new GLTFLoader();
+    const [coches, mundoFisico] = await Promise.all([
+      Promise.all(
+        Object.entries(COCHES).map(async ([id, definicion]) =>
+          [id, await cargarConjuntoCoche(loader, definicion.modelos, definicion.ajustes)],
         ),
-        crearFisica(AJUSTES.pasoFisica),
-      ]);
-    circuito = resultados[0].scene;
-    basesCoche = Object.fromEntries(coches.map(([id], i) => [id, resultados[1][i]]));
-    fisica = resultados[2];
-    circuito.scale.multiplyScalar(CONFIG.circuito.escala);
-    circuito.rotation.y += (CONFIG.circuito.giroGrados * Math.PI) / 180;
-    circuito.position.add(new THREE.Vector3(...CONFIG.circuito.posicion));
-    escena.add(circuito);
-    circuito.updateWorldMatrix(true, true);
-    terreno = crearDetectorTerreno(circuito, CONFIG.cesped);
-    if (!terreno.disponible) throw new Error(terreno.avisos.join('\n'));
-    limite = crearLimite(circuito, CONFIG.limites, terreno);
-    configurarTrazado();
-    ambiente = crearAmbiente(escena, circuito);
-    nitroVisual = await crearZonasNitro(loader, circuito, terreno, escena, MEJORAS);
-    objetos = await crearObjetos(loader, circuito, terreno, escena, AJUSTES);
-    fisica.instalarObjetos(objetos, terreno);
-    diagnosticos.push(...nitroVisual.avisos, ...objetos.avisos);
-    compartidas = nitroVisual.zonas.map((p) => ({ ...p, recarga: 0 }));
-    senales = crearSenales(puertas, terreno, escena);
-    senales.grupo.visible = TRAZADO.mostrarControles;
-    minimapa = crearMinimapa(circuito, puertas, CONFIG.cesped.nombresAsfalto);
-    prepararJugadores();
-    actualizarVisuales(0);
-    listo = true;
-    $('empezar').disabled = false;
-    $('empezar').dataset.i18n = 'empezar';
-    $('empezar').textContent = ui.t.empezar;
-    $('estado-carga').textContent = ui.t.listo;
-    $('lista-modelos').textContent =
-      'Coches:\n' +
-      coches
-        .map(([id, definicion]) => '  ' + id + ': ' + (definicion.modelos.modelo ?? definicion.modelos.chasis))
-        .join('\n') +
-      '\nCircuito: ' +
-      CONFIG.modelos.circuito +
-      '\nNitro: ' +
-      MEJORAS.modelo +
-      '\n' +
-      (diagnosticos.length
-        ? diagnosticos.join('\n')
-        : 'OK · GLB / 4 ruedas por jugador / terreno / controles');
-    if (diagnosticos.length) $('diagnostico').open = true;
-    ambiente.cambiar(opciones.ambiente);
-    pintarPantallas();
+      ),
+      crearFisica(AJUSTES.pasoFisica),
+    ]);
+    basesCoche = Object.fromEntries(coches);
+    fisica = mundoFisico;
+    await seleccionarPista();
   } catch (error) {
-    console.error(error);
-    $('estado-carga').textContent = ui.t.error;
-    $('lista-modelos').textContent = String(error.stack || error);
-    $('diagnostico').open = true;
-    $('empezar').disabled = true;
+    mostrarErrorCarga(error);
   }
 }
 
@@ -1033,6 +1258,9 @@ if (modoTest)
     },
     get terreno() {
       return terreno;
+    },
+    get circuito() {
+      return circuito;
     },
     get compartidas() {
       return compartidas;

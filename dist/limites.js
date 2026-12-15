@@ -22,8 +22,8 @@ export function crearLimite(circuito, config, terreno = null) {
   ray.far = altura - caja.min.y + 2;
   const margen = Math.max(0, config.margen);
 
-  function alturaEn(x, z) {
-    if (terreno && !config.nombreZona) return terreno.alturaEn(x, z);
+  function alturaEn(x, z, referencia) {
+    if (terreno && !config.nombreZona) return terreno.alturaEn(x, z, referencia);
     if (x < caja.min.x || x > caja.max.x || z < caja.min.z || z > caja.max.z) return null;
     origen.set(x, altura, z);
     ray.set(origen, abajo);
@@ -49,17 +49,17 @@ export function crearLimite(circuito, config, terreno = null) {
     return null;
   }
 
-  function contiene(x, z, rumbo, huella) {
+  function contiene(x, z, rumbo, huella, referencia) {
     const ancho = huella.semiancho + margen;
     const largo = huella.semilargo + margen;
     const c = Math.cos(rumbo),
       s = Math.sin(rumbo);
-    if (alturaEn(x, z) === null) return false;
+    if (alturaEn(x, z, referencia) === null) return false;
     for (const dx of [-ancho, ancho]) {
       for (const dz of [-largo, largo]) {
         const px = x + dx * c + dz * s;
         const pz = z - dx * s + dz * c;
-        if (alturaEn(px, pz) === null) return false;
+        if (alturaEn(px, pz, referencia) === null) return false;
       }
     }
     return true;

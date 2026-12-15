@@ -6,15 +6,15 @@ Juego de carreras arcade 3D para uno o dos jugadores locales, desarrollado por I
 
 La base jugable se integra por milestones. `MS2` contiene el prototipo con pantalla dividida; `T15` añade el cambio manual y `T17` reúne correcciones posteriores. El equipo integrará el trabajo en `main` después de MS3.
 
-El prototipo incluye tres vueltas con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
+El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
 
-Costa, neón y montaña son **ambientes visuales del mismo circuito**. No son tres trazados distintos todavía. El modo de dos jugadores es local; no hay multijugador online ni bots por ahora.
+El menú ofrece **Prototipo nostálgico**, **Costa Turbo** y **Cumbre Helada**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. Cumbre Helada es una pista de dificultad media de 2,41 km con 34 m de desnivel, un puente, 17 controles, 9 rocas heladas, 10 zonas de nitro y cinco placas de hielo que reducen el agarre. En Costa Turbo y Cumbre Helada el selector permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
 
 ## Ejecutar
 
 Sirve la carpeta del proyecto con Live Server y abre `dist/index.html`; también puedes abrir `dist/jugar.html` directamente. Otra opción desde la raíz del repositorio es `py -m http.server 8000` y después `http://localhost:8000/dist/index.html`. El juego carga módulos JavaScript, Three.js, Rapier y recursos locales desde `dist/`; utiliza un servidor HTTP local, no `file://`. No requiere instalar paquetes npm para jugar.
 
-Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el menú del juego para ver el error de carga. Las rutas y parámetros principales están en `dist/config.js`, `dist/ajustes-juego.js`, `dist/carrera.js` y `dist/nitro.js`.
+Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el menú del juego para ver el error de carga. El catálogo de pistas está en `dist/pistas.js`. Las opciones generales y los parámetros del prototipo están en `dist/config.js`, `dist/ajustes-juego.js`, `dist/carrera.js` y `dist/nitro.js`.
 
 ## Controles
 
@@ -25,11 +25,11 @@ Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el
 | Bajar / subir marcha | Q / E | K / L |
 | Volver al último control | F | Enter |
 
-En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, coche, orientación de pantalla, ambiente, obstáculos, sonido e idioma (ES/CA/EN). En dos jugadores, J1 y J2 eligen su coche de forma independiente.
+En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, pista, coche, orientación de pantalla, obstáculos, sonido e idioma (ES/CA/EN). El selector de ambiente aparece al elegir Prototipo nostálgico. En dos jugadores, J1 y J2 eligen su coche de forma independiente.
 
 ## Reglas de carrera y récord
 
-La meta solo cuenta después de cruzar todos los checkpoints en orden y en el sentido correcto. En dos jugadores gana quien complete primero la tercera vuelta. Su coche desaparece y deja de colisionar, pero el otro sigue corriendo con su propio cronómetro. La pantalla de resultados y sus acciones de repetir o volver al menú se muestran cuando han terminado ambos jugadores locales. Durante una carrera local de dos jugadores, esas acciones permanecen ocultas para no interrumpir al compañero. En solitario la mejor marca se guarda en este navegador para el circuito actual, separando partidas con obstáculos y sin ellos. Las salidas de prueba elegidas desde «Ver circuito» no guardan récord.
+La meta solo cuenta después de cruzar todos los checkpoints en orden y en el sentido correcto. En dos jugadores gana quien complete primero la distancia elegida. Su coche desaparece y deja de colisionar, pero el otro sigue corriendo con su propio cronómetro. La pantalla de resultados y sus acciones de repetir o volver al menú se muestran cuando han terminado ambos jugadores locales. Durante una carrera local de dos jugadores, esas acciones permanecen ocultas para no interrumpir al compañero. En solitario se guarda una mejor marca por pista, número de vueltas y configuración de obstáculos. Las salidas de prueba elegidas desde «Ver circuito» no guardan récord. En solitario, el interruptor «Fantasma personal» permite competir contra una grabación translúcida de tu mejor sprint o carrera completa. Las grabaciones se guardan por pista, vueltas y estado de los obstáculos y se usan desde la siguiente partida.
 
 El cronómetro avanza con los pasos de física mientras la carrera está activa. Pausa y cambio de pestaña lo detienen. Si un fotograma tarda demasiado, se simulan como máximo 0,25 segundos: el tiempo descartado tampoco se añade al cronómetro, de modo que un bloqueo del navegador no penalice una marca sin avance equivalente.
 
@@ -42,10 +42,10 @@ El cronómetro avanza con los pasos de física mientras la carrera está activa.
 - `dist/terreno.js`, `dist/limites.js`, `dist/objetos.js`, `dist/nitro.js`: pista y elementos de carrera.
 - `dist/vendor/`: bibliotecas usadas por el navegador; `dist/assets/`: recursos locales.
 
-Consulta `dist/GUIA_THREEJS.md` para el flujo técnico y los puntos de configuración. `LEEME.md` y `VALIDACION.md` documentan una entrega anterior (T7) y sus pruebas; no describen la validación actual de T17.
+Consulta `dist/GUIA_THREEJS.md` para el flujo técnico y los puntos de configuración. `LEEME.md` y `VALIDACION.md` documentan una entrega anterior (T7) y sus pruebas; no describen la versión actual.
 
 ## Próximos desarrollos
 
-Primero: fantasma de la mejor vuelta, derrape con miniturbo, resultados con parciales e historial y configuración de carreras por datos. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
+Primero: resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
 
 Los trazados definitivos y sus reglas se configurarán cuando estén listos; el detector actual todavía requiere asfalto y césped. El multijugador online y los controles táctiles no forman parte del prototipo actual.

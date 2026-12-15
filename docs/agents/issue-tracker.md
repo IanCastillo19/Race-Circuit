@@ -1,24 +1,6 @@
 # Issue tracker: GitHub
 
 Repositorio: `IanCastillo19/Race-Circuit`.
-<<<<<<< HEAD
-Las tareas y especificaciones se publican en GitHub Issues.
-Desde un clon, usar `gh`; mediante una integración, verificar siempre que el destino sea este repositorio.
-
-## Operaciones
-
-- Crear: `gh issue create --title "..." --body-file <archivo>`.
-- Leer: `gh issue view <n> --json number,title,body,labels,comments`.
-- Listar: `gh issue list --state open --json number,title,body,labels`.
-- Comentar y cerrar: `gh issue comment <n> --body "..."`; después, `gh issue close <n>`.
-- Relacionar subtareas con la issue principal mediante sub-issues. Si no están disponibles, usar `Part of #<n>` en la subtarea.
-- Registrar dependencias nativas cuando estén disponibles. Si no, usar `Blocked by: #<n>` en el cuerpo.
-- Las PR no son solicitudes para clasificar como tareas.
-
-## Wayfinder
-
-Una issue `wayfinder:map` agrupa las subtareas. Elegir la primera subtarea abierta, sin responsable ni bloqueos abiertos; asignarla al comenzar y documentar la resolución antes de cerrarla.
-=======
 
 Las tareas, especificaciones y milestones se gestionan en GitHub. Desde un
 clon se utiliza GitHub CLI (`gh`). Antes de cualquier escritura, comprobar el
@@ -29,6 +11,8 @@ gh repo view --json nameWithOwner
 ```
 
 El resultado debe ser `IanCastillo19/Race-Circuit`.
+Al operar mediante una integración, verificar también que el destino sea
+este repositorio.
 
 ## Convenciones del equipo
 
@@ -58,6 +42,12 @@ El resultado debe ser `IanCastillo19/Race-Circuit`.
 - Registrar bloqueos mediante dependencias nativas. Como alternativa, incluir
   `Blocked by: #<n>`.
 
+## Wayfinder
+
+Una issue `wayfinder:map` agrupa las subtareas. Elegir la primera subtarea
+abierta, sin responsable ni bloqueos abiertos. Asignarla al comenzar y
+documentar la resolución antes de cerrarla.
+
 ## Pull requests y ramas
 
 Cuando se autorice crear una pull request, su base debe ser la rama del
@@ -85,4 +75,3 @@ identificador de tarea y el milestone correspondiente.
 
 Leer la GitHub Issue y comprobar también su milestone, dependencias,
 comentarios y estado antes de analizar el código.
->>>>>>> MS2

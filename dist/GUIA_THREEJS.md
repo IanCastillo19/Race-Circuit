@@ -1,6 +1,6 @@
 # Guía técnica de Race Circuit
 
-Esta guía describe el prototipo jugable de la rama `T17`. Para una presentación general, consulta el `README.md` de la raíz.
+Esta guía describe las pistas y el prototipo jugable. Para una presentación general, consulta el `README.md` de la raíz.
 
 ## Puesta en marcha
 
@@ -16,34 +16,39 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | Archivo | Responsabilidad |
 | --- | --- |
 | `juego.js` | Estado de partida, entrada, bucle de simulación y renderizado |
-| `carrera.js` | Salida, checkpoints, meta, vueltas y tiempos |
+| `pistas.js`, `carrera.js` | Configuración por pista, salida, checkpoints, meta, vueltas y tiempos |
 | `movimiento.js`, `marchas.js` | Conducción arcade, límites por marcha, calado y RPM |
 | `fisica.js`, `colisiones.js` | Cuerpos rígidos, contactos y utilidades de choque |
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
+| `fantasma.js` | Registro, persistencia e interpolación del fantasma personal |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 
-`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. `Circuito.glb` y los modelos de ejecución están en `assets/Modelos/modelos_prototipos/`, con rutas relativas a `jugar.html`.
+`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Cumbre Helada carga assets/Modelos/Cumbre_Helada.glb desde el original editable modelos/modelos_prototipos/Cumbre_Helada.blend. Las rutas de los GLB son relativas a `jugar.html`.
 
-Los nombres de asfalto y césped se declaran en `CONFIG.cesped`; si cambian los nombres de las superficies, hay que actualizar esa lista. El prototipo requiere ambas superficies incluso al desactivar la penalización de césped; esto se revisará al incorporar los circuitos definitivos.
+Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista.
 
-Los checkpoints, la meta y la salida están en `TRAZADO` de `carrera.js`. Las posiciones de nitro están en `nitro.js` y las de rocas y plátanos en `ajustes-juego.js`. Sus coordenadas son locales al circuito y se convierten a coordenadas del mundo al cargar.
+Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. El prototipo conserva `TRAZADO` de `carrera.js`, los objetos de `ajustes-juego.js` y las recargas de `nitro.js`. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
+
+En Cumbre Helada, las mallas Calzada y Hielo forman el recorrido válido. El detector usa la altura previa de cada coche para distinguir los dos niveles del cruce. El puente queda 16 m por encima del paso inferior. El coche, la cámara y los turbos siguen la inclinación del terreno. Las cinco placas sustituyen a los plátanos y forman parte del firme incluso al desactivar las rocas heladas. Sobre hielo, la recuperación del agarre lateral usa el 32 % de su coeficiente normal y el factor de giro se multiplica por 0,8. La malla exterior Nieve aplica la penalización de salida de pista. Las dos variantes de pino comparten geometría por sectores.
 
 ## Flujo de una partida
 
-1. El menú lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma y crea uno o dos jugadores.
+1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
-4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al terminar la tercera vuelta se muestran tiempos y resultados.
+4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo y Cumbre Helada ofrecen de una a tres vueltas y proponen un sprint de una vuelta en solitario.
 5. `F` o `Enter` devuelve al último control validado con una penalización e inmunidad breve. `R` reinicia toda la carrera.
 
-El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que cruza la meta en la tercera vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
+El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que completa la última vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
+
+El fantasma es opcional en solitario. La mejor grabación de cada modalidad queda guardada en el navegador, incluso cuando se juega con el interruptor apagado. El coche se reproduce por el cronómetro simulado de la partida siguiente y carece de cuerpo físico. El récord numérico y la grabación se guardan por separado, así que las marcas antiguas se conservan.
 
 ## Cambio manual y controles
 
-J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped.
+J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped. En asfalto, el derrape acompaña el giro para conservar mejor el avance. Al soltar Shift con carga, el miniturbo dura 1,25, 2 o 3 s de base según el nivel, ajustado por coche. Si coincide con el nitro de pista, se acumulan ambos impulsos mientras duran.
 
 ## Diagnóstico y validación
 

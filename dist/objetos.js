@@ -9,6 +9,29 @@ function rocaProvisional() {
   m.rotation.set(0.2, 0.5, 0.1);
   return m;
 }
+function rocaHelada() {
+  const roca = new THREE.Group();
+  const base = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(1),
+    new THREE.MeshStandardMaterial({ color: 0x28517a, flatShading: true }),
+  );
+  base.scale.set(1, 0.83, 0.95);
+  const hielo = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.94),
+    new THREE.MeshStandardMaterial({ color: 0x70d9ff, roughness: 0.22, flatShading: true }),
+  );
+  hielo.position.y = 0.29;
+  hielo.scale.y = 0.73;
+  const nieve = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.68),
+    new THREE.MeshStandardMaterial({ color: 0xf3fcff, flatShading: true }),
+  );
+  nieve.position.set(-0.09, 0.74, 0.08);
+  nieve.scale.y = 0.41;
+  roca.add(base, hielo, nieve);
+  return roca;
+}
+
 function platanoProvisional() {
   const g = new THREE.Group(),
     amarillo = new THREE.MeshStandardMaterial({ color: 0xffda23, roughness: 0.6 });
@@ -53,7 +76,10 @@ export async function crearObjetos(loader, circuito, terreno, escena, ajustes) {
   const avisos = [],
     rocas = [],
     platanos = [];
-  const prototipos = { roca: rocaProvisional(), platano: platanoProvisional() };
+  const prototipos = {
+    roca: ajustes.rocasHeladas ? rocaHelada() : rocaProvisional(),
+    platano: ajustes.platanos.length ? platanoProvisional() : null,
+  };
   for (const tipo of ['roca', 'platano']) {
     const ruta = ajustes.modelos[tipo];
     if (!ruta) continue;
@@ -107,81 +133,107 @@ export function crearSenales(puertas, terreno, escena) {
   const grupo = new THREE.Group();
   grupo.name = 'Controles';
   escena.add(grupo);
-  const materiales = [];
-  puertas.slice(0, -1).forEach((p, i) => {
+  const carcasa = new THREE.MeshStandardMaterial({ color: 0x152832, roughness: 0.7 });
+  const base = new THREE.CylinderGeometry(0.30, 0.43, 0.16, 8);
+  const poste = new THREE.CylinderGeometry(0.15, 0.21, 2.45, 8);
+  const bandas = new THREE.CylinderGeometry(0.162, 0.19, 0.19, 8);
+  const luminaria = new THREE.IcosahedronGeometry(0.24, 1);
+  const controles = [];
+
+  puertas.slice(0, -1).forEach((p, indice) => {
     const y = terreno.alturaEn(p.x, p.z);
     if (y === null) return;
-    const material = new THREE.MeshBasicMaterial({ color: 0x3a99a6 }),
-      g = new THREE.Group();
-    g.position.set(p.x, y + 0.03, p.z);
-    g.rotation.y = Math.atan2(p.nx, p.nz);
-    for (const x of [-p.ancho / 2, p.ancho / 2]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.6, 0.1), material);
-      m.position.set(x, 1.3, 0);
-      g.add(m);
+    const luz = new THREE.MeshBasicMaterial({ color: 0x53c6ce, toneMapped: false });
+    const pintura = new THREE.MeshBasicMaterial({
+      color: 0x53c6ce, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide,
+    });
+    function sobrePista(lateral, avance = 0) {
+      const x = p.x - p.nz * lateral + p.nx * avance;
+      const z = p.z + p.nx * lateral + p.nz * avance;
+      return [x, (terreno.alturaEn(x, z) ?? y) + 0.055, z];
     }
-    const barra = new THREE.Mesh(new THREE.BoxGeometry(p.ancho, 0.1, 0.1), material);
-    barra.position.y = 2.6;
-    g.add(barra);
-    g.add(
-      new THREE.ArrowHelper(
-        new THREE.Vector3(0, 0, 1),
-        new THREE.Vector3(0, 0.1, -1),
-        2,
-        0xffe336,
-        0.8,
-        0.6,
-      ),
-    );
+
+    for (const lado of [-1, 1]) {
+      const baliza = new THREE.Group();
+      baliza.position.set(...sobrePista(lado * p.ancho / 2));
+      for (const [geometria, material, altura] of [
+        [base, carcasa, 0.08],
+        [poste, carcasa, 1.27],
+        [bandas, luz, 0.57],
+        [bandas, luz, 1.94],
+        [luminaria, luz, 2.58],
+      ]) {
+        const pieza = new THREE.Mesh(geometria, material);
+        pieza.position.y = altura;
+        baliza.add(pieza);
+      }
+      grupo.add(baliza);
+    }
+
+    const puntos = [];
+    const cantidad = Math.max(5, Math.round(p.ancho / 2.3));
+    const paso = p.ancho / cantidad;
+    for (let k = 0; k < cantidad; k++) {
+      const centro = -p.ancho / 2 + paso * (k + 0.5);
+      const izq = centro - paso * 0.31, der = centro + paso * 0.31;
+      const a = sobrePista(izq, -0.22), b = sobrePista(der, -0.22);
+      const c = sobrePista(der, 0.22), d = sobrePista(izq, 0.22);
+      for (const punto of [a, b, d, b, c, d]) puntos.push(...punto);
+    }
+    const geometriaPintura = new THREE.BufferGeometry();
+    geometriaPintura.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
+    grupo.add(new THREE.Mesh(geometriaPintura, pintura));
+
     const canvas = document.createElement('canvas');
-    canvas.width = 96;
+    canvas.width = 160;
     canvas.height = 96;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#091624';
+    ctx.fillStyle = '#10212f';
+    ctx.strokeStyle = '#ffe27f';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(48, 48, 43, 0, Math.PI * 2);
+    ctx.roundRect(6, 8, 148, 80, 21);
     ctx.fill();
-    ctx.strokeStyle = '#62deec';
-    ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 51px sans-serif';
+    ctx.fillStyle = '#fff9ee';
+    ctx.font = '800 56px system-ui';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(i + 1), 48, 50);
-    const etiqueta = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false }),
-    );
-    etiqueta.position.y = 3.6;
-    etiqueta.scale.set(1.7, 1.7, 1);
-    g.add(etiqueta);
-    grupo.add(g);
-    materiales.push({ indice: i, material });
+    ctx.fillText(String(indice + 1).padStart(2, '0'), 80, 47);
+
+    const textura = new THREE.CanvasTexture(canvas);
+    textura.colorSpace = THREE.SRGBColorSpace;
+    const etiqueta = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura, toneMapped: false }));
+    etiqueta.position.set(p.x, y + 3.8, p.z);
+    etiqueta.scale.set(2.85, 1.71, 1);
+    etiqueta.visible = false;
+    grupo.add(etiqueta);
+    controles.push({ indice, luz, pintura, etiqueta });
   });
   return {
     grupo,
     actualizar(jugadores) {
-      materiales.forEach(({ indice, material }) =>
-        material.color.setHex(
-          jugadores.some((j) => j.carrera.control === indice)
-            ? 0xffde45
-            : jugadores.every((j) => j.carrera.control > indice)
-              ? 0x40704f
-              : 0x388795,
-        ),
-      );
+      for (const { indice, luz, pintura, etiqueta } of controles) {
+        const activo = jugadores.some((j) => j.carrera.control === indice);
+        const pasado = jugadores.length > 0 && jugadores.every((j) => j.carrera.control > indice);
+        const color = activo ? 0xffd36b : pasado ? 0x396b61 : 0x50c5ce;
+        luz.color.setHex(color);
+        pintura.color.setHex(color);
+        pintura.opacity = activo ? 0.83 : pasado ? 0.22 : 0.43;
+        etiqueta.visible = activo;
+      }
     },
   };
 }
 
-export function crearAmbiente(escena, circuito) {
+export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) {
   const hemisferio = new THREE.HemisphereLight(0xffffff, 0x526c47, 2.2),
     sol = new THREE.DirectionalLight(0xfff4dd, 3);
   sol.position.set(-30, 55, 20);
-  escena.add(hemisferio, sol);
+  grupo.add(hemisferio, sol);
   const colores = [],
     bordes = [];
-  circuito.traverse((m) => {
+  if (ambientes) circuito.traverse((m) => {
     if (m.isMesh) {
       m.material = Array.isArray(m.material)
         ? m.material.map((x) => x.clone())
@@ -191,7 +243,7 @@ export function crearAmbiente(escena, circuito) {
           colores.push({ mat, color: mat.color.clone(), cesped: mat.name === 'Material.012' });
     }
   });
-  circuito.traverse((m) => {
+  if (ambientes) circuito.traverse((m) => {
     if (
       m.isMesh &&
       (Array.isArray(m.material) ? m.material : [m.material]).some(
@@ -210,8 +262,8 @@ export function crearAmbiente(escena, circuito) {
   });
   const fondo = new THREE.Group();
   fondo.name = 'DecoracionExterior';
-  escena.add(fondo);
-  for (let i = 0; i < 14; i++) {
+  grupo.add(fondo);
+  for (let i = 0; ambientes && i < 14; i++) {
     const a = (i * Math.PI * 2) / 14;
     const m = new THREE.Mesh(
       new THREE.ConeGeometry(25, 30 + (i % 4) * 8, 6),
@@ -221,13 +273,13 @@ export function crearAmbiente(escena, circuito) {
     fondo.add(m);
   }
   function cambiar(tema) {
-    const noche = tema === 'neon',
-      nieve = tema === 'alpino';
+    const noche = ambientes && tema === 'neon',
+      nieve = ambienteFijo === 'alpino' || (ambientes && tema === 'alpino');
     const color = noche ? 0x11152c : nieve ? 0xb5d8ee : 0x84cbe6;
     escena.background = new THREE.Color(color);
     escena.fog = new THREE.FogExp2(color, noche ? 0.0028 : 0.0018);
     hemisferio.intensity = noche ? 1.8 : 2.2;
-    sol.intensity = noche ? 2.6 : 3;
+    sol.intensity = ambienteFijo === 'alpino' ? 1.95 : noche ? 2.6 : 3;
     sol.color.setHex(noche ? 0xb7d7ff : 0xfff4dd);
     colores.forEach(({ mat, color, cesped }) => {
       mat.color.copy(color);
@@ -245,6 +297,5 @@ export function crearAmbiente(escena, circuito) {
       m.material.color.setHex(noche ? 0x242c56 : nieve ? 0xa8becb : 0x658a72),
     );
   }
-  cambiar('costa');
   return { cambiar };
 }
