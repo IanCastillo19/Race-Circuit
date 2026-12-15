@@ -43,7 +43,7 @@ El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un
 
 ## Cambio manual y controles
 
-J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped. En asfalto, el derrape acompaña el giro para conservar mejor el avance. Al soltar Shift con carga, el miniturbo dura entre 0,85 y 1,8 s de base según el nivel, ajustado por coche.
+J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `P` o `Esc` pausa, `R` reinicia y `F`/`Enter` recupera J1/J2. Hay seis marchas de 27, 47, 67, 87, 104 y 120 km/h. El nitro puede llevar la sexta hasta 162 km/h. En marchas altas, circular demasiado lento durante un segundo cala el motor; bajar a primera lo enciende. La zona roja del dial refleja el límite de la marcha actual, con las modificaciones de nitro y césped. En asfalto, el derrape acompaña el giro para conservar mejor el avance. Al soltar Shift con carga, el miniturbo dura 1,25, 2 o 3 s de base según el nivel, ajustado por coche. Si coincide con el nitro de pista, se acumulan ambos impulsos mientras duran.
 
 ## Diagnóstico y validación
 

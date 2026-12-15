@@ -62,9 +62,9 @@ export const CONFIG = {
     seguimientoRumbo: 0.72,
     toleranciaSinGiro: 0.18,
     niveles: [
-      { carga: 0.28, duracion: 0.85, factorVelocidad: 1.18, factorAceleracion: 1.85, color: '#45dfff' },
-      { carga: 0.58, duracion: 1.3, factorVelocidad: 1.26, factorAceleracion: 2.2, color: '#ffd84a' },
-      { carga: 0.95, duracion: 1.8, factorVelocidad: 1.34, factorAceleracion: 2.65, color: '#b66cff' },
+      { carga: 0.28, duracion: 1.25, factorVelocidad: 1.18, factorAceleracion: 1.85, color: '#45dfff' },
+      { carga: 0.58, duracion: 2, factorVelocidad: 1.26, factorAceleracion: 2.2, color: '#ffd84a' },
+      { carga: 0.95, duracion: 3, factorVelocidad: 1.34, factorAceleracion: 2.65, color: '#b66cff' },
     ],
   },
   cesped: {
