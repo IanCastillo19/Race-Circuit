@@ -21,6 +21,7 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `fisica.js`, `colisiones.js` | Cuerpos rígidos, contactos y utilidades de choque |
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
+| `fantasma.js` | Registro, persistencia e interpolación del fantasma personal |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
@@ -40,6 +41,8 @@ Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y 
 5. `F` o `Enter` devuelve al último control validado con una penalización e inmunidad breve. `R` reinicia toda la carrera.
 
 El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que completa la última vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
+
+El fantasma es opcional en solitario. La mejor grabación de cada modalidad queda guardada en el navegador, incluso cuando se juega con el interruptor apagado. El coche se reproduce por el cronómetro simulado de la partida siguiente y carece de cuerpo físico. El récord numérico y la grabación se guardan por separado, así que las marcas antiguas se conservan.
 
 ## Cambio manual y controles
 

@@ -43,6 +43,14 @@ import { crearObjetos, crearSenales, crearAmbiente } from './objetos.js';
 import { crearInterfaz, crearMinimapa, TEXTOS } from './interfaz.js';
 import { crearAudio } from './audio.js';
 import { leerMarca, guardarMarca } from './records.js';
+import {
+  claveFantasma,
+  crearGrabacion,
+  grabarPose,
+  guardarFantasma,
+  leerFantasma,
+  poseFantasma,
+} from './fantasma.js';
 
 const $ = (id) => document.getElementById(id),
   ui = crearInterfaz(),
@@ -69,6 +77,7 @@ let opciones = {
   coche2: 'mustang',
   objetos: true,
   sonido: false,
+  fantasma: false,
   idioma: 'es',
 };
 try {
@@ -143,6 +152,8 @@ let compartidas = [],
   segundoCuenta = 0,
   recordAnterior = null,
   nuevoRecord = false;
+let grabacionFantasma = null;
+let cocheFantasma = null;
 
 function mensaje(texto) {
   $('mensaje').textContent = texto;
@@ -172,6 +183,11 @@ function pintarOpcionesMenu() {
   $('ambiente').hidden = !ambientes;
   $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : 'costa';
   const vueltas = numeroVueltas(trazado);
+  $('opcion-fantasma').hidden = opciones.modo !== '1';
+  const ayudaFantasma = $('ayuda-fantasma');
+  ayudaFantasma.hidden = opciones.modo !== '1' || !opciones.fantasma;
+  ayudaFantasma.dataset.i18n = vueltas === 1 ? 'fantasmaSprint' : 'fantasmaCarrera';
+  ayudaFantasma.textContent = ui.t[ayudaFantasma.dataset.i18n];
   $('vueltas').hidden = !trazado.vueltasSolo;
   $('vueltas').querySelector('[value="' + vueltas + '"]').checked = true;
   const lema = $('lema-vueltas');
@@ -374,12 +390,96 @@ function prepararJugadores() {
   redimensionar();
 }
 
+function limpiarFantasma() {
+  grabacionFantasma = null;
+  if (!cocheFantasma) return;
+  escena.remove(cocheFantasma.vehiculo.actor);
+  cocheFantasma.material.dispose();
+  cocheFantasma = null;
+}
+
+function rumboVisible(j) {
+  const giro = j.trompo > 0 ? (1 - j.trompo / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
+  return j.estado.rumbo + giro;
+}
+
+function prepararFantasma(piloto) {
+  if (jugadores.length !== 1 || salidaPrueba) return;
+  const clave = claveFantasma(claveRecord(pistaActiva.trazado, piloto.carrera.vueltas));
+  if (!modoTest) {
+    grabacionFantasma = crearGrabacion();
+    grabacionFantasma.clave = clave;
+    grabacionFantasma.tomarPose = () => ({
+      ...piloto.estado,
+      y: (terreno.alturaEn(piloto.estado.x, piloto.estado.z) ?? 0) + 0.015,
+      rumbo: rumboVisible(piloto),
+    });
+    grabarPose(grabacionFantasma, 0, grabacionFantasma.tomarPose);
+  }
+  if (!opciones.fantasma) return;
+  let datos;
+  try {
+    datos = leerFantasma(localStorage, clave);
+  } catch {
+    return;
+  }
+  if (!datos || !Object.hasOwn(COCHES, datos.coche)) return;
+
+  const conjunto = clonarConjuntoCoche(basesCoche[datos.coche]);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x7adffa,
+    emissive: 0x164653,
+    roughness: 0.6,
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false,
+  });
+  const descartados = new Set();
+  conjunto.modelo.traverse((objeto) => {
+    if (!objeto.isMesh) return;
+    for (const anterior of Array.isArray(objeto.material) ? objeto.material : [objeto.material])
+      descartados.add(anterior);
+    objeto.material = material;
+  });
+  descartados.forEach((anterior) => anterior.dispose());
+  const vehiculo = crearVehiculo(conjunto.modelo, COCHES[datos.coche].ajustes, conjunto);
+  vehiculo.actor.name = 'FantasmaPersonal';
+  vehiculo.actor.visible = false;
+  escena.add(vehiculo.actor);
+  cocheFantasma = { datos, vehiculo, material, posicionado: false };
+}
+
+function pintarFantasma() {
+  if (!cocheFantasma) return;
+  const piloto = jugadores[0];
+  const { datos, vehiculo } = cocheFantasma;
+  const pose = partida.fase === 'corriendo' || (partida.fase === 'pausa' && partida.previa === 'corriendo')
+    ? poseFantasma(datos, piloto.carrera.tiempo) : null;
+  if (!pose) {
+    vehiculo.actor.visible = false;
+    return;
+  }
+  const { x, y, z, rumbo, direccion } = pose;
+  const dx = x - vehiculo.actor.position.x, dz = z - vehiculo.actor.position.z;
+  const distancia = cocheFantasma.posicionado && Math.hypot(dx, dz) < 6
+    ? -dx * Math.sin(rumbo) - dz * Math.cos(rumbo) : 0;
+  vehiculo.actor.position.set(x, y, z);
+  vehiculo.actor.rotation.y = rumbo;
+  vehiculo.actualizarRuedas(distancia, direccion);
+  // Desvanece el coche fantasma al solaparse con el jugador.
+  const separacion = Math.hypot(x - piloto.estado.x, z - piloto.estado.z);
+  cocheFantasma.material.opacity = 0.38 * THREE.MathUtils.clamp((separacion - 1.4) / 3, 0, 1);
+  vehiculo.actor.visible = cocheFantasma.material.opacity > 0;
+  cocheFantasma.posicionado = true;
+}
+
 async function iniciarPartida() {
   if (!listo || iniciando || bloquearSalidaLocal(jugadores, partida.fase)) return;
   iniciando = true;
   for (const id of ['empezar', 'revancha', 'reiniciar']) $(id).disabled = true;
   try {
     leerOpciones();
+    limpiarFantasma();
     partida = {
       fase: 'cuenta',
       cuenta: pistaActiva.trazado.cuentaAtras,
@@ -405,6 +505,7 @@ async function iniciarPartida() {
     nitroVisual.actualizar({ zonas: compartidas });
     ambiente.cambiar(opciones.ambiente);
     prepararJugadores();
+    prepararFantasma(jugadores[0]);
     pintarPantallas();
     for (const t of aceleradoresPulsados) comprobarSalida(t);
     redimensionar();
@@ -417,6 +518,7 @@ async function iniciarPartida() {
     }
   } catch (error) {
     console.error(error);
+    limpiarFantasma();
     partida.fase = 'menu';
     mensaje(ui.t.error);
     pintarPantallas();
@@ -458,6 +560,7 @@ function alternarPausa() {
 }
 function volverMenu() {
   if (bloquearSalidaLocal(jugadores, partida.fase)) return;
+  limpiarFantasma();
   partida.fase = 'menu';
   partida.inspeccion = false;
   if (orbit) orbit.enabled = false;
@@ -486,6 +589,7 @@ function recuperar(id) {
   if (!j || j.carrera.fase === 'terminada' || j.aturdimiento > 0 || j.recuperando > 0 || j.penalizacionSalida > 0) return;
   const pose = buscarPosicion(j.ultimoPunto, j, jugadores.length === 2 ? (id === 1 ? -1 : 1) : 0);
   colocar(j, pose);
+  if (grabacionFantasma) grabacionFantasma.salto = true;
   j.carrera.controlOmitido = false;
   if (j.carrera.control === 0) j.carrera.salioDeParrilla = false;
   j.recuperando = AJUSTES.recuperacionSegundos;
@@ -623,6 +727,8 @@ function paso(dt) {
       dt,
       (x, z) => terreno.tipoEn(x, z) === 'asfalto',
     );
+    if (grabacionFantasma)
+      grabarPose(grabacionFantasma, j.carrera.tiempo, grabacionFantasma.tomarPose, terminado);
     if (terminado) {
       retirarCocheTerminado(j);
       continue;
@@ -648,6 +754,15 @@ function paso(dt) {
         ).mejorado;
       } catch {}
     }
+    if (grabacionFantasma) {
+      const piloto = jugadores[0];
+      try {
+        guardarFantasma(localStorage, grabacionFantasma.clave, grabacionFantasma, piloto.coche, piloto.carrera.tiempo);
+      } catch {
+        // El almacenamiento puede estar desactivado.
+      }
+    }
+    limpiarFantasma();
     audio.efecto('victoria');
     mostrarResultados();
     pintarPantallas();
@@ -659,8 +774,7 @@ function actualizarVisuales(dt) {
     if (j.carrera.fase === 'terminada') continue;
     const y = terreno.alturaEn(j.estado.x, j.estado.z) ?? j.vehiculo.actor.position.y - 0.015;
     j.vehiculo.actor.position.set(j.estado.x, y + 0.015, j.estado.z);
-    const giro = j.trompo > 0 ? (1 - j.trompo / AJUSTES.duracionPlatano) * Math.PI * 2 : 0;
-    j.vehiculo.actor.rotation.y = j.estado.rumbo + giro;
+    j.vehiculo.actor.rotation.y = rumboVisible(j);
     j.vehiculo.actor.visible = j.fantasma === 0 || Math.floor(performance.now() / 120) % 2 === 0;
     j.vehiculo.actualizarRuedas(j.distanciaFrame, j.estado.direccion);
     j.distanciaFrame = 0;
@@ -686,6 +800,7 @@ function actualizarVisuales(dt) {
     j.camaraInmediata = false;
     j.camara.fov += ((conImpulso ? 72 : 65) - j.camara.fov) * (1 - Math.exp(-4 * dt));
   }
+  pintarFantasma();
   efectosDerrape.actualizar(jugadores, dt, (x, z) => terreno.alturaEn(x, z));
   nitroVisual?.actualizar({ zonas: compartidas });
   senales?.actualizar(jugadores.filter((j) => j.carrera.fase !== 'terminada'));
