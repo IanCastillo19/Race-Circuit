@@ -8,7 +8,7 @@ La base jugable se integra por milestones. `MS2` contiene el prototipo con panta
 
 El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
 
-El menú ofrece **Prototipo nostálgico** y **Costa Turbo**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. El selector de Costa Turbo permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
+El menú ofrece **Prototipo nostálgico**, **Costa Turbo** y **Cumbre Helada**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. Cumbre Helada es una pista de dificultad media de 2,41 km con 34 m de desnivel, un puente, 17 controles, 9 rocas heladas, 10 zonas de nitro y cinco placas de hielo que reducen el agarre. En Costa Turbo y Cumbre Helada el selector permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
 
 ## Ejecutar
 

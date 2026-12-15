@@ -51,6 +51,7 @@ export async function crearFisica(dt) {
   }
   function colocar(j, pose, altura) {
     const f = j.fisica;
+    j.estado.y = altura;
     f.cuerpo.setTranslation({ x: pose.x, y: altura, z: pose.z }, true);
     f.cuerpo.setRotation(rotacionY(pose.rumbo), true);
     f.cuerpo.setLinvel(cero, true);
@@ -76,7 +77,9 @@ export async function crearFisica(dt) {
     if (Math.abs(altura - pos.y) > .002) b.setTranslation({ ...pos, y: altura }, true);
     const objetivo = { ...e };
     const derrapando = j.derrape?.activo;
-    const factorGiro = derrapando ? j.derrape.ajustes.factorGiro : 1;
+    // El hielo conserva la inercia lateral y suaviza la entrada en curva.
+    const agarre = j.hielo ? 0.32 : 1;
+    const factorGiro = (derrapando ? j.derrape.ajustes.factorGiro : 1) * (j.hielo ? 0.8 : 1);
     avanzar(objetivo, entrada, dt, ajustes, j.vehiculo.distanciaEjes / factorGiro);
     e.direccion = objetivo.direccion;
     const s = Math.sin(e.rumbo), c = Math.cos(e.rumbo), vel = b.linvel();
@@ -87,10 +90,10 @@ export async function crearFisica(dt) {
       const giro = Number(entrada.has('KeyA')) - Number(entrada.has('KeyD'));
       const lateralObjetivo =
         giro * Math.abs(objetivo.velocidad) * j.derrape.ajustes.deslizamiento;
-      const respuesta = 1 - Math.exp(-j.derrape.ajustes.agarreLateral * dt);
+      const respuesta = 1 - Math.exp(-j.derrape.ajustes.agarreLateral * agarre * dt);
       lateral = lateralActual + (lateralObjetivo - lateralActual) * respuesta;
     } else {
-      lateral = lateralActual * Math.exp(-8 * dt);
+      lateral = lateralActual * Math.exp(-8 * agarre * dt);
     }
     const cambioRumbo = objetivo.rumbo - e.rumbo;
     // Acompaña parte del giro para que el deslizamiento lateral no frene tanto el avance.
@@ -107,14 +110,14 @@ export async function crearFisica(dt) {
     if (f.inmovil) { e.velocidad = 0; return 0; }
     const pos = f.cuerpo.translation(), q = f.cuerpo.rotation();
     const rumbo = 2 * Math.atan2(q.y, q.w);
-    if (limite && !limite.contiene(pos.x, pos.z, rumbo, j.vehiculo.huella)) {
-      colocar(j, e, terreno.alturaEn(e.x, e.z) ?? pos.y);
+    if (limite && !limite.contiene(pos.x, pos.z, rumbo, j.vehiculo.huella, pos.y)) {
+      colocar(j, e, terreno.alturaEn(e.x, e.z, pos.y) ?? pos.y);
       e.velocidad = 0;
       return 0;
     }
     const s = Math.sin(rumbo), c = Math.cos(rumbo), v = f.cuerpo.linvel();
     const avance = -(pos.x - e.x) * s - (pos.z - e.z) * c;
-    Object.assign(e, { x: pos.x, z: pos.z, rumbo, velocidad: -v.x * s - v.z * c });
+    Object.assign(e, { x: pos.x, y: pos.y, z: pos.z, rumbo, velocidad: -v.x * s - v.z * c });
     return avance;
   }
   return {

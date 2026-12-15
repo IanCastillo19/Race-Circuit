@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 
-export function agruparPalmeras(circuito) {
+export function agruparArboles(circuito, prefijo) {
   circuito.updateWorldMatrix(true, true);
   const grupos = new Map();
-  for (const palmera of circuito.children) {
-    if (!palmera.name.startsWith('Palmera_')) continue;
+  for (const arbol of circuito.children) {
+    if (!arbol.name.startsWith(prefijo)) continue;
     // Lotes por zona para que el motor pueda descartar los árboles fuera de cámara.
-    const x = Math.floor(palmera.position.x / 160);
-    const z = Math.floor(palmera.position.z / 160);
-    palmera.traverse((m) => {
+    const x = Math.floor(arbol.position.x / 160);
+    const z = Math.floor(arbol.position.z / 160);
+    arbol.traverse((m) => {
       if (!m.isMesh || m.isSkinnedMesh || Array.isArray(m.material)) return;
       const clave = [x, z, m.geometry.uuid, m.material.uuid].join(':');
       if (!grupos.has(clave)) grupos.set(clave, []);
@@ -22,7 +22,7 @@ export function agruparPalmeras(circuito) {
     if (meshes.length < 2) continue;
     const { geometry, material } = meshes[0];
     const lote = new THREE.InstancedMesh(geometry, material, meshes.length);
-    lote.name = 'Palmeras agrupadas';
+    lote.name = 'Árboles agrupados';
     meshes.forEach((m, indice) => {
       lote.setMatrixAt(indice, matriz.multiplyMatrices(inversa, m.matrixWorld));
       m.removeFromParent();

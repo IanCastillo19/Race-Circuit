@@ -63,7 +63,7 @@
       world3Name: 'Cumbre Helada',
       world3Short: 'Aire fresco y carreteras entre montañas.',
       world3Description:
-        'Un paisaje de nieve, pinos y montañas para imaginar una carrera con vistas diferentes.',
+        'Corre entre pinos y telecabinas. Anticipa las cinco placas de hielo para mantener la trazada.',
       coastAlt: 'Concepto de dos coches arcade en un circuito tropical junto al mar',
       neonAlt: 'Concepto de dos coches arcade en una ciudad futurista con luces de neón',
       alpineAlt: 'Concepto de dos coches arcade en un circuito entre montañas nevadas',
@@ -179,7 +179,7 @@
       world3Name: 'Cim Gelat',
       world3Short: 'Aire fresc i carreteres entre muntanyes.',
       world3Description:
-        'Un paisatge de neu, pins i muntanyes per imaginar una cursa amb vistes diferents.',
+        'Corre entre pins i telecabines. Anticipa les cinc plaques de gel per mantenir la traçada.',
       coastAlt: 'Concepte de dos cotxes arcade en un circuit tropical vora el mar',
       neonAlt: 'Concepte de dos cotxes arcade en una ciutat futurista amb llums de neó',
       alpineAlt: 'Concepte de dos cotxes arcade en un circuit entre muntanyes nevades',
@@ -294,7 +294,7 @@
       world3Name: 'Frozen Peak',
       world3Short: 'Fresh air and mountain roads.',
       world3Description:
-        'Snow, pine trees and mountains for imagining a race with a different view.',
+        'Race past pines and cable cars. Plan ahead for five ice patches to hold your line.',
       coastAlt: 'Concept of two arcade cars on a tropical circuit beside the sea',
       neonAlt: 'Concept of two arcade cars in a futuristic city with neon lights',
       alpineAlt: 'Concept of two arcade cars racing between snowy mountains',
@@ -605,7 +605,9 @@
       '&modo=' +
       (activeMode === 'duo' ? '2' : '1') +
       '&ambiente=' +
-      { coast: 'costa', neon: 'neon', alpine: 'alpino' }[activeWorld];
+      { coast: 'costa', neon: 'neon', alpine: 'alpino' }[activeWorld] +
+      '&pista=' +
+      { coast: 'costa-turbo', neon: 'prototipo', alpine: 'cumbre-helada' }[activeWorld];
   }
   function setMenu(open, restoreFocus = false) {
     navigation.classList.toggle('is-open', open);

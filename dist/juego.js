@@ -7,7 +7,7 @@ import { CONFIG, COCHES } from './config.js';
 import { PISTAS } from './pistas.js';
 import { crearEstado, conduccionEnTerreno } from './movimiento.js';
 import { crearVehiculo } from './vehiculo.js';
-import { agruparPalmeras, cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
+import { agruparArboles, cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
 import { crearDetectorTerreno } from './terreno.js';
 import { crearLimite } from './limites.js';
 import {
@@ -67,7 +67,7 @@ const permitidos = {
   coche2: Object.keys(COCHES),
   idioma: ['es', 'ca', 'en'],
 };
-const vueltasCostaTurbo = {};
+const vueltasPorPista = {};
 let opciones = {
   modo: '1',
   pista: 'prototipo',
@@ -87,9 +87,12 @@ try {
       if (permitidos[k]?.includes(prev[k]) || (!permitidos[k] && typeof prev[k] === 'boolean'))
         opciones[k] = prev[k];
     }
-    for (const modo of permitidos.modo) {
-      const vueltas = prev.vueltasCostaTurbo?.[modo];
-      if ([1, 2, 3].includes(vueltas)) vueltasCostaTurbo[modo] = vueltas;
+    for (const pista of permitidos.pista) {
+      const guardadas = prev.vueltasPorPista?.[pista] ?? (pista === 'costa-turbo' ? prev.vueltasCostaTurbo : null);
+      for (const modo of permitidos.modo) {
+        const vueltas = guardadas?.[modo];
+        if ([1, 2, 3].includes(vueltas)) (vueltasPorPista[pista] ??= {})[modo] = vueltas;
+      }
     }
   }
 } catch {
@@ -161,7 +164,7 @@ function mensaje(texto) {
 }
 function guardarOpciones() {
   try {
-    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify({ ...opciones, vueltasCostaTurbo }));
+    localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify({ ...opciones, vueltasPorPista }));
     localStorage.setItem('race-circuit-language', opciones.idioma);
   } catch {
     /* El juego sigue funcionando. */
@@ -174,14 +177,18 @@ function leerOpciones() {
 }
 function numeroVueltas(trazado) {
   if (!trazado.vueltasSolo) return trazado.vueltas;
-  return vueltasCostaTurbo[opciones.modo] ?? (opciones.modo === '1' ? trazado.vueltasSolo : trazado.vueltas);
+  return vueltasPorPista[opciones.pista]?.[opciones.modo] ?? (opciones.modo === '1' ? trazado.vueltasSolo : trazado.vueltas);
 }
 function pintarOpcionesMenu() {
   $('division').hidden = opciones.modo !== '2';
   $('coche2').hidden = opciones.modo !== '2';
-  const { ambientes, trazado } = PISTAS[opciones.pista];
+  const { ambientes, ambienteFijo, trazado } = PISTAS[opciones.pista];
   $('ambiente').hidden = !ambientes;
-  $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : 'costa';
+  const etiqueta = $('etiqueta-objetos');
+  etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
+  etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
+  $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
+  $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : ambienteFijo ?? 'costa';
   const vueltas = numeroVueltas(trazado);
   $('opcion-fantasma').hidden = opciones.modo !== '1';
   const ayudaFantasma = $('ayuda-fantasma');
@@ -365,6 +372,8 @@ function prepararJugadores() {
       trompo: 0,
       derrape: crearDerrape(CONFIG.derrape, definicion.derrape),
       cesped: 0,
+      nieve: pistaActiva.ambienteFijo === 'alpino',
+      hielo: false,
       malSentido: false,
       golpe: 0,
       distanciaFrame: 0,
@@ -411,7 +420,7 @@ function prepararFantasma(piloto) {
     grabacionFantasma.clave = clave;
     grabacionFantasma.tomarPose = () => ({
       ...piloto.estado,
-      y: (terreno.alturaEn(piloto.estado.x, piloto.estado.z) ?? 0) + 0.015,
+      y: (terreno.alturaEn(piloto.estado.x, piloto.estado.z, piloto.estado.y) ?? 0) + 0.015,
       rumbo: rumboVisible(piloto),
     });
     grabarPose(grabacionFantasma, 0, grabacionFantasma.tomarPose);
@@ -464,7 +473,7 @@ function pintarFantasma() {
   const distancia = cocheFantasma.posicionado && Math.hypot(dx, dz) < 6
     ? -dx * Math.sin(rumbo) - dz * Math.cos(rumbo) : 0;
   vehiculo.actor.position.set(x, y, z);
-  vehiculo.actor.rotation.y = rumbo;
+  orientarSobrePista(vehiculo.actor, rumbo, terreno.superficieEn(x, z, y)?.normal);
   vehiculo.actualizarRuedas(distancia, direccion);
   // Desvanece el coche fantasma al solaparse con el jugador.
   const separacion = Math.hypot(x - piloto.estado.x, z - piloto.estado.z);
@@ -655,6 +664,8 @@ function paso(dt) {
     j.recuperando = Math.max(0, j.recuperando - dt);
     j.trompo = Math.max(0, j.trompo - dt);
     j.cesped = terreno.porcentajeCesped(j.estado, j.puntos);
+    const suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
+    j.hielo = suelo?.hielo ?? false;
     const entrada = entradaJugador(j);
     const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
     const eventoDerrape = actualizarDerrape(j.derrape, entrada, j.estado, dt, {
@@ -670,7 +681,7 @@ function paso(dt) {
       ? ajustes.velocidadMarchaAtras
       : limiteMarcha(j.estado, ajustes.velocidadMaxima);
     j.aturdimiento = Math.max(0, j.aturdimiento - dt);
-    fisica.conducir(j, entrada, ajustes, (terreno.alturaEn(j.estado.x, j.estado.z) ?? 0) + .015, inmovil);
+    fisica.conducir(j, entrada, ajustes, (suelo?.y ?? 0) + .015, inmovil);
     j.penalizacionSalida = Math.max(0, j.penalizacionSalida - dt);
   }
   fisica.paso((a, b) => {
@@ -698,7 +709,7 @@ function paso(dt) {
         j.anterior,
         { ...j.estado, avance: j.avance },
         dt,
-        (x, z) => terreno.tipoEn(x, z) === 'asfalto',
+        (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
         compartidas,
       )
     )
@@ -725,7 +736,7 @@ function paso(dt) {
       j.anterior,
       { ...j.estado, avance: j.avance },
       dt,
-      (x, z) => terreno.tipoEn(x, z) === 'asfalto',
+      (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
     );
     if (grabacionFantasma)
       grabarPose(grabacionFantasma, j.carrera.tiempo, grabacionFantasma.tomarPose, terminado);
@@ -769,28 +780,44 @@ function paso(dt) {
   }
 }
 
+const vertical = new THREE.Vector3(0, 1, 0);
+function orientarSobrePista(actor, rumbo, normal) {
+  if (normal) {
+    actor.quaternion.setFromUnitVectors(vertical, normal);
+    actor.rotateY(rumbo);
+  } else {
+    actor.rotation.set(0, rumbo, 0);
+  }
+}
+
 function actualizarVisuales(dt) {
   for (const j of jugadores) {
     if (j.carrera.fase === 'terminada') continue;
-    const y = terreno.alturaEn(j.estado.x, j.estado.z) ?? j.vehiculo.actor.position.y - 0.015;
+    const suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
+    const y = suelo?.y ?? j.vehiculo.actor.position.y - 0.015;
     j.vehiculo.actor.position.set(j.estado.x, y + 0.015, j.estado.z);
-    j.vehiculo.actor.rotation.y = rumboVisible(j);
+    orientarSobrePista(j.vehiculo.actor, rumboVisible(j), suelo?.normal);
     j.vehiculo.actor.visible = j.fantasma === 0 || Math.floor(performance.now() / 120) % 2 === 0;
     j.vehiculo.actualizarRuedas(j.distanciaFrame, j.estado.direccion);
     j.distanciaFrame = 0;
     j.sombra.position.set(j.estado.x, y + 0.025, j.estado.z);
     j.sombra.scale.set(1, 1.6, 1);
-    j.sombra.rotation.z = -j.estado.rumbo;
+    orientarSobrePista(j.sombra, j.estado.rumbo, suelo?.normal);
+    j.sombra.rotateX(-Math.PI / 2);
+    const normal = suelo?.normal;
+    const pendiente = normal
+      ? (normal.x * Math.sin(j.estado.rumbo) + normal.z * Math.cos(j.estado.rumbo)) / normal.y
+      : 0;
     const conImpulso = j.nitro.restante > 0 || j.derrape.impulso > 0;
     const extra = conImpulso ? 1.12 : 1;
     const destino = new THREE.Vector3(
       j.estado.x + Math.sin(j.estado.rumbo) * CONFIG.camara.distancia * extra,
-      y + CONFIG.camara.altura,
+      y + CONFIG.camara.altura - pendiente * CONFIG.camara.distancia * extra,
       j.estado.z + Math.cos(j.estado.rumbo) * CONFIG.camara.distancia * extra,
     );
     const objetivo = new THREE.Vector3(
       j.estado.x - Math.sin(j.estado.rumbo) * CONFIG.camara.mirarDelante,
-      y + 0.8,
+      y + 0.8 + pendiente * CONFIG.camara.mirarDelante,
       j.estado.z - Math.cos(j.estado.rumbo) * CONFIG.camara.mirarDelante,
     );
     const t = j.camaraInmediata ? 1 : 1 - Math.exp(-CONFIG.camara.suavidad * dt);
@@ -801,7 +828,7 @@ function actualizarVisuales(dt) {
     j.camara.fov += ((conImpulso ? 72 : 65) - j.camara.fov) * (1 - Math.exp(-4 * dt));
   }
   pintarFantasma();
-  efectosDerrape.actualizar(jugadores, dt, (x, z) => terreno.alturaEn(x, z));
+  efectosDerrape.actualizar(jugadores, dt, terreno.alturaEn);
   nitroVisual?.actualizar({ zonas: compartidas });
   senales?.actualizar(jugadores.filter((j) => j.carrera.fase !== 'terminada'));
   ui.pintar(jugadores);
@@ -968,7 +995,10 @@ function enlazar() {
     pintarPantallas();
   });
   $('pantalla-menu').addEventListener('change', (e) => {
-    if (e.target.name === 'vueltas') vueltasCostaTurbo[opciones.modo] = Number(e.target.value);
+    if (e.target.name === 'vueltas') {
+      vueltasPorPista[opciones.pista] ??= {};
+      vueltasPorPista[opciones.pista][opciones.modo] = Number(e.target.value);
+    }
     leerOpciones();
     pintarOpcionesMenu();
     if (e.target.name === 'idioma') {
@@ -1085,7 +1115,7 @@ async function cargarPista(id) {
       }
     });
   }
-  if (definicion.instanciarPalmeras) agruparPalmeras(circuito);
+  if (definicion.prefijoArbol) agruparArboles(circuito, definicion.prefijoArbol);
   const terreno = crearDetectorTerreno(circuito, definicion.cesped);
   if (!terreno.disponible) throw new Error(terreno.avisos.join('\n'));
   const limite = crearLimite(circuito, CONFIG.limites, terreno);
@@ -1097,7 +1127,7 @@ async function cargarPista(id) {
   const senales = crearSenales(puertas, terreno, grupo);
   senales.grupo.visible = definicion.trazado.mostrarControles;
   const minimapa = crearMinimapa(circuito, puertas, definicion.cesped.nombresAsfalto);
-  const ambiente = crearAmbiente(escena, circuito, grupo, definicion.ambientes);
+  const ambiente = crearAmbiente(escena, circuito, grupo, definicion.ambientes, definicion.ambienteFijo);
   return {
     ...definicion, grupo, circuito, terreno, limite, puertas, salidaBase,
     nitroVisual, objetos, senales, minimapa, ambiente,

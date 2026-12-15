@@ -26,18 +26,20 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 
-`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Ambas rutas son relativas a `jugar.html`.
+`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Cumbre Helada carga assets/Modelos/Cumbre_Helada.glb desde el original editable modelos/modelos_prototipos/Cumbre_Helada.blend. Las rutas de los GLB son relativas a `jugar.html`.
 
 Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista.
 
-Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. El prototipo conserva `TRAZADO` de `carrera.js`, los objetos de `ajustes-juego.js` y las recargas de `nitro.js`. Las coordenadas de ambos trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
+Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. El prototipo conserva `TRAZADO` de `carrera.js`, los objetos de `ajustes-juego.js` y las recargas de `nitro.js`. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
+
+En Cumbre Helada, las mallas Calzada y Hielo forman el recorrido válido. El detector usa la altura previa de cada coche para distinguir los dos niveles del cruce. El puente queda 16 m por encima del paso inferior. El coche, la cámara y los turbos siguen la inclinación del terreno. Las cinco placas sustituyen a los plátanos y forman parte del firme incluso al desactivar las rocas heladas. Sobre hielo, la recuperación del agarre lateral usa el 32 % de su coeficiente normal y el factor de giro se multiplica por 0,8. La malla exterior Nieve aplica la penalización de salida de pista. Las dos variantes de pino comparten geometría por sectores.
 
 ## Flujo de una partida
 
 1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
-4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo ofrece de una a tres vueltas y propone un sprint de una vuelta en solitario.
+4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo y Cumbre Helada ofrecen de una a tres vueltas y proponen un sprint de una vuelta en solitario.
 5. `F` o `Enter` devuelve al último control validado con una penalización e inmunidad breve. `R` reinicia toda la carrera.
 
 El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que completa la última vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.

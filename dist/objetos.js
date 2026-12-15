@@ -9,6 +9,29 @@ function rocaProvisional() {
   m.rotation.set(0.2, 0.5, 0.1);
   return m;
 }
+function rocaHelada() {
+  const roca = new THREE.Group();
+  const base = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(1),
+    new THREE.MeshStandardMaterial({ color: 0x28517a, flatShading: true }),
+  );
+  base.scale.set(1, 0.83, 0.95);
+  const hielo = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.94),
+    new THREE.MeshStandardMaterial({ color: 0x70d9ff, roughness: 0.22, flatShading: true }),
+  );
+  hielo.position.y = 0.29;
+  hielo.scale.y = 0.73;
+  const nieve = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.68),
+    new THREE.MeshStandardMaterial({ color: 0xf3fcff, flatShading: true }),
+  );
+  nieve.position.set(-0.09, 0.74, 0.08);
+  nieve.scale.y = 0.41;
+  roca.add(base, hielo, nieve);
+  return roca;
+}
+
 function platanoProvisional() {
   const g = new THREE.Group(),
     amarillo = new THREE.MeshStandardMaterial({ color: 0xffda23, roughness: 0.6 });
@@ -53,7 +76,10 @@ export async function crearObjetos(loader, circuito, terreno, escena, ajustes) {
   const avisos = [],
     rocas = [],
     platanos = [];
-  const prototipos = { roca: rocaProvisional(), platano: platanoProvisional() };
+  const prototipos = {
+    roca: ajustes.rocasHeladas ? rocaHelada() : rocaProvisional(),
+    platano: ajustes.platanos.length ? platanoProvisional() : null,
+  };
   for (const tipo of ['roca', 'platano']) {
     const ruta = ajustes.modelos[tipo];
     if (!ruta) continue;
@@ -200,7 +226,7 @@ export function crearSenales(puertas, terreno, escena) {
   };
 }
 
-export function crearAmbiente(escena, circuito, grupo, ambientes) {
+export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) {
   const hemisferio = new THREE.HemisphereLight(0xffffff, 0x526c47, 2.2),
     sol = new THREE.DirectionalLight(0xfff4dd, 3);
   sol.position.set(-30, 55, 20);
@@ -248,12 +274,12 @@ export function crearAmbiente(escena, circuito, grupo, ambientes) {
   }
   function cambiar(tema) {
     const noche = ambientes && tema === 'neon',
-      nieve = ambientes && tema === 'alpino';
+      nieve = ambienteFijo === 'alpino' || (ambientes && tema === 'alpino');
     const color = noche ? 0x11152c : nieve ? 0xb5d8ee : 0x84cbe6;
     escena.background = new THREE.Color(color);
     escena.fog = new THREE.FogExp2(color, noche ? 0.0028 : 0.0018);
     hemisferio.intensity = noche ? 1.8 : 2.2;
-    sol.intensity = noche ? 2.6 : 3;
+    sol.intensity = ambienteFijo === 'alpino' ? 1.95 : noche ? 2.6 : 3;
     sol.color.setHex(noche ? 0xb7d7ff : 0xfff4dd);
     colores.forEach(({ mat, color, cesped }) => {
       mat.color.copy(color);

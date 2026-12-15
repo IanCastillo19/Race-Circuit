@@ -220,8 +220,13 @@ input:focus-visible {
   border-radius: 9px;
   background: #07182b;
 }
-.segmentos-division,
-.segmentos-pista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.segmentos-pista .segmento { height: 100%; }
+#aviso-hielo:not([hidden]) {
+  display: block;
+  margin-top: 6px;
+  color: #9eeaff;
+}
+.segmentos-division { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .segmentos-modo {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;

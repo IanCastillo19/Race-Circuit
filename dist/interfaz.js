@@ -37,6 +37,7 @@ export const TEXTOS = {
     neon: 'Neón',
     alpino: 'Alpino',
     mismoCircuito: 'El circuito prototipo, con tres ambientes visuales.',
+    rocasHeladas: 'Rocas heladas',
     obstaculos: 'Rocas y plátanos',
     sonido: 'Sonido',
     fantasmaPersonal: 'Fantasma personal',
@@ -71,6 +72,10 @@ export const TEXTOS = {
     mejorVuelta: 'MEJOR VUELTA',
     control: 'CONTROL',
     meta: 'META',
+    cumbre: 'Cumbre Helada',
+    avisoHielo: 'Media · Menos agarre en las placas azules',
+    nieve: 'Nieve',
+    hielo: 'Hielo',
     asfalto: 'Asfalto',
     cesped: 'Césped',
     recolocar: 'Recolocar',
@@ -132,6 +137,7 @@ export const TEXTOS = {
     neon: 'Neó',
     alpino: 'Alpí',
     mismoCircuito: 'El circuit prototip, amb tres ambients visuals.',
+    rocasHeladas: 'Roques glaçades',
     obstaculos: 'Roques i plàtans',
     sonido: 'So',
     fantasmaPersonal: 'Fantasma personal',
@@ -166,6 +172,10 @@ export const TEXTOS = {
     mejorVuelta: 'MILLOR VOLTA',
     control: 'CONTROL',
     meta: 'META',
+    cumbre: 'Cim Gelat',
+    avisoHielo: 'Mitjana · Menys adherència a les plaques blaves',
+    nieve: 'Neu',
+    hielo: 'Gel',
     asfalto: 'Asfalt',
     cesped: 'Gespa',
     recolocar: 'Recol·locar',
@@ -227,6 +237,7 @@ export const TEXTOS = {
     neon: 'Neon',
     alpino: 'Alpine',
     mismoCircuito: 'The prototype track, with three visual atmospheres.',
+    rocasHeladas: 'Icy rocks',
     obstaculos: 'Rocks and bananas',
     sonido: 'Sound',
     fantasmaPersonal: 'Personal ghost',
@@ -261,6 +272,10 @@ export const TEXTOS = {
     mejorVuelta: 'BEST LAP',
     control: 'CHECKPOINT',
     meta: 'FINISH',
+    cumbre: 'Frozen Peak',
+    avisoHielo: 'Medium · Less grip on blue ice patches',
+    nieve: 'Snow',
+    hielo: 'Ice',
     asfalto: 'Road',
     cesped: 'Grass',
     recolocar: 'Recover',
@@ -447,8 +462,8 @@ export function crearInterfaz() {
           : j.nitro.restante > 0
             ? 'NITRO · ' + j.nitro.restante.toFixed(1) + ' s'
             : j.cesped > 0
-              ? t.cesped
-              : t.asfalto,
+              ? (j.nieve ? t.nieve : t.cesped)
+              : (j.hielo ? t.hielo : t.asfalto),
       );
       r.nitro.style.width =
         Math.min(100, (j.nitro.restante / Math.max(0.001, j.nitro.config.duracion)) * 100) + '%';
