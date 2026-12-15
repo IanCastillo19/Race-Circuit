@@ -29,7 +29,7 @@ En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R
 
 ## Reglas de carrera y récord
 
-La meta solo cuenta después de cruzar todos los checkpoints en orden y en el sentido correcto. En dos jugadores gana quien complete primero la distancia elegida. Su coche desaparece y deja de colisionar, pero el otro sigue corriendo con su propio cronómetro. La pantalla de resultados y sus acciones de repetir o volver al menú se muestran cuando han terminado ambos jugadores locales. Durante una carrera local de dos jugadores, esas acciones permanecen ocultas para no interrumpir al compañero. En solitario se guarda una mejor marca por pista, número de vueltas y configuración de obstáculos. Las salidas de prueba elegidas desde «Ver circuito» no guardan récord.
+La meta solo cuenta después de cruzar todos los checkpoints en orden y en el sentido correcto. En dos jugadores gana quien complete primero la distancia elegida. Su coche desaparece y deja de colisionar, pero el otro sigue corriendo con su propio cronómetro. La pantalla de resultados y sus acciones de repetir o volver al menú se muestran cuando han terminado ambos jugadores locales. Durante una carrera local de dos jugadores, esas acciones permanecen ocultas para no interrumpir al compañero. En solitario se guarda una mejor marca por pista, número de vueltas y configuración de obstáculos. Las salidas de prueba elegidas desde «Ver circuito» no guardan récord. En solitario, el interruptor «Fantasma personal» permite competir contra una grabación translúcida de tu mejor sprint o carrera completa. Las grabaciones se guardan por pista, vueltas y estado de los obstáculos y se usan desde la siguiente partida.
 
 El cronómetro avanza con los pasos de física mientras la carrera está activa. Pausa y cambio de pestaña lo detienen. Si un fotograma tarda demasiado, se simulan como máximo 0,25 segundos: el tiempo descartado tampoco se añade al cronómetro, de modo que un bloqueo del navegador no penalice una marca sin avance equivalente.
 
@@ -46,6 +46,6 @@ Consulta `dist/GUIA_THREEJS.md` para el flujo técnico y los puntos de configura
 
 ## Próximos desarrollos
 
-Primero: fantasma de la mejor vuelta, resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
+Primero: resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
 
 Los trazados definitivos y sus reglas se configurarán cuando estén listos; el detector actual todavía requiere asfalto y césped. El multijugador online y los controles táctiles no forman parte del prototipo actual.
