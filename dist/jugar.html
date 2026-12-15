@@ -42,7 +42,7 @@
         <div class="menu-layout">
           <div class="presentacion">
             <h1>RACE <em>CIRCUIT</em></h1>
-            <p class="lema"><span data-i18n="tresVueltas">TRES VUELTAS.</span> <span data-i18n="aFondo">A FONDO.</span></p>
+            <p class="lema"><span id="lema-vueltas" data-i18n="tresVueltas">TRES VUELTAS.</span> <span data-i18n="aFondo">A FONDO.</span></p>
           </div>
           <div class="tarjeta tarjeta-menu">
             <h2 data-i18n="configura">CONFIGURA TU CARRERA</h2>
@@ -71,6 +71,23 @@
                 <label>
                   <input type="radio" name="pista" value="costa-turbo" />
                   <span class="segmento">Costa Turbo</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset id="vueltas" class="ajuste-menu" hidden>
+              <legend data-i18n="distanciaCarrera">Vueltas</legend>
+              <div class="segmentos">
+                <label>
+                  <input type="radio" name="vueltas" value="1" />
+                  <span class="segmento">1 · Sprint</span>
+                </label>
+                <label>
+                  <input type="radio" name="vueltas" value="2" />
+                  <span class="segmento">2</span>
+                </label>
+                <label>
+                  <input type="radio" name="vueltas" value="3" checked />
+                  <span class="segmento">3</span>
                 </label>
               </div>
             </fieldset>

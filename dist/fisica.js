@@ -92,10 +92,14 @@ export async function crearFisica(dt) {
     } else {
       lateral = lateralActual * Math.exp(-8 * dt);
     }
-    b.setLinvel({ x: -s * objetivo.velocidad + c * lateral, y: 0,
-      z: -c * objetivo.velocidad - s * lateral }, true);
+    const cambioRumbo = objetivo.rumbo - e.rumbo;
+    // Acompaña parte del giro para que el deslizamiento lateral no frene tanto el avance.
+    const rumboMovimiento = derrapando ? e.rumbo + cambioRumbo * j.derrape.config.seguimientoRumbo : e.rumbo;
+    const seno = Math.sin(rumboMovimiento), coseno = Math.cos(rumboMovimiento);
+    b.setLinvel({ x: -seno * objetivo.velocidad + coseno * lateral, y: 0,
+      z: -coseno * objetivo.velocidad - seno * lateral }, true);
     const giroImpacto = (b.angvel().y - f.giroMotor) * Math.exp(-7 * dt);
-    f.giroMotor = (objetivo.rumbo - e.rumbo) / dt;
+    f.giroMotor = cambioRumbo / dt;
     b.setAngvel({ x: 0, y: f.giroMotor + giroImpacto, z: 0 }, true);
   }
   function leer(j, limite, terreno) {

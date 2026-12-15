@@ -24,6 +24,7 @@ export const PISTAS = {
     trazado: {
       id: 'costa-turbo-v1',
       vueltas: 3,
+      vueltasSolo: 1,
       cuentaAtras: 3,
       mostrarControles: true,
       radioAvisoSentido: 70,
