@@ -2,13 +2,14 @@ import { prepararCoche } from './materiales.js';
 import { cambiarMarcha, limiteMarcha } from './marchas.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { crearRenderNeon, prepararCiudadNeon } from './ciudad-neon.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { crearFisica } from './fisica.js';
 import { CONFIG, COCHES } from './config.js';
 import { PISTAS } from './pistas.js';
 import { crearEstado, conduccionEnTerreno } from './movimiento.js';
 import { crearVehiculo } from './vehiculo.js';
-import { agruparArboles, cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
+import { agruparDecoracion, cargarConjuntoCoche, clonarConjuntoCoche } from './modelos.js';
 import { crearDetectorTerreno } from './terreno.js';
 import { crearLimite } from './limites.js';
 import {
@@ -81,6 +82,10 @@ let opciones = {
   fantasma: false,
   idioma: 'es',
 };
+if ((parametros.get('pista') ?? opciones.pista) === 'ciudad-neon') {
+  opciones.coche1 = 'mustang';
+  opciones.coche2 = 'clasico';
+}
 try {
   const prev = JSON.parse(localStorage.getItem('race-circuit-ajustes-v2'));
   if (prev && typeof prev === 'object') {
@@ -124,6 +129,7 @@ const inspeccionCamara = new THREE.PerspectiveCamera(65, 1, 0.05, 2500);
 inspeccionCamara.position.set(0, 80, 90);
 let fisica,
   renderer,
+  renderNeon,
   orbit,
   circuito,
   loader,
@@ -189,6 +195,8 @@ function pintarOpcionesMenu() {
   etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
   etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
   $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
+  $('aviso-neon').hidden = ambienteFijo !== 'neon';
+  $('pantalla-menu').dataset.pista = opciones.pista;
   $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : ambienteFijo ?? 'costa';
   const vueltas = numeroVueltas(trazado);
   $('opcion-fantasma').hidden = opciones.modo !== '1';
@@ -321,6 +329,7 @@ function prepararJugadores() {
       conjunto = clonarConjuntoCoche(basesCoche[coche]),
       color = AJUSTES.colores[i];
     prepararCoche(conjunto, AJUSTES.pinturas[i]);
+    pistaActiva.iluminarCoche?.(conjunto.modelo, escena);
     const vehiculo = crearVehiculo(conjunto.modelo, definicion.ajustes, conjunto);
     vehiculo.actor.name = 'Jugador_' + (i + 1);
     escena.add(vehiculo.actor);
@@ -553,6 +562,7 @@ function alternarPausa() {
 function volverMenu() {
   if (bloquearSalidaLocal(jugadores, partida.fase)) return;
   limpiarFantasma();
+  salidaPrueba = null;
   partida.fase = 'menu';
   partida.inspeccion = false;
   if (orbit) orbit.enabled = false;
@@ -568,8 +578,15 @@ function verCircuito() {
   const caja = terreno.caja,
     centro = caja.getCenter(new THREE.Vector3()),
     distancia = Math.max(caja.max.x - caja.min.x, caja.max.z - caja.min.z) * 0.8;
-  orbit.target.copy(centro);
-  inspeccionCamara.position.set(centro.x, caja.max.y + distancia, centro.z + distancia * 0.6);
+  const vista = pistaActiva.vista;
+  inspeccionCamara.fov = vista?.fov ?? 65;
+  if (vista) {
+    orbit.target.copy(circuito.localToWorld(new THREE.Vector3(...vista.objetivo)));
+    inspeccionCamara.position.copy(circuito.localToWorld(new THREE.Vector3(...vista.posicion)));
+  } else {
+    orbit.target.copy(centro);
+    inspeccionCamara.position.set(centro.x, caja.max.y + distancia, centro.z + distancia * 0.6);
+  }
   orbit.update();
   if (!bloquearSalidaLocal(jugadores, partida.fase)) mensaje(ui.t.ajustarInicio);
   redimensionar();
@@ -866,22 +883,33 @@ function redimensionar() {
 }
 function dibujar() {
   if (!renderer) return;
+  const neon = pistaActiva?.ambienteFijo === 'neon',
+    dividido = jugadores.length === 2 && !partida.inspeccion,
+    wNeon = dividido ? Math.max(...pantallas.map((p) => p.w)) : ancho,
+    hNeon = dividido ? Math.max(...pantallas.map((p) => p.h)) : alto;
+  renderer.toneMapping = neon ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = neon ? 1 : 0.95;
+  function dibujarVista(camara, x, y, w, h) {
+    if (neon && renderNeon) {
+      renderNeon.dibujar(escena, camara, { x, y, w, h }, wNeon, hNeon);
+    } else {
+      renderer.setViewport(x, y, w, h);
+      renderer.setScissor(x, y, w, h);
+      renderer.render(escena, camara);
+    }
+  }
   renderer.setScissorTest(true);
   if (!jugadores.length || partida.inspeccion) {
-    renderer.setViewport(0, 0, ancho, alto);
-    renderer.setScissor(0, 0, ancho, alto);
     if (partida.inspeccion) orbit.update();
     ambiente?.seguir(orbit.target);
-    renderer.render(escena, inspeccionCamara);
+    dibujarVista(inspeccionCamara, 0, 0, ancho, alto);
   } else
     jugadores.forEach((j, i) => {
       const p = pantallas[i];
       j.camara.aspect = p.w / p.h;
       j.camara.updateProjectionMatrix();
-      renderer.setViewport(p.x, p.y, p.w, p.h);
-      renderer.setScissor(p.x, p.y, p.w, p.h);
       ambiente.seguir(j.vehiculo.actor.position);
-      renderer.render(escena, j.camara);
+      dibujarVista(j.camara, p.x, p.y, p.w, p.h);
     });
   renderer.setScissorTest(false);
 }
@@ -906,7 +934,7 @@ function pintarPantallas() {
   $('pausa').textContent = pausa ? ui.t.continuar : ui.t.pausa;
   $('audio').setAttribute('aria-pressed', String(opciones.sonido));
   $('estado-global').textContent = menu
-    ? 'ARCADE / PROTOTIPO'
+    ? $('pista').querySelector(':checked + .segmento').textContent
     : pausa
       ? ui.t.enPausa
       : jugadores.length === 2
@@ -1100,7 +1128,10 @@ async function cargarPista(id) {
       }
     });
   }
-  if (definicion.prefijoArbol) agruparArboles(circuito, definicion.prefijoArbol);
+  if (definicion.prefijoArbol)
+    agruparDecoracion(circuito, (nombre) => nombre.startsWith(definicion.prefijoArbol));
+  if (definicion.agruparDecoracion)
+    agruparDecoracion(circuito, (nombre) => definicion.agruparDecoracion.test(nombre));
   const terreno = crearDetectorTerreno(circuito, definicion.cesped);
   if (!terreno.disponible) throw new Error(terreno.avisos.join('\n'));
   const limite = crearLimite(circuito, CONFIG.limites, terreno);
@@ -1116,9 +1147,12 @@ async function cargarPista(id) {
   senales.grupo.visible = definicion.trazado.mostrarControles;
   const minimapa = crearMinimapa(circuito, puertas, definicion.cesped.nombresAsfalto);
   const ambiente = crearAmbiente(escena, circuito, grupo, definicion.ambientes, definicion.ambienteFijo);
+  const iluminarCoche = definicion.ambienteFijo === 'neon'
+    ? prepararCiudadNeon(circuito, renderer, definicion.trazado.salida.posicion)
+    : null;
   return {
     ...definicion, grupo, circuito, terreno, limite, puertas, salidaBase,
-    nitroVisual, objetos, senales, minimapa, ambiente,
+    nitroVisual, objetos, senales, minimapa, ambiente, iluminarCoche,
   };
 }
 
@@ -1154,6 +1188,7 @@ async function seleccionarPista() {
     const pista = await pistasCargadas.get(id);
     if (solicitud !== solicitudPista) return;
 
+    pista.ambiente.cambiar(opciones.ambiente);
     if (pistaActiva !== pista) {
       liberarJugadores();
       if (pistaActiva) escena.remove(pistaActiva.grupo);
@@ -1170,7 +1205,8 @@ async function seleccionarPista() {
       prepararJugadores();
       actualizarVisuales(0);
     }
-    ambiente.cambiar(opciones.ambiente);
+    // Precarga los materiales antes de habilitar la salida.
+    dibujar();
     mostrarEstadoCarga('listo');
     $('lista-modelos').textContent =
       'Coches:\n' +
@@ -1199,6 +1235,7 @@ async function inicializar() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (renderer.extensions.has('EXT_color_buffer_float')) renderNeon = crearRenderNeon(renderer);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     orbit = new OrbitControls(inspeccionCamara, $('escena'));
@@ -1209,7 +1246,8 @@ async function inicializar() {
     enlazar();
     redimensionar();
     renderer.setAnimationLoop((instante) => {
-      if (document.hidden) return;
+      // El menú cubre el lienzo. Evita renderizar los reflejos bajo una imagen estática.
+      if (document.hidden || partida.fase === 'menu') return;
       const dt = ultimoInstante === undefined ? 0 : Math.max(0, (instante - ultimoInstante) / 1000);
       ultimoInstante = instante;
       cuadro(dt);

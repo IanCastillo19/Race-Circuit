@@ -550,7 +550,7 @@ svg {
 .world-image-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 44%, #14283cd9 100%);
+  background: linear-gradient(transparent 35%, #071728eb 100%);
   z-index: 1;
 }
 .concept-badge {
@@ -558,13 +558,25 @@ svg {
   top: 20px;
   left: 20px;
   border: 1px solid #ffffff65;
-  background: #23394e3b;
+  background: #102037ba;
   backdrop-filter: blur(8px);
   color: white;
   border-radius: 7px;
   padding: 5px 10px;
   font-size: 0.65rem;
   z-index: 2;
+}
+.world-panel .world-play {
+  position: absolute;
+  top: clamp(12px, 2vw, 20px);
+  right: clamp(12px, 2vw, 20px);
+  z-index: 2;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 15px;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 0.84rem;
 }
 .world-info {
   position: absolute;

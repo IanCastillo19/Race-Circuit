@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 
-export function agruparArboles(circuito, prefijo) {
+export function agruparDecoracion(circuito, coincide) {
   circuito.updateWorldMatrix(true, true);
   const grupos = new Map();
-  for (const arbol of circuito.children) {
-    if (!arbol.name.startsWith(prefijo)) continue;
-    // Lotes por zona para que el motor pueda descartar los árboles fuera de cámara.
-    const x = Math.floor(arbol.position.x / 160);
-    const z = Math.floor(arbol.position.z / 160);
-    arbol.traverse((m) => {
+  for (const objeto of circuito.children) {
+    if (!coincide(objeto.name)) continue;
+    // Lotes por zona para que el motor pueda descartar la decoración fuera de cámara.
+    const x = Math.floor(objeto.position.x / 160);
+    const z = Math.floor(objeto.position.z / 160);
+    objeto.traverse((m) => {
       if (!m.isMesh || m.isSkinnedMesh || Array.isArray(m.material)) return;
       const clave = [x, z, m.geometry.uuid, m.material.uuid].join(':');
       if (!grupos.has(clave)) grupos.set(clave, []);
@@ -22,7 +22,7 @@ export function agruparArboles(circuito, prefijo) {
     if (meshes.length < 2) continue;
     const { geometry, material } = meshes[0];
     const lote = new THREE.InstancedMesh(geometry, material, meshes.length);
-    lote.name = 'Árboles agrupados';
+    lote.name = 'Decoración agrupada';
     meshes.forEach((m, indice) => {
       lote.setMatrixAt(indice, matriz.multiplyMatrices(inversa, m.matrixWorld));
       m.removeFromParent();

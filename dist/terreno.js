@@ -79,10 +79,10 @@ export function crearDetectorTerreno(circuito, config) {
         }
     }
   });
-  const disponible = clases.has('asfalto') && clases.has('cesped');
+  const disponible = clases.has('asfalto') && (!config.nombresCesped.length || clases.has('cesped'));
   const avisos = disponible
     ? []
-    : ['No se encuentran ambas superficies. Revisa los nombres de asfalto y césped en config.js.'];
+    : ['No se encuentran las superficies de la pista. Revisa los nombres de malla configurados.'];
   function superficieEn(x, z, referencia) {
     if (!disponible) return null;
     let mejor = null;

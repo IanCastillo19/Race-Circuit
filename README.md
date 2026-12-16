@@ -8,13 +8,15 @@ La base jugable se integra por milestones. `MS2` contiene el prototipo con panta
 
 El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
 
-El menú ofrece **Prototipo nostálgico**, **Costa Turbo** y **Cumbre Helada**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. Cumbre Helada es una pista de dificultad media de 2,41 km con 34 m de desnivel, un puente, 17 controles, 9 rocas heladas, 10 zonas de nitro y cinco placas de hielo que reducen el agarre. En Costa Turbo y Cumbre Helada el selector permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
+El menú ofrece **Prototipo nostálgico**, **Costa Turbo**, **Cumbre Helada** y **Ciudad Neón**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. Cumbre Helada es una pista de dificultad media de 2,41 km con 34 m de desnivel, un puente, 17 controles, 9 rocas heladas, 10 zonas de nitro y cinco placas de hielo que reducen el agarre. Ciudad Neón recorre 3,74 km entre canales y cuenta con 17 controles, 8 zonas de nitro, 7 rocas y 7 plátanos. En Costa Turbo, Cumbre Helada y Ciudad Neón el selector permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
 
 ## Ejecutar
 
 Sirve la carpeta del proyecto con Live Server y abre `dist/index.html`; también puedes abrir `dist/jugar.html` directamente. Otra opción desde la raíz del repositorio es `py -m http.server 8000` y después `http://localhost:8000/dist/index.html`. El juego carga módulos JavaScript, Three.js, Rapier y recursos locales desde `dist/`; utiliza un servidor HTTP local, no `file://`. No requiere instalar paquetes npm para jugar.
 
 Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el menú del juego para ver el error de carga. El catálogo de pistas está en `dist/pistas.js`. Las opciones generales y los parámetros del prototipo están en `dist/config.js`, `dist/ajustes-juego.js`, `dist/carrera.js` y `dist/nitro.js`.
+
+Para correr en Ciudad Neón, elige la pista en la portada o abre [Ciudad Neón](dist/jugar.html?pista=ciudad-neon). El menú permite cambiar el modo, elegir entre una y tres vueltas y activar el fantasma en solitario. Durante la carrera usa «Pausa» y «Ver circuito» para inspeccionar la ciudad. Los reflejos y la iluminación dependen de los módulos del juego y del GLB que hay en `dist/assets/Modelos/`.
 
 ## Controles
 
@@ -48,4 +50,4 @@ Consulta `dist/GUIA_THREEJS.md` para el flujo técnico y los puntos de configura
 
 Primero: resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
 
-Los trazados definitivos y sus reglas se configurarán cuando estén listos; el detector actual todavía requiere asfalto y césped. El multijugador online y los controles táctiles no forman parte del prototipo actual.
+Cada trazado define sus superficies transitables y las reglas de carrera. El multijugador online y los controles táctiles no forman parte del prototipo actual.

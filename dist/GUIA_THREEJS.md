@@ -38,12 +38,14 @@ Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y 
 
 En Cumbre Helada, las mallas Calzada y Hielo forman el recorrido válido. El detector usa la altura previa de cada coche para distinguir los dos niveles del cruce. El puente queda 16 m por encima del paso inferior. El coche, la cámara y los turbos siguen la inclinación del terreno. Las cinco placas sustituyen a los plátanos y forman parte del firme incluso al desactivar las rocas heladas. Sobre hielo, la recuperación del agarre lateral usa el 32 % de su coeficiente normal y el factor de giro se multiplica por 0,8. La malla exterior Nieve aplica la penalización de salida de pista. Las dos variantes de pino comparten geometría por sectores.
 
+Ciudad Neón usa `assets/Modelos/Ciudad_Neon.glb` y la guía de su archivo de Blender para situar la meta, la parrilla y los 17 controles. La Calzada es la única superficie transitable. El detector distingue las alturas en los cruces elevados. El GLB de juego conserva los carteles y los neones exportados, y añade una textura emisiva en los bordes de la calzada. `ciudad-neon.js` dibuja el reflejo del canal y el halo de los neones por cámara cuando WebGL admite búferes de punto flotante. Al cargar la pista, `luz-neon.js` aproxima la luz que reciben los edificios, los coches y la calzada con un volumen calculado a partir de los materiales emisivos y la geometría del GLB. Los coches comparten un mapa de reflejos capturado una vez en la parrilla.
+
 ## Flujo de una partida
 
 1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
-4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo y Cumbre Helada ofrecen de una a tres vueltas y proponen un sprint de una vuelta en solitario.
+4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo, Cumbre Helada y Ciudad Neón ofrecen de una a tres vueltas y proponen un sprint de una vuelta en solitario.
 5. `F` o `Enter` devuelve al último control validado con una penalización e inmunidad breve. `R` reinicia toda la carrera.
 
 El cronómetro usa únicamente tiempo simulado durante la fase de carrera. En un fotograma lento se simulan hasta 0,25 s y se descarta el resto tanto para movimiento como para el crono; pausa y pestaña oculta detienen ambos. En dos jugadores, el primero que completa la última vuelta queda clasificado, desaparece de la pista y deja de colisionar. El otro continúa conduciendo y mantiene su propio cronómetro. La pantalla de resultados se abre después de que ambos jugadores locales terminen; hasta entonces, reiniciar y volver al menú no aparecen en la interfaz. Esta regla prepara la incorporación futura de bots y torneos.
@@ -56,4 +58,4 @@ J1 conduce con WASD y cambia con Q/E; J2 conduce con flechas y cambia con K/L. `
 
 ## Diagnóstico y validación
 
-Para problemas de carga, comprueba las rutas de `config.js` y el panel «Modelos y ajustes». Para una salida personalizada, pausa, elige «Ver circuito» y usa Mayús + clic sobre el asfalto: esa sesión no guarda récord. Prueba también un recorrido completo de tres vueltas, ambos jugadores con el teclado real, recuperación, nitro, objetos y un fotograma lento. `VALIDACION.md` recoge pruebas de T7 y no certifica esta rama.
+Para problemas de carga, comprueba las rutas de `config.js` y el panel «Modelos y ajustes». Para una salida personalizada, pausa, elige «Ver circuito» y usa Mayús + clic sobre el asfalto: esa sesión no guarda récord. Al volver al menú se restablecen la parrilla y las partidas con récord. Prueba también un recorrido completo de tres vueltas, ambos jugadores con el teclado real, recuperación, nitro, objetos y un fotograma lento. `VALIDACION.md` recoge pruebas de T7 y no certifica esta rama.
