@@ -56,7 +56,19 @@ export function crearIluminacion(escena, grupo) {
   sol.shadow.bias = -0.00045;
   sol.shadow.radius = 2;
 
-  function cambiar(noche, nieve) {
+  function cambiar(noche, nieve, ciudadNeon) {
+    if (ciudadNeon) {
+      escena.background = new THREE.Color(0x363638);
+      escena.environment = null;
+      escena.fog = null;
+      hemisferio.color.setHex(0xaaa6e9);
+      hemisferio.groundColor.setHex(0x573765);
+      hemisferio.intensity = 0.9;
+      sol.color.setHex(0xc9d5ff);
+      sol.intensity = 1.15;
+      sol.castShadow = false;
+      return;
+    }
     escena.background = noche ? new THREE.Color(0x11152c) : cielo(nieve);
     escena.environment = noche ? null : escena.background;
     escena.environmentIntensity = nieve ? 0.32 : 0.42;

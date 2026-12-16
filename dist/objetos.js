@@ -273,9 +273,10 @@ export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) 
     fondo.add(m);
   }
   function cambiar(tema) {
-    const noche = ambientes && tema === 'neon',
+    const ciudadNeon = ambienteFijo === 'neon',
+      noche = ambientes && tema === 'neon',
       nieve = ambienteFijo === 'alpino' || (ambientes && tema === 'alpino');
-    luz.cambiar(noche, nieve);
+    luz.cambiar(noche, nieve, ciudadNeon);
     colores.forEach(({ mat, color, cesped }) => {
       mat.color.copy(color);
       if (cesped) mat.color.setHex(noche ? 0x183944 : nieve ? 0xdbedf4 : 0x747c59);

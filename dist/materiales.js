@@ -51,8 +51,9 @@ export function prepararSuperficies(circuito) {
         if (mat.name === 'Calzada') mat.color.setHex(0x57595c);
         mat.roughness = 0.88;
         mat.metalness = 0;
-        mat.onBeforeCompile = asfalto;
       }
+      if (/^(Asfalto · carbón|Asfalto · azul noche|Calzada|Material\.010)$/.test(mat.name))
+        mat.onBeforeCompile = asfalto;
       if (mat.name === 'Hielo') mat.color.setHex(0x79b6cd);
       if (mat.name === 'Coral') mat.color.setHex(0xa84638);
       if (/Follaje|Hierba|Césped|Terreno|Piano|Bordillo|Roca|Pizarra/.test(mat.name)) {
