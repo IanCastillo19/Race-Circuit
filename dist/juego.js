@@ -1,3 +1,4 @@
+import { prepararCoche } from './materiales.js';
 import { cambiarMarcha, limiteMarcha } from './marchas.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -299,35 +300,16 @@ function liberarJugadores() {
   jugadores = [];
 }
 
-function personalizarCarroceria(conjunto, color) {
-  let materialesCarroceria = [];
-  conjunto.modelo.traverse((objeto) => {
-    if (!objeto.isMesh) return;
-    for (const material of Array.isArray(objeto.material) ? objeto.material : [objeto.material])
-      if (material?.color && /carroceria|body/i.test(material.name))
-        materialesCarroceria.push(material);
-  });
-  if (!materialesCarroceria.length) {
-    let carroceria = null, volumen = -1;
-    conjunto.modelo.traverse((objeto) => {
-      if (!objeto.isMesh) return;
-      const tamaño = new THREE.Box3().setFromObject(objeto, true).getSize(new THREE.Vector3()),
-        actual = tamaño.x * tamaño.y * tamaño.z;
-      if (actual > volumen) {
-        volumen = actual;
-        carroceria = objeto;
-      }
-    });
-    materialesCarroceria = carroceria
-      ? Array.isArray(carroceria.material)
-        ? carroceria.material
-        : [carroceria.material]
-      : [];
-  }
-  for (const material of new Set(materialesCarroceria))
-    if (material?.color && Math.max(material.color.r, material.color.g, material.color.b) > 0.12)
-      material.color.set(color);
-}
+// Sombra de contacto compartida, también visible con el ambiente neón.
+const lienzo = document.createElement('canvas');
+lienzo.width = lienzo.height = 64;
+const ctx = lienzo.getContext('2d');
+const degradado = ctx.createRadialGradient(32, 32, 8, 32, 32, 32);
+degradado.addColorStop(0, '#fff');
+degradado.addColorStop(1, '#ffffff00');
+ctx.fillStyle = degradado;
+ctx.fillRect(0, 0, 64, 64);
+const contacto = new THREE.CanvasTexture(lienzo);
 
 function prepararJugadores() {
   efectosDerrape.limpiar();
@@ -338,16 +320,17 @@ function prepararJugadores() {
       definicion = COCHES[coche],
       conjunto = clonarConjuntoCoche(basesCoche[coche]),
       color = AJUSTES.colores[i];
-    personalizarCarroceria(conjunto, color);
+    prepararCoche(conjunto, AJUSTES.pinturas[i]);
     const vehiculo = crearVehiculo(conjunto.modelo, definicion.ajustes, conjunto);
     vehiculo.actor.name = 'Jugador_' + (i + 1);
     escena.add(vehiculo.actor);
     const sombra = new THREE.Mesh(
-      new THREE.CircleGeometry(1.4, 24),
+      new THREE.PlaneGeometry(2.8, 2.8),
       new THREE.MeshBasicMaterial({
         color: 0x000000,
         transparent: true,
-        opacity: 0.2,
+        opacity: 0.42,
+        map: contacto,
         depthWrite: false,
       }),
     );
@@ -888,6 +871,7 @@ function dibujar() {
     renderer.setViewport(0, 0, ancho, alto);
     renderer.setScissor(0, 0, ancho, alto);
     if (partida.inspeccion) orbit.update();
+    ambiente?.seguir(orbit.target);
     renderer.render(escena, inspeccionCamara);
   } else
     jugadores.forEach((j, i) => {
@@ -896,6 +880,7 @@ function dibujar() {
       j.camara.updateProjectionMatrix();
       renderer.setViewport(p.x, p.y, p.w, p.h);
       renderer.setScissor(p.x, p.y, p.w, p.h);
+      ambiente.seguir(j.vehiculo.actor.position);
       renderer.render(escena, j.camara);
     });
   renderer.setScissorTest(false);
@@ -1124,6 +1109,9 @@ async function cargarPista(id) {
     crearZonasNitro(loader, circuito, terreno, grupo, definicion.nitro),
     crearObjetos(loader, circuito, terreno, grupo, definicion.obstaculos),
   ]);
+  objetos.grupo.traverse((m) => {
+    if (m.isMesh && !m.material.transparent) m.castShadow = true;
+  });
   const senales = crearSenales(puertas, terreno, grupo);
   senales.grupo.visible = definicion.trazado.mostrarControles;
   const minimapa = crearMinimapa(circuito, puertas, definicion.cesped.nombresAsfalto);
@@ -1209,7 +1197,10 @@ async function inicializar() {
     });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 0.95;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     orbit = new OrbitControls(inspeccionCamara, $('escena'));
     orbit.enabled = false;
     orbit.enableDamping = true;

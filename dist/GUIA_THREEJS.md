@@ -25,6 +25,10 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
+| `iluminacion.js` | Sol, cielo HDR procedural, reflejos, niebla y sombras por vista |
+| `materiales.js` | Grano y rugosidad de la calzada, vegetación y barniz de los coches |
+
+En cada vista, el sol sigue al piloto con una dirección constante y una zona de sombras de 90 × 90 unidades. El ambiente neón conserva su fondo oscuro y utiliza solo sombras de contacto. En `ajustes-juego.js`, `pinturas` define las carrocerías y `colores` identifica a los jugadores en la interfaz.
 
 `config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Cumbre Helada carga assets/Modelos/Cumbre_Helada.glb desde el original editable modelos/modelos_prototipos/Cumbre_Helada.blend. Las rutas de los GLB son relativas a `jugar.html`.
 
