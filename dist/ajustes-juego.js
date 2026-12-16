@@ -18,5 +18,6 @@ export const AJUSTES = {
     { x: 27, z: -80, radio: 0.7 },
     { x: -104, z: 12, radio: 0.7 },
   ],
+  pinturas: ['#567589', '#994741'],
   colores: ['#51e2f5', '#ff8569'],
 };

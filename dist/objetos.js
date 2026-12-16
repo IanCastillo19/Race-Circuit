@@ -1,3 +1,5 @@
+import { crearIluminacion } from './iluminacion.js';
+import { prepararSuperficies } from './materiales.js';
 import * as THREE from 'three';
 
 function rocaProvisional() {
@@ -227,10 +229,7 @@ export function crearSenales(puertas, terreno, escena) {
 }
 
 export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) {
-  const hemisferio = new THREE.HemisphereLight(0xffffff, 0x526c47, 2.2),
-    sol = new THREE.DirectionalLight(0xfff4dd, 3);
-  sol.position.set(-30, 55, 20);
-  grupo.add(hemisferio, sol);
+  const luz = crearIluminacion(escena, grupo);
   const colores = [],
     bordes = [];
   if (ambientes) circuito.traverse((m) => {
@@ -260,6 +259,7 @@ export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) 
       bordes.push(linea);
     }
   });
+  prepararSuperficies(circuito);
   const fondo = new THREE.Group();
   fondo.name = 'DecoracionExterior';
   grupo.add(fondo);
@@ -275,18 +275,12 @@ export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) 
   function cambiar(tema) {
     const noche = ambientes && tema === 'neon',
       nieve = ambienteFijo === 'alpino' || (ambientes && tema === 'alpino');
-    const color = noche ? 0x11152c : nieve ? 0xb5d8ee : 0x84cbe6;
-    escena.background = new THREE.Color(color);
-    escena.fog = new THREE.FogExp2(color, noche ? 0.0028 : 0.0018);
-    hemisferio.intensity = noche ? 1.8 : 2.2;
-    sol.intensity = ambienteFijo === 'alpino' ? 1.95 : noche ? 2.6 : 3;
-    sol.color.setHex(noche ? 0xb7d7ff : 0xfff4dd);
+    luz.cambiar(noche, nieve);
     colores.forEach(({ mat, color, cesped }) => {
       mat.color.copy(color);
-      if (cesped) mat.color.setHex(noche ? 0x183944 : nieve ? 0xdbedf4 : 0x42834e);
+      if (cesped) mat.color.setHex(noche ? 0x183944 : nieve ? 0xdbedf4 : 0x747c59);
       else if (mat.name === 'Material.010') {
-        mat.color.setHex(noche ? 0x2f4666 : nieve ? 0x354555 : 0x303a4b);
-        if ('roughness' in mat) mat.roughness = 0.95;
+        mat.color.setHex(noche ? 0x2f4666 : nieve ? 0x50545a : 0x65605b);
         if (mat.emissive) mat.emissive.setHex(noche ? 0x071329 : 0x000000);
       }
     });
@@ -294,8 +288,8 @@ export function crearAmbiente(escena, circuito, grupo, ambientes, ambienteFijo) 
       m.visible = noche;
     });
     fondo.children.forEach((m) =>
-      m.material.color.setHex(noche ? 0x242c56 : nieve ? 0xa8becb : 0x658a72),
+      m.material.color.setHex(noche ? 0x242c56 : nieve ? 0xa8becb : 0x697771),
     );
   }
-  return { cambiar };
+  return { cambiar, seguir: luz.seguir };
 }
