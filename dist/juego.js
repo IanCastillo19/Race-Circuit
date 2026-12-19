@@ -122,6 +122,18 @@ const estadisticasExpositor = [
   ...estadistica,
   maximo: Math.max(...Object.values(COCHES).map(({ conduccion }) => conduccion[estadistica.campo])),
 }));
+const guiasPistas = {
+  'costa-turbo': { descripcion: 'descripcionCosta', consejo: 'consejoCosta' },
+  'cumbre-helada': { descripcion: 'descripcionCumbre', consejo: 'consejoCumbre', placasHielo: 5 },
+  'ciudad-neon': { descripcion: 'descripcionNeon', consejo: 'consejoNeon' },
+};
+const tiposObjetoPista = {
+  nitro: { icono: 'N₂O', nombre: 'objetoNitro', efecto: 'efectoNitroPista' },
+  roca: { icono: 'R', nombre: 'objetoRoca', efecto: 'efectoRocaPista' },
+  rocaHelada: { icono: 'R', nombre: 'objetoRocaHelada', efecto: 'efectoRocaPista' },
+  platano: { icono: 'B', nombre: 'objetoPlatano', efecto: 'efectoPlatanoPista' },
+  placaHielo: { icono: 'ICE', nombre: 'objetoPlacaHielo', efecto: 'efectoHieloPista' },
+};
 
 for (const id of ['coche1', 'coche2']) {
   for (const coche of permitidos[id]) {
@@ -218,6 +230,7 @@ function pintarOpcionesMenu() {
   $('aviso-neon').hidden = ambienteFijo !== 'neon';
   $('pantalla-menu').dataset.pista = opciones.pista;
   expositor?.ambientar(opciones.pista);
+  pintarGuiaPista();
   const vueltas = numeroVueltas(trazado);
   $('opcion-fantasma').hidden = opciones.modo !== '1';
   const ayudaFantasma = $('ayuda-fantasma');
@@ -233,10 +246,71 @@ function pintarOpcionesMenu() {
   document.querySelectorAll('[data-control-solo]').forEach((celda) => (celda.hidden = multi));
   pintarExpositor();
 }
+function pintarGuiaPista() {
+  const id = opciones.pista;
+  const definicion = PISTAS[id];
+  const guia = guiasPistas[id];
+  $('guia-pista-titulo').textContent = nombrePista();
+  $('guia-numero-controles').textContent = String(definicion.trazado.controles.length);
+  $('guia-descripcion').textContent = ui.t[guia.descripcion];
+  $('guia-consejo').textContent = ui.t[guia.consejo];
+
+  const objetos = [
+    { tipo: 'nitro', cantidad: definicion.nitro.posiciones.length },
+    {
+      tipo: definicion.obstaculos.rocasHeladas ? 'rocaHelada' : 'roca',
+      cantidad: definicion.obstaculos.rocas.length,
+    },
+    ...(definicion.obstaculos.platanos.length
+      ? [{ tipo: 'platano', cantidad: definicion.obstaculos.platanos.length }]
+      : []),
+    ...(guia.placasHielo ? [{ tipo: 'placaHielo', cantidad: guia.placasHielo }] : []),
+  ];
+  const lista = $('guia-lista-objetos');
+  lista.replaceChildren();
+  for (const objeto of objetos) {
+    const detalle = tiposObjetoPista[objeto.tipo];
+    const desactivado =
+      objeto.tipo !== 'nitro' &&
+      objeto.tipo !== 'placaHielo' &&
+      !opciones.objetos;
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'guia-objeto' + (desactivado ? ' is-disabled' : '');
+    tarjeta.setAttribute('role', 'listitem');
+    if (desactivado) tarjeta.setAttribute('aria-disabled', 'true');
+
+    const cabecera = document.createElement('div');
+    cabecera.className = 'guia-objeto-cabecera';
+    const icono = document.createElement('span');
+    icono.className = 'guia-objeto-icono';
+    icono.setAttribute('aria-hidden', 'true');
+    icono.textContent = detalle.icono;
+    const nombre = document.createElement('h4');
+    nombre.textContent = ui.t[detalle.nombre];
+    const cantidad = document.createElement('span');
+    cantidad.className = 'guia-objeto-cantidad';
+    cantidad.textContent = String(objeto.cantidad).padStart(2, '0');
+    cabecera.append(icono, nombre, cantidad);
+    if (desactivado) {
+      const estado = document.createElement('span');
+      estado.className = 'guia-objeto-estado';
+      estado.textContent = ui.t.objetoDesactivado;
+      cabecera.append(estado);
+    }
+
+    const efecto = document.createElement('p');
+    efecto.textContent = ui.t[detalle.efecto];
+    tarjeta.append(cabecera, efecto);
+    lista.append(tarjeta);
+  }
+}
 function pintarExpositor() {
   const id = opciones['coche' + pilotoExpositor];
   const datos = COCHES[id].conduccion;
   const numero = new Intl.NumberFormat(opciones.idioma, { maximumFractionDigits: 2 });
+  const indiceCoche = Object.keys(COCHES).indexOf(id) + 1;
+  $('indice-coche').textContent = String(indiceCoche).padStart(2, '0');
+  $('total-coches').textContent = String(Object.keys(COCHES).length).padStart(2, '0');
   $('nombre-expositor').textContent = ui.t[id];
   for (const { campo, dato, unidad, factor, maximo } of estadisticasExpositor) {
     const valor = datos[campo];
@@ -404,6 +478,7 @@ function prepararJugadores() {
       esBot: false,
       color,
       coche,
+      acelerador: 0,
       definicion,
       cespedConfig: { ...pistaActiva.cesped, ...definicion.cesped },
       vehiculo,
@@ -726,6 +801,11 @@ function paso(dt) {
     j.hielo = suelo?.hielo ?? false;
     const entrada = entradaJugador(j);
     const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
+    j.acelerador = !inmovil && entrada.has('KeyW')
+      ? 1
+      : !inmovil && entrada.has('KeyS') && j.estado.velocidad < 0
+        ? 0.55
+        : 0;
     const eventoDerrape = actualizarDerrape(j.derrape, entrada, j.estado, dt, {
       bloqueado: inmovil || j.golpe > 0 || j.trompo > 0,
       fueraPista: j.cesped > 0,
@@ -1008,7 +1088,7 @@ function pintarPantallas() {
   pintarMarcaMenu();
 }
 function nombrePista() {
-  return $('pista').querySelector(':checked + .segmento span').textContent;
+  return $('pista').querySelector(':checked + .segmento .nombre-circuito').textContent;
 }
 
 function mostrarResultados() {
@@ -1395,7 +1475,9 @@ async function inicializar() {
     orbit.maxPolarAngle = Math.PI * 0.49;
     $('escena').tabIndex = 0;
     try {
-      expositor = crearExpositor($('coche-expositor'), $('aviso-expositor'));
+      expositor = crearExpositor($('coche-expositor'), $('aviso-expositor'), {
+        rotacionInteractiva: true,
+      });
       expositor.ambientar(opciones.pista);
     } catch {
       $('aviso-expositor').dataset.i18n = 'expositorNoDisponible';

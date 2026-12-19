@@ -183,8 +183,12 @@ body.en-menu > main > .barra { visibility: hidden; }
   margin: auto;
   display: grid;
   grid-template-columns: clamp(172px, 17vw, 248px) minmax(0, 1fr) clamp(166px, 16vw, 228px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'cabecera cabecera cabecera' 'circuitos expositor prestaciones' 'ajustes ajustes ajustes';
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'cabecera cabecera cabecera'
+    'circuitos expositor prestaciones'
+    'guia guia guia'
+    'ajustes ajustes ajustes';
   gap: clamp(13px, 1.8vw, 28px);
   align-items: center;
 }
@@ -349,6 +353,130 @@ body.en-menu > main > .barra { visibility: hidden; }
   color: var(--coral);
 }
 .ficha-coche { grid-area: prestaciones; }
+.guia-pista {
+  grid-area: guia;
+  display: grid;
+  grid-template-columns: minmax(180px, .75fr) minmax(0, 1.8fr) minmax(210px, 1fr);
+  gap: clamp(12px, 1.5vw, 22px);
+  align-items: center;
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+  border: 1px solid var(--borde-menu);
+  border-top: 3px solid var(--acento-menu);
+  background: linear-gradient(115deg, var(--panel-menu), color-mix(in srgb, var(--panel-menu) 82%, #000));
+  box-shadow: 0 12px 36px #0004;
+}
+.guia-kicker,
+.guia-pista h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--acento-menu);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.guia-kicker i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acento-menu);
+  box-shadow: 0 0 12px var(--acento-menu);
+}
+.guia-resumen h2 {
+  margin: 7px 0 0;
+  font: 400 clamp(22px, 2.2vw, 32px)/1 Race, Impact, sans-serif;
+  text-transform: uppercase;
+}
+.guia-controles {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 5px 0 9px;
+  color: #c4d2dc;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.guia-controles strong {
+  color: var(--acento-menu);
+  font: 400 21px/1 Race, Impact, sans-serif;
+}
+.guia-descripcion,
+.guia-consejo p,
+.guia-objeto p {
+  margin: 0;
+  color: #d3dde5;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.guia-objetos { min-width: 0; }
+.guia-objetos h3 { margin-bottom: 8px; }
+.guia-lista-objetos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 7px;
+}
+.guia-objeto {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid color-mix(in srgb, var(--borde-menu) 75%, transparent);
+  background: #05080c55;
+  transition: opacity .18s ease, border-color .18s ease;
+}
+.guia-objeto.is-disabled { opacity: .48; }
+.guia-objeto-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-bottom: 5px;
+}
+.guia-objeto-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--acento-menu);
+  color: var(--acento-menu);
+  background: var(--acento-menu-suave);
+  font: 800 9px/1 ui-monospace, Consolas, monospace;
+}
+.guia-objeto h4 {
+  min-width: 0;
+  margin: 0;
+  color: #f3f6f8;
+  font-size: 11px;
+}
+.guia-objeto-cantidad {
+  margin-left: auto;
+  color: var(--acento-menu);
+  font: 400 19px/1 Race, Impact, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.guia-objeto-estado {
+  color: #d0d7dc;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.guia-objeto p { font-size: 10px; }
+.guia-nota {
+  margin: 7px 0 0;
+  color: #aebdc8;
+  font-size: 9px;
+  line-height: 1.35;
+}
+.guia-consejo {
+  padding: 10px 12px;
+  border-left: 2px solid var(--acento-menu);
+  background: var(--acento-menu-suave);
+}
+.guia-consejo h3 { margin-bottom: 7px; }
+.guia-consejo h3 span:first-child { font-size: 15px; }
+.guia-consejo p { color: #f1e8d8; font-size: 11px; }
 .datos-expositor {
   margin: 0;
   display: grid;
@@ -969,7 +1097,7 @@ h1,
     width: min(590px, 100%);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'cabecera' 'expositor' 'prestaciones' 'circuitos' 'ajustes';
+    grid-template-areas: 'cabecera' 'expositor' 'prestaciones' 'circuitos' 'guia' 'ajustes';
     gap: 12px;
   }
   .expositor-vista { min-height: clamp(170px, 24vh, 260px); }
@@ -979,6 +1107,9 @@ h1,
   .controles-desplegable summary, .ajustes-carrera summary { padding-inline: 8px; }
   .controles-panel { right: -74px; }
   .circuitos-panel .segmentos-pista, .datos-expositor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .guia-pista { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .guia-resumen { grid-column: 1 / -1; }
+  .guia-consejo { align-self: stretch; }
   .datos-expositor div { padding: 5px 6px; }
   .circuitos-panel .segmento { min-height: 72px; }
   .datos-expositor dd { font-size: clamp(17px, 4vw, 23px); }
@@ -998,6 +1129,362 @@ h1,
 @media (max-width: 500px) {
   #resultados[data-multi='true'] { grid-template-columns: 1fr; }
   .acciones-resultado { grid-template-columns: 1fr; }
+  .guia-pista { grid-template-columns: minmax(0, 1fr); }
+  .guia-resumen { grid-column: auto; }
+  .guia-lista-objetos { grid-template-columns: minmax(0, 1fr); }
+}
+
+#pantalla-menu {
+  background:
+    radial-gradient(ellipse at 50% 43%, var(--acento-menu-suave), transparent 51%),
+    linear-gradient(90deg, color-mix(in srgb, var(--velo-menu) 83%, transparent), transparent 50%, color-mix(in srgb, var(--velo-menu) 79%, transparent)),
+    linear-gradient(0deg, var(--velo-menu), transparent 58%, color-mix(in srgb, var(--velo-menu) 88%, transparent)),
+    var(--arte-menu) center / cover;
+}
+#pantalla-menu::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .14;
+  background: repeating-linear-gradient(128deg, transparent 0 84px, #ffffff 85px, transparent 86px 168px);
+  mask-image: linear-gradient(90deg, #000, transparent 56%, #000);
+}
+.menu-layout { position: relative; isolation: isolate; }
+.menu-layout::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 21%;
+  left: -3vw;
+  right: -3vw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--acento-menu) 22%, #ffffff66 50%, var(--acento-menu) 78%, transparent);
+  opacity: .48;
+}
+.cabecera-menu {
+  border-bottom-color: color-mix(in srgb, var(--acento-menu) 53%, transparent);
+  text-transform: uppercase;
+}
+.bandera {
+  display: inline-block;
+  width: 25px;
+  height: 25px;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+  background: conic-gradient(#fff 25%, #17191c 0 50%, #fff 0 75%, #17191c 0) 0 0 / 10px 10px;
+  transform: skew(-10deg);
+  box-shadow: 0 0 18px var(--acento-menu-suave);
+}
+.circuitos-panel,
+.ficha-coche {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--acento-menu) 37%, transparent);
+  box-shadow: 0 18px 50px #0005, inset 0 1px #ffffff12;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+}
+.circuitos-panel::before,
+.ficha-coche::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 2px;
+  background: var(--acento-menu);
+  box-shadow: 0 0 16px var(--acento-menu);
+}
+.circuitos-panel legend,
+.ficha-coche h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: .18em;
+}
+.circuitos-panel legend::before,
+.ficha-coche h2::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--acento-menu);
+  box-shadow: 0 0 10px var(--acento-menu);
+  transform: rotate(45deg);
+}
+.segmentos-pista .segmento {
+  overflow: hidden;
+  min-height: clamp(68px, 10.3vh, 105px);
+  border-color: #ffffff2b;
+  box-shadow: inset 0 -26px 30px #0005;
+  transition: transform .22s ease, border-color .22s ease, filter .22s ease, box-shadow .22s ease;
+}
+.segmentos-pista img {
+  filter: saturate(.78);
+  transition: transform .35s ease, filter .3s ease;
+}
+.numero-circuito {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  color: #fff;
+  font: 10px/1 Race, Impact, sans-serif;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 5px #000;
+}
+.segmentos-pista .segmento::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: transparent;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+#pista label:hover .segmento,
+#pista input:checked + .segmento {
+  transform: translateX(4px);
+  box-shadow: inset 3px 0 var(--acento-menu), 0 5px 20px #0006;
+}
+#pista label:hover img,
+#pista input:checked + .segmento img {
+  filter: saturate(1.15);
+  transform: scale(1.04);
+}
+#pista input:checked + .segmento::after {
+  border-color: var(--acento-menu);
+  background: var(--acento-menu);
+  box-shadow: 0 0 12px var(--acento-menu);
+}
+.expositor-titulo h2 {
+  letter-spacing: .025em;
+  text-shadow: 0 5px 24px #000d, 0 0 34px var(--acento-menu-suave);
+}
+.rasgo-expositor strong {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.expositor-vista {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--acento-menu) 38%, #ffffff24);
+  background:
+    radial-gradient(ellipse at 50% 56%, var(--acento-menu-suave), transparent 56%),
+    linear-gradient(145deg, #101820c9, #080c12a8);
+  box-shadow: 0 24px 70px #0009, inset 0 0 48px #0005;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.expositor-vista::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #080c12b8, transparent 23%, transparent 76%, #080c1252),
+    linear-gradient(90deg, #06090a38, transparent 22%, transparent 78%, #06090a38);
+}
+.expositor-vista::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--acento-menu) 22%, #ffffffb0 50%, var(--acento-menu) 78%, transparent);
+  opacity: .8;
+}
+.expositor-hud {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #eef4f7;
+  font: 700 10px/1.2 ui-monospace, Consolas, monospace;
+  letter-spacing: .12em;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+}
+.expositor-hud > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.expositor-hud i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acento-menu);
+  box-shadow: 0 0 12px var(--acento-menu);
+}
+.expositor-hud strong {
+  color: var(--acento-menu);
+  font: 400 20px/1 Race, Impact, sans-serif;
+}
+.expositor-hud strong small {
+  color: #d7dfe3;
+  font: 700 9px/1 ui-monospace, Consolas, monospace;
+}
+.ayuda-giro {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: 14px;
+  margin: 0;
+  color: #edf2f4;
+  font: 700 9px/1.3 ui-monospace, Consolas, monospace;
+  letter-spacing: .08em;
+  text-shadow: 0 2px 7px #000;
+  pointer-events: none;
+}
+#coche-expositor.expositor-interactivo {
+  z-index: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#coche-expositor.expositor-interactivo.is-dragging { cursor: grabbing; }
+#coche-expositor:focus-visible {
+  outline: 2px solid var(--acento-menu);
+  outline-offset: -5px;
+}
+.pilotos-expositor { z-index: 3; }
+.aviso-expositor { z-index: 2; }
+.datos-expositor div {
+  position: relative;
+  overflow: hidden;
+  border-color: #ffffff24;
+  background: linear-gradient(110deg, #ffffff09, #05080c2d 62%);
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.datos-expositor div:hover {
+  transform: translateX(-3px);
+  border-color: var(--acento-menu);
+  background: linear-gradient(110deg, var(--acento-menu-suave), #05080c35 70%);
+}
+.datos-expositor dd { text-shadow: 0 0 20px var(--acento-menu-suave); }
+.medidor-expositor {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff2a;
+}
+.medidor-expositor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--acento-menu);
+  transform: scaleX(var(--proporcion, 0));
+  transform-origin: left center;
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+  box-shadow: 0 0 12px var(--acento-menu);
+}
+.tarjeta-menu {
+  position: relative;
+  isolation: isolate;
+  border-color: color-mix(in srgb, var(--acento-menu) 42%, transparent);
+  box-shadow: 0 18px 55px #0007, inset 0 1px #ffffff15;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+.tarjeta-menu::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--acento-menu), transparent 52%);
+}
+.tarjeta-menu .ajuste-menu legend,
+.selector-vehiculo label {
+  color: #d8e1e5;
+  font: 700 10px/1.2 ui-monospace, Consolas, monospace;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.pasos-vehiculo {
+  border-color: #ffffff38;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.pasos-vehiculo:focus-within,
+.pasos-vehiculo:hover {
+  border-color: var(--acento-menu);
+  box-shadow: 0 0 18px var(--acento-menu-suave);
+}
+.pasos-vehiculo button { transition: color .18s ease, background .18s ease; }
+.tarjeta-menu .segmentos { border-color: #ffffff38; }
+.tarjeta-menu .segmentos-modo label,
+.tarjeta-menu #vueltas label { transition: transform .18s ease; }
+.tarjeta-menu .segmentos-modo label:hover,
+.tarjeta-menu #vueltas label:hover { transform: translateY(-2px); }
+.tarjeta-menu #empezar {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--acento-menu);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--acento-menu) 53%, #111), 0 0 26px var(--acento-menu-suave);
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+.tarjeta-menu #empezar::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 30px;
+  height: 10px;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(circle, #f0443b 0 3px, #321a1a 3.5px) 0 0 / 10px 10px no-repeat,
+    radial-gradient(circle, #eab744 0 3px, #332914 3.5px) 10px 0 / 10px 10px no-repeat,
+    radial-gradient(circle, #48a979 0 3px, #142a20 3.5px) 20px 0 / 10px 10px no-repeat;
+}
+.tarjeta-menu #empezar:not(:disabled):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.09);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--acento-menu) 53%, #111), 0 0 34px var(--acento-menu-suave);
+}
+.tarjeta-menu #empezar:not(:disabled):active { transform: translateY(2px); }
+.tarjeta-menu #empezar:disabled { filter: saturate(.55); }
+@media (max-width: 800px) {
+  #pantalla-menu {
+    background:
+      radial-gradient(ellipse at 50% 34%, var(--acento-menu-suave), transparent 52%),
+      linear-gradient(180deg, #080a1066, #080a102e 165px, var(--velo-menu) 510px),
+      var(--arte-menu) center top / auto 510px no-repeat,
+      var(--velo-menu);
+  }
+  #pantalla-menu::before { opacity: .08; }
+  .menu-layout::before { display: none; }
+  .expositor-vista { min-height: clamp(180px, 28vh, 270px); }
+  .expositor-hud { top: 9px; left: 10px; right: 10px; }
+  .expositor-hud > span { font-size: 8px; }
+  .expositor-hud strong { font-size: 17px; }
+  .ayuda-giro { left: 10px; bottom: 9px; font-size: 8px; }
+}
+@media (max-width: 390px) {
+  .expositor-hud { font-size: 8px; }
+  .expositor-hud > span { max-width: 70%; }
+  .tarjeta-menu #empezar::before { left: 8px; transform: translateY(-50%) scale(.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segmentos-pista .segmento,
+  .segmentos-pista img,
+  .datos-expositor div,
+  .medidor-expositor::before,
+  .pasos-vehiculo,
+  .pasos-vehiculo button,
+  .tarjeta-menu .segmentos-modo label,
+  .tarjeta-menu #vueltas label,
+  .tarjeta-menu #empezar { transition: none; }
 }
 
 /* Cada cámara dispone de sus cuatro esquinas, incluso al dividir la pantalla. */
@@ -1021,6 +1508,380 @@ h1,
   padding: 0;
 }
 .en-pista .barra .marca, .en-pista .estado-global { display: none; }
+
+#pantalla-menu {
+  --retro-cyan: #44f7e3;
+  --retro-blue-light: #46bff8;
+  --retro-red: #ff344d;
+  --retro-green: #8dffad;
+  --retro-panel: #030916ed;
+  --retro-edge: #2189c6a8;
+  color: #d3ecf2;
+  font-family: 'Courier New', Consolas, monospace;
+  background:
+    radial-gradient(ellipse at 67% 46%, #26144d72, transparent 44%),
+    linear-gradient(90deg, #020611f5, #05091bd9 58%, #020611f2),
+    var(--arte-menu) center / cover;
+}
+#pantalla-menu::before {
+  opacity: .16;
+  background: repeating-linear-gradient(0deg, #0008 0 1px, transparent 1px 4px);
+  mask-image: none;
+}
+#pantalla-menu::after {
+  content: '';
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+  opacity: .06;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, #6afff0 3px 4px);
+}
+.menu-layout { isolation: isolate; }
+.menu-layout::before { display: none; }
+.cabecera-menu {
+  border-bottom: 1px solid var(--retro-cyan);
+  box-shadow: 0 2px 0 #153f8a, 0 6px 18px #00d9ff21;
+}
+.cabecera-menu h1 {
+  font-family: 'Courier New', Consolas, monospace;
+  font-style: italic;
+  letter-spacing: .04em;
+  text-shadow: 0 0 12px #00e9ff69, 2px 2px #122462;
+}
+.cabecera-menu h1 em { color: var(--retro-green); }
+.controles-desplegable summary,
+.ajustes-carrera summary {
+  border: 1px solid var(--retro-blue-light);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #10275a, #071127 55%, #030916);
+  box-shadow: inset 0 1px #ffffff44, 0 2px 0 #02040a;
+  color: var(--retro-cyan);
+  font: 700 11px/1.2 'Courier New', Consolas, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.controles-desplegable summary::after,
+.ajustes-carrera summary::after { color: var(--retro-green); }
+.controles-panel,
+.ajustes-panel {
+  border: 1px solid var(--retro-blue-light);
+  border-radius: 2px;
+  background: #020713f7;
+  box-shadow: 0 0 20px #007bff49, inset 0 0 16px #0b1c414d;
+  font-family: 'Courier New', Consolas, monospace;
+}
+.circuitos-panel,
+.ficha-coche,
+.guia-pista,
+.tarjeta-menu {
+  border: 1px solid var(--retro-edge);
+  border-radius: 3px;
+  background: var(--retro-panel);
+  box-shadow: 0 0 0 2px #02040a, 0 0 18px #007bff2b, inset 0 1px #ffffff20;
+  clip-path: none;
+}
+.circuitos-panel::before,
+.ficha-coche::before {
+  width: 52px;
+  height: 2px;
+  background: var(--retro-cyan);
+  box-shadow: 0 0 12px var(--retro-cyan);
+}
+.circuitos-panel legend,
+.ficha-coche h2 {
+  color: var(--retro-cyan);
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.circuitos-panel legend::before,
+.ficha-coche h2::before {
+  background: var(--retro-green);
+  box-shadow: 0 0 9px var(--retro-green);
+  transform: none;
+}
+.segmentos-pista .segmento {
+  min-height: clamp(58px, 8vh, 78px);
+  padding: 8px 10px 8px 34px;
+  border: 1px solid #1c5195;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0d2250ee, #050c20f5);
+  box-shadow: inset 0 1px #ffffff22, 0 2px 0 #01040b;
+  font: 700 12px/1.2 'Courier New', Consolas, monospace;
+  letter-spacing: .04em;
+}
+.segmentos-pista img { filter: saturate(.3) brightness(.34); }
+.segmentos-pista .segmento::before {
+  background: linear-gradient(90deg, #03102070, #020713d9 62%);
+}
+.segmentos-pista .segmento::after {
+  top: 50%;
+  right: auto;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #4f7695;
+  border-radius: 0;
+  transform: translateY(-50%);
+}
+.numero-circuito {
+  top: 7px;
+  left: auto;
+  right: 9px;
+  color: #94aec4;
+  font: 700 9px/1 'Courier New', Consolas, monospace;
+  text-shadow: none;
+}
+.segmentos-pista .segmento small {
+  color: #98bed0;
+  font: 10px/1.2 'Courier New', Consolas, monospace;
+  text-transform: uppercase;
+}
+#pista label:hover .segmento,
+#pista input:checked + .segmento {
+  transform: none;
+  border-color: var(--retro-cyan);
+  color: var(--retro-green);
+  box-shadow: inset 3px 0 var(--retro-cyan), 0 0 12px #00d8ff3b, inset 0 1px #ffffff30;
+}
+#pista input:checked + .segmento::after {
+  border-color: var(--retro-green);
+  background: var(--retro-green);
+  box-shadow: 0 0 10px var(--retro-green);
+}
+#aviso-neon:not([hidden]),
+#aviso-hielo:not([hidden]),
+.marca-menu {
+  color: #a7ceda;
+  font-family: 'Courier New', Consolas, monospace;
+}
+.expositor-titulo h2 {
+  color: #f3fbff;
+  font-family: 'Courier New', Consolas, monospace;
+  font-style: italic;
+  letter-spacing: .06em;
+  text-shadow: 0 0 12px #00dfff7a, 2px 2px #1a174f;
+}
+.rasgo-expositor { font-family: 'Courier New', Consolas, monospace; }
+.rasgo-expositor strong { color: var(--retro-green); }
+.expositor-vista {
+  overflow: hidden;
+  border: 2px solid var(--retro-red);
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at 50% 93%, transparent 0 27%, #35e9ff42 27.3% 27.7%, transparent 28% 39%, #35e9ff28 39.3% 39.7%, transparent 40%),
+    radial-gradient(ellipse at 50% 65%, #71102680, transparent 59%),
+    linear-gradient(180deg, #130915, #050919 74%);
+  box-shadow:
+    0 0 0 3px #081026,
+    0 0 0 4px #164c82,
+    0 0 23px #ff123c6b,
+    inset 0 0 34px #ff153128,
+    inset 0 1px #ffffff4a;
+  clip-path: none;
+}
+.expositor-vista::before {
+  background:
+    repeating-linear-gradient(0deg, #ff33500a 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #0b061d7a, transparent 18%, transparent 82%, #0b061d7a),
+    linear-gradient(0deg, #05081785, transparent 25%, transparent 78%, #05081760);
+}
+.expositor-vista::after {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--retro-cyan), #ffffff, var(--retro-cyan), transparent);
+  box-shadow: 0 0 11px var(--retro-cyan);
+}
+.expositor-hud {
+  color: #c9f8ff;
+  font-family: 'Courier New', Consolas, monospace;
+  letter-spacing: .07em;
+}
+.expositor-hud i {
+  border-radius: 0;
+  background: var(--retro-red);
+  box-shadow: 0 0 8px var(--retro-red);
+}
+.expositor-hud strong { color: var(--retro-green); }
+.expositor-hud strong small { font-family: 'Courier New', Consolas, monospace; }
+.ayuda-giro {
+  color: var(--retro-cyan);
+  font-family: 'Courier New', Consolas, monospace;
+}
+.pilotos-expositor {
+  border: 1px solid var(--retro-blue-light);
+  border-radius: 2px;
+  background: #020713e8;
+  box-shadow: 0 0 12px #006cff70;
+}
+.expositor-piloto[aria-pressed='true'] {
+  border-color: var(--retro-cyan);
+  color: var(--retro-green);
+  background: #12355c;
+}
+.datos-expositor div {
+  border: 1px solid #174b84;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0b1c3a, #030916);
+  box-shadow: inset 0 1px #ffffff19;
+}
+.datos-expositor div:hover {
+  border-color: var(--retro-cyan);
+  background: linear-gradient(110deg, #0c264b, #030916);
+}
+.datos-expositor dt {
+  color: #9cc6d5;
+  font-family: 'Courier New', Consolas, monospace;
+}
+.datos-expositor dd {
+  color: var(--retro-green);
+  font-family: 'Courier New', Consolas, monospace;
+  text-shadow: 0 0 10px #63ff9c6b;
+}
+.medidor-expositor { background: #172d4a; }
+.medidor-expositor::before {
+  background: linear-gradient(90deg, #1bc7f5, var(--retro-green));
+  box-shadow: 0 0 8px #2cf5e8;
+}
+.guia-pista {
+  border-top: 1px solid var(--retro-blue-light);
+  box-shadow: 0 0 0 2px #02040a, 0 0 16px #007bff27, inset 0 1px #ffffff20;
+}
+.guia-kicker,
+.guia-pista h3 { color: var(--retro-cyan); font-family: 'Courier New', Consolas, monospace; }
+.guia-kicker i {
+  border-radius: 0;
+  background: var(--retro-red);
+  box-shadow: 0 0 8px var(--retro-red);
+}
+.guia-resumen h2,
+.guia-controles strong,
+.guia-objeto-cantidad {
+  color: var(--retro-green);
+  font-family: 'Courier New', Consolas, monospace;
+  text-shadow: 0 0 8px #5effa044;
+}
+.guia-controles,
+.guia-descripcion,
+.guia-consejo p,
+.guia-objeto p,
+.guia-nota { font-family: 'Courier New', Consolas, monospace; }
+.guia-objeto {
+  border-color: #164679;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #09182e, #030916);
+  box-shadow: inset 0 1px #ffffff16;
+}
+.guia-objeto-icono {
+  border-radius: 1px;
+  border-color: #348bcc;
+  color: var(--retro-cyan);
+  background: #082548;
+}
+.guia-objeto h4 { color: #d6f5fb; font-family: 'Courier New', Consolas, monospace; }
+.guia-consejo {
+  border: 1px solid #1b65a0;
+  border-left: 3px solid var(--retro-green);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #082246, #050a19);
+  box-shadow: inset 0 1px #ffffff18;
+}
+.guia-consejo p { color: #c6e4ec; }
+.tarjeta-menu {
+  border-color: #1d5e91;
+  box-shadow: 0 0 0 2px #02040a, 0 0 18px #007bff25, inset 0 1px #ffffff20;
+}
+.tarjeta-menu::before {
+  height: 2px;
+  background: linear-gradient(90deg, var(--retro-cyan), var(--retro-blue-light) 45%, transparent);
+}
+.tarjeta-menu .ajuste-menu legend,
+.selector-vehiculo label {
+  color: var(--retro-cyan);
+  font-family: 'Courier New', Consolas, monospace;
+  letter-spacing: .08em;
+}
+.pasos-vehiculo {
+  border-color: #226bb0;
+  border-radius: 2px;
+  background: #020817;
+  box-shadow: inset 0 1px #ffffff26, 0 2px 0 #01040a;
+}
+.pasos-vehiculo select,
+.pasos-vehiculo button {
+  border-radius: 0;
+  background: #07142b;
+  color: #d9faff;
+  font-family: 'Courier New', Consolas, monospace;
+}
+.pasos-vehiculo button { color: var(--retro-cyan); }
+.tarjeta-menu .segmentos,
+.ajustes-panel .segmentos {
+  border-color: #1c5f9a;
+  border-radius: 2px;
+  background: #020817;
+}
+.tarjeta-menu .segmento,
+.ajustes-panel .segmento {
+  border-radius: 1px;
+  background: linear-gradient(180deg, #0d2450, #061126);
+  color: #b6d5e0;
+  font-family: 'Courier New', Consolas, monospace;
+}
+.tarjeta-menu .segmentos input:checked + .segmento,
+.ajustes-panel .segmentos input:checked + .segmento {
+  border-color: var(--retro-cyan);
+  background: linear-gradient(180deg, #31e9dd, #14a8c7);
+  color: #03101a;
+  box-shadow: inset 0 1px #ffffffaa, 0 0 10px #0cd9ff4f;
+}
+.tarjeta-menu .segmentos input:not(:checked) + .segmento:hover { background: #123260; }
+.tarjeta-menu #empezar {
+  border: 1px solid #8bfff6;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #41ffeb, #12b3d3);
+  color: #03111a;
+  font: 900 18px/1.2 'Courier New', Consolas, monospace;
+  letter-spacing: .1em;
+  text-shadow: 0 1px #cafffb;
+  box-shadow: 0 4px 0 #075474, inset 0 1px #ffffffb8, 0 0 16px #00ddff53;
+}
+.tarjeta-menu #empezar::before { display: none; }
+.tarjeta-menu #empezar:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow: 0 5px 0 #075474, inset 0 1px #ffffffb8, 0 0 22px #00ddff72;
+}
+.tarjeta-menu #empezar:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #075474, inset 0 1px #ffffffb8;
+}
+@media (max-width: 800px) {
+  .menu-layout { grid-template-areas: 'cabecera' 'circuitos' 'expositor' 'prestaciones' 'guia' 'ajustes'; }
+  .segmentos-pista .segmento { min-height: 62px; }
+}
+@media (max-width: 500px) {
+  .guia-pista { border-radius: 2px; }
+  .expositor-vista { box-shadow: 0 0 0 2px #081026, 0 0 0 3px #164c82, 0 0 16px #ff123c55, inset 0 0 25px #ff153128; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pantalla-menu *,
+  #pantalla-menu *::before,
+  #pantalla-menu *::after { transition: none !important; }
+}
+.tarjeta-menu .segmentos-modo .segmento {
+  min-height: 51px;
+  justify-content: center;
+  gap: 4px;
+}
+.tarjeta-menu .segmentos-modo .segmento small {
+  display: block;
+  color: #a7c7d6;
+  font: 9px/1.2 'Courier New', Consolas, monospace;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tarjeta-menu .segmentos-modo input:checked + .segmento small { color: #063449; }
 .en-pista .icono { font-size: 10px; padding: 5px 9px; border-radius: 3px; background: #0a1b2ba8; }
 .en-pista .ayuda-teclas { display: none; }
 .hud-crono, .hud-puesto {

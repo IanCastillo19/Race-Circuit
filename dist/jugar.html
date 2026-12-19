@@ -128,7 +128,8 @@
                   <input type="radio" name="pista" value="costa-turbo" checked />
                   <span class="segmento">
                     <img src="./assets/panorama-costa-turbo.webp" alt="" width="2048" height="1152" />
-                    <span>Costa Turbo</span>
+                    <span class="numero-circuito" aria-hidden="true">01</span>
+                    <span class="nombre-circuito">Costa Turbo</span>
                     <small data-i18n="nivelFacil">Fácil</small>
                   </span>
                 </label>
@@ -136,7 +137,8 @@
                   <input type="radio" name="pista" value="cumbre-helada" />
                   <span class="segmento">
                     <img src="./assets/panorama-cumbre-helada.webp" alt="" width="2048" height="1152" />
-                    <span data-i18n="cumbre">Cumbre Helada</span>
+                    <span class="numero-circuito" aria-hidden="true">02</span>
+                    <span class="nombre-circuito" data-i18n="cumbre">Cumbre Helada</span>
                     <small data-i18n="nivelMedio">Media</small>
                   </span>
                 </label>
@@ -144,7 +146,8 @@
                   <input type="radio" name="pista" value="ciudad-neon" />
                   <span class="segmento">
                     <img src="./assets/panorama-ciudad-neon.webp" alt="" width="2048" height="1152" />
-                    <span data-i18n="ciudadNeon">Ciudad Neón</span>
+                    <span class="numero-circuito" aria-hidden="true">03</span>
+                    <span class="nombre-circuito" data-i18n="ciudadNeon">Ciudad Neón</span>
                     <small data-i18n="nivelDificil">Difícil</small>
                   </span>
                 </label>
@@ -163,11 +166,24 @@
               </p>
             </div>
             <div class="expositor-vista">
+              <div class="expositor-hud" aria-hidden="true">
+                <span><i></i><span data-i18n="inspeccionVehiculo">PIT LANE · INSPECCIÓN</span></span>
+                <strong><span id="indice-coche">01</span> <small>/ <span id="total-coches">06</span></small></strong>
+              </div>
               <div id="pilotos-expositor" class="pilotos-expositor" hidden>
                 <button type="button" class="expositor-piloto" data-expositor-jugador="1" aria-pressed="true">J1</button>
                 <button type="button" class="expositor-piloto" data-expositor-jugador="2" aria-pressed="false">J2</button>
               </div>
-              <canvas id="coche-expositor" aria-labelledby="nombre-expositor" role="img"></canvas>
+              <canvas
+                id="coche-expositor"
+                aria-labelledby="nombre-expositor"
+                aria-describedby="ayuda-giro"
+                role="application"
+                tabindex="0"
+              ></canvas>
+              <p id="ayuda-giro" class="ayuda-giro" data-i18n="arrastraGirar">
+                Arrastra para girar · ← / → con teclado
+              </p>
               <p id="aviso-expositor" class="aviso-expositor" data-i18n="cargando">Cargando modelos…</p>
             </div>
           </section>
@@ -188,6 +204,27 @@
               </div>
             </dl>
           </aside>
+          <section id="guia-pista" class="guia-pista" aria-labelledby="guia-pista-titulo" aria-live="polite">
+            <div class="guia-resumen">
+              <span class="guia-kicker">
+                <i aria-hidden="true"></i><span data-i18n="guiaPista">GUÍA RÁPIDA</span>
+              </span>
+              <h2 id="guia-pista-titulo"></h2>
+              <p class="guia-controles"><strong id="guia-numero-controles"></strong><span data-i18n="controlesPista">controles</span></p>
+              <p id="guia-descripcion" class="guia-descripcion"></p>
+            </div>
+            <div class="guia-objetos">
+              <h3 id="guia-objetos-titulo" data-i18n="objetosPista">OBJETOS Y EFECTOS</h3>
+              <div id="guia-lista-objetos" class="guia-lista-objetos" role="list" aria-labelledby="guia-objetos-titulo"></div>
+              <p class="guia-nota" data-i18n="notaObjetos">
+                Rocas y plátanos se pueden desactivar en Opciones; el nitro permanece.
+              </p>
+            </div>
+            <div class="guia-consejo">
+              <h3><span aria-hidden="true">✦</span><span data-i18n="consejoRapido">TRAZADA RÁPIDA</span></h3>
+              <p id="guia-consejo"></p>
+            </div>
+          </section>
           <div class="tarjeta-menu">
             <div class="selector-vehiculo">
               <label id="etiqueta-coche" for="coche1" data-i18n="cocheJ1">Coche J1</label>

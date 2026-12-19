@@ -21,9 +21,11 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `fisica.js`, `colisiones.js` | Cuerpos rígidos, contactos y utilidades de choque |
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
+| `audio.js` | Motor sintetizado por capas, efectos y derrapes |
 | `fantasma.js` | Registro, persistencia e interpolación del fantasma personal |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
-| `expositor.js` | Vista 3D del vehículo en el menú a partir de los GLB de carrera |
+| `expositor.js` | Box 3D del garaje y vehículo de exhibición |
+| `garaje.js` | Garaje 3D de la portada; carga cada vehículo al seleccionarlo y compara sus prestaciones de `config.js` |
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 | `iluminacion.js` | Sol, cielo HDR procedural, reflejos, niebla y sombras por vista |
@@ -31,11 +33,17 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 
 En cada vista, el sol sigue al piloto con una dirección constante y una zona de sombras de 90 × 90 unidades. El ambiente neón conserva su fondo oscuro y utiliza solo sombras de contacto. En `ajustes-juego.js`, `pinturas` define las carrocerías y `colores` identifica a los jugadores en la interfaz.
 
-`config.js` define las prestaciones de los seis vehículos. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
+`config.js` define las prestaciones y el perfil `sonidoMotor` de los seis vehículos. Cada perfil configura el número de cilindros, su espectro armónico, la resonancia, el rango del escape y la mezcla de graves y brillo. `audio.js` genera una forma de onda propia por vehículo; el tono y la intensidad siguen las RPM, el acelerador y el nitro de cada jugador, con menos ruido blanco para evitar un siseo artificial. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
 
-Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. La portada usa capturas desde el coche. El menú usa las panorámicas WebP de los tres circuitos en `dist/assets/`. El expositor reutiliza los modelos cargados por el juego y detiene su renderizado al empezar la carrera. El menú ordena Costa Turbo, Cumbre Helada y Ciudad Neón por dificultad. La pista elegida define la panorámica, la paleta y la iluminación del expositor. Las barras de prestaciones se comparan con el valor máximo de cada característica en el catálogo.
+Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. La portada usa capturas desde el coche. El menú usa las panorámicas WebP de los tres circuitos en `dist/assets/`. El expositor reutiliza los modelos cargados por el juego y detiene su renderizado al empezar la carrera. El menú ordena Costa Turbo, Cumbre Helada y Ciudad Neón por dificultad y usa una presentación arcade retro con paneles azul neón, líneas de monitor CRT y controles de aspecto clásico. La pista elegida define la panorámica y la iluminación del expositor. Las barras de prestaciones se comparan con el valor máximo de cada característica en el catálogo. En la selección previa, el vehículo puede girarse con arrastre del puntero o las flechas izquierda/derecha; las tarjetas de pista y las fichas de rendimiento resaltan al cambiar la configuración.
 
 Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
+
+La guía previa a la carrera se actualiza al seleccionar pista, idioma u obstáculos. `juego.js` lee de `PISTAS` las cantidades de controles, rocas, plátanos y zonas de nitro; las cinco placas de hielo de Cumbre Helada se describen en la configuración de su guía. `interfaz.js` contiene las descripciones, consejos de trazada y efectos traducidos a ES/CA/EN. Al desactivar los obstáculos, la guía marca rocas y plátanos como inactivos; las zonas de nitro y las placas de hielo permanecen.
+
+El garaje de `index.html` reutiliza las rutas y el catálogo de `config.js`, además de `modelos.js` y `expositor.js`. Carga el vehículo elegido al acercarse a la sección, lo muestra en un box 3D y compara sus prestaciones. Al seleccionar un vehículo, el portón se abre, el coche entra automáticamente y la puerta se cierra al aparcar. El botón «Mover coche» permite conducirlo manualmente con WASD, las flechas o los controles táctiles; Escape vuelve al expositor. «Probar este vehículo» abre el menú de carrera con ese coche seleccionado.
+
+En la sección de controles de la web, el selector entre contrarreloj y pantalla dividida actualiza el enlace de inicio para conservar el modo e idioma elegidos y el último circuito seleccionado. El menú del juego muestra los subtítulos de ambos modos y permite comprobar la configuración antes de empezar.
 
 En Cumbre Helada, las mallas Calzada y Hielo forman el recorrido válido. El detector usa la altura previa de cada coche para distinguir los dos niveles del cruce. El puente queda 16 m por encima del paso inferior. El coche, la cámara y los turbos siguen la inclinación del terreno. Las cinco placas sustituyen a los plátanos y forman parte del firme incluso al desactivar las rocas heladas. Sobre hielo, la recuperación del agarre lateral usa el 32 % de su coeficiente normal y el factor de giro se multiplica por 0,8. La malla exterior Nieve aplica la penalización de salida de pista. Las dos variantes de pino comparten geometría por sectores.
 

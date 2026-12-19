@@ -11,6 +11,14 @@
     <title>Race Circuit — Un mundo en cada curva</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/"
+        }
+      }
+    </script>
     <link
       rel="preload"
       href="assets/fonts/racing-sans-one.ttf"
@@ -20,6 +28,7 @@
     />
     <link rel="stylesheet" href="themes.css" />
     <script src="script.js" defer></script>
+    <script type="module" src="garaje.js"></script>
   </head>
   <body data-background="coast">
     <div class="scene-background" aria-hidden="true">
@@ -51,6 +60,7 @@
           aria-label="Navegación principal"
         >
           <a href="#juego" data-i18n="navGame">El juego</a>
+          <a href="#garaje" data-i18n="navGarage">Garaje</a>
           <a href="#mundos" data-i18n="navWorlds">Circuitos</a>
           <a href="#equipo" data-i18n="navTeam">El equipo</a>
         </nav>
@@ -239,6 +249,143 @@
         </div>
       </section>
 
+      <section class="garage-section" id="garaje" aria-labelledby="garage-title">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="garageEyebrow">ELIGE TU MÁQUINA</p>
+              <h2 id="garage-title" data-i18n="garageTitle">Un garaje para probarlos todos.</h2>
+            </div>
+            <p data-i18n="garageIntro">
+              Explora los seis vehículos del juego, compara sus prestaciones y sal a probar el que
+              más encaje contigo.
+            </p>
+          </div>
+          <div class="garage-picker">
+            <button
+              type="button"
+              class="garage-step"
+              data-vehicle-step="-1"
+              data-i18n-aria="previousVehicle"
+              aria-label="Vehículo anterior"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <div
+              class="garage-vehicles"
+              role="group"
+              data-i18n-aria="chooseVehicle"
+              aria-label="Elige un vehículo"
+            >
+              <button type="button" class="garage-vehicle is-active" data-vehicle="clasico" aria-pressed="true">
+                <span>01</span><strong data-i18n="clasico">Clásico</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="mustang" aria-pressed="false">
+                <span>02</span><strong data-i18n="mustang">Mustang</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="moto" aria-pressed="false">
+                <span>03</span><strong data-i18n="moto">Moto</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="monster" aria-pressed="false">
+                <span>04</span><strong data-i18n="monster">Monster Truck</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="retro" aria-pressed="false">
+                <span>05</span><strong data-i18n="retro">Retro</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="deportivo" aria-pressed="false">
+                <span>06</span><strong data-i18n="deportivo">Deportivo</strong>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="garage-step"
+              data-vehicle-step="1"
+              data-i18n-aria="nextVehicle"
+              aria-label="Vehículo siguiente"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+          <div class="garage-layout">
+            <div class="garage-stage">
+              <div class="garage-stage-hud" aria-hidden="true">
+                <span><i class="garage-stage-light"></i> RACE CIRCUIT / GARAGE</span>
+                <span>3D · INTERACTIVO</span>
+              </div>
+              <canvas
+                id="garage-canvas"
+                role="application"
+                tabindex="0"
+                aria-labelledby="garage-name"
+                aria-describedby="garage-drive-hint"
+                aria-label="Vista 3D del coche. Entra automáticamente al garaje al seleccionarlo. Usa WASD o las flechas para moverlo."
+                data-i18n-aria="garageCanvasLabel"
+              ></canvas>
+              <div class="garage-drive-panel">
+                <button id="garage-drive-toggle" class="garage-drive-toggle" type="button" aria-pressed="false">
+                  <span class="garage-drive-icon" aria-hidden="true">▶</span>
+                  <span data-i18n="garageDriveStart">Mover coche</span>
+                  <span data-i18n="garageDriveStop" hidden>Volver al expositor</span>
+                </button>
+                <p id="garage-drive-hint" class="garage-drive-hint" data-i18n="garageDriveHint">
+                  W / ↑ acelera · S / ↓ marcha atrás · A D / ← → giran · Esc vuelve
+                </p>
+              </div>
+              <div
+                class="garage-touch-controls"
+                role="group"
+                data-i18n-aria="garageTouchControls"
+                aria-label="Controles táctiles de conducción"
+              >
+                <button type="button" data-garage-control="adelante" data-i18n-aria="driveForward" aria-label="Avanzar">↑</button>
+                <button type="button" data-garage-control="izquierda" data-i18n-aria="driveLeft" aria-label="Girar a la izquierda">←</button>
+                <button type="button" data-garage-control="atras" data-i18n-aria="driveReverse" aria-label="Marcha atrás">↓</button>
+                <button type="button" data-garage-control="derecha" data-i18n-aria="driveRight" aria-label="Girar a la derecha">→</button>
+              </div>
+              <p id="garage-status" class="garage-status" role="status" data-i18n="loadingVehicle" hidden>
+                Cargando vehículo…
+              </p>
+            </div>
+            <div class="garage-details">
+              <div class="garage-vehicle-heading">
+                <span data-i18n="garageSelectionLabel">CONFIGURACIÓN DE VEHÍCULO</span>
+                <span id="garage-count">01 / 06</span>
+                <h3 id="garage-name">Clásico</h3>
+              </div>
+              <div class="garage-stats-heading">
+                <span data-i18n="garageTelemetryLabel">DATOS DE RENDIMIENTO</span>
+                <span data-i18n="garageLiveLabel">FICHA TÉCNICA</span>
+              </div>
+              <dl class="garage-stats" data-i18n-aria="garageStats" aria-label="Prestaciones del vehículo">
+                <div>
+                  <dt data-i18n="garageSpeed">Velocidad punta</dt><dd id="garage-speed"></dd>
+                  <span class="garage-meter" id="garage-speed-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageAcceleration">Aceleración</dt><dd id="garage-acceleration"></dd>
+                  <span class="garage-meter" id="garage-acceleration-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageBraking">Frenada</dt><dd id="garage-braking"></dd>
+                  <span class="garage-meter" id="garage-braking-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageHandling">Giro máximo</dt><dd id="garage-handling"></dd>
+                  <span class="garage-meter" id="garage-handling-meter" aria-hidden="true"></span>
+                </div>
+              </dl>
+              <a
+                id="garage-test"
+                class="button button-coral garage-test"
+                href="jugar.html?lang=es&amp;modo=1&amp;pista=costa-turbo&amp;coche1=clasico"
+              >
+                <span data-i18n="testVehicle">Probar este vehículo</span><span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section
         class="worlds-section"
         id="mundos"
@@ -353,37 +500,50 @@
       <section class="objects-section section-shell" aria-labelledby="objects-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow" data-i18n="objectsEyebrow">ALGO MÁS QUE ACELERAR</p>
-            <h2 id="objects-title" data-i18n="objectsTitle">La pista también juega.</h2>
+            <p class="eyebrow" data-i18n="objectsEyebrow">MODELOS Y OBJETOS DE PISTA</p>
+            <h2 id="objects-title" data-i18n="objectsTitle">Cada pieza cumple una función.</h2>
           </div>
           <p data-i18n="objectsIntro">
-            Activa los obstáculos para esquivar rocas y plátanos. En Cumbre Helada, las placas de
-            hielo reducen el agarre incluso si desactivas las rocas.
+            La zona de nitro usa un modelo GLB. Las rocas y los plátanos se generan con geometría de
+            Three.js y también cambian la carrera.
           </p>
         </div>
         <div class="object-list">
-          <article class="object-item banana-item">
-            <div class="object-icon" aria-hidden="true">🍌</div>
-            <span class="object-type" data-i18n="obstacle">OBSTÁCULO</span>
-            <h3 data-i18n="bananaName">Plátano</h3>
-            <p data-i18n="bananaText">
-              Te hace perder velocidad y girar brevemente. Después reaparece en la pista.
-            </p>
-          </article>
-          <article class="object-item rock-item">
-            <div class="object-icon" aria-hidden="true">🪨</div>
-            <span class="object-type" data-i18n="obstacle">OBSTÁCULO</span>
-            <h3 data-i18n="rockName">Roca</h3>
-            <p data-i18n="rockText">
-              Esquívala para evitar que el coche se detenga.
-            </p>
-          </article>
           <article class="object-item turbo-item">
             <div class="object-icon" aria-hidden="true">⚡</div>
-            <span class="object-type" data-i18n="boost">IMPULSO</span>
-            <h3 data-i18n="turboName">Turbo</h3>
-            <p data-i18n="turboText">
-              Aumenta durante tres segundos la velocidad máxima y la aceleración.
+            <span class="object-type" data-i18n="nitroModelType">GLB · IMPULSO</span>
+            <h3 data-i18n="nitroName">Zona de nitro</h3>
+            <span class="object-file">nitro.glb</span>
+            <p data-i18n="nitroModelText">
+              Al cruzarla en movimiento sobre asfalto, aumenta durante 3 s la velocidad máxima un
+              35 % y multiplica por 2,5 la aceleración. Se recarga en 6 s.
+            </p>
+          </article>
+          <article class="object-item rock-item has-variants">
+            <div class="rock-variants">
+              <span class="rock-variant">
+                <span class="rock-variant-icon" aria-hidden="true">🪨</span>
+                <strong data-i18n="rockNormalName">Normal</strong>
+              </span>
+              <span class="rock-variant">
+                <span class="rock-variant-icon" aria-hidden="true">🧊</span>
+                <strong data-i18n="rockIceName">Helada</strong>
+              </span>
+            </div>
+            <span class="object-type" data-i18n="proceduralType">OBJETO 3D · NO GLB</span>
+            <h3 data-i18n="rockVariantsName">Dos tipos de roca</h3>
+            <p data-i18n="rockText">
+              La normal es de piedra; la variante helada lleva cristales y nieve. Ambas aturden el
+              coche 1,5 s y cancelan el derrape y el nitro.
+            </p>
+          </article>
+          <article class="object-item banana-item">
+            <div class="object-icon" aria-hidden="true">🍌</div>
+            <span class="object-type" data-i18n="proceduralType">OBJETO 3D · NO GLB</span>
+            <h3 data-i18n="bananaName">Plátano</h3>
+            <p data-i18n="bananaText">
+              Se genera con geometría de Three.js. Reduce la velocidad al 45 %, provoca un trompo
+              de 1,2 s y reaparece tras 10 s.
             </p>
           </article>
         </div>
@@ -457,6 +617,15 @@
             <small class="control-footnote" data-i18n="controlNote"
               >P o Esc pausa. R reinicia la carrera. F recoloca a J1 y Enter a J2.</small
             >
+            <a
+              id="mode-play"
+              class="button button-coral control-launch"
+              data-play="modeLaunch"
+              href="jugar.html?lang=es&amp;modo=1&amp;pista=costa-turbo"
+            >
+              <span id="mode-play-label">Empezar contrarreloj</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </section>
@@ -474,7 +643,9 @@
         </div>
         <div class="team-roster">
           <article>
-            <div class="team-avatar avatar-coral" aria-hidden="true">IC</div>
+            <div class="team-avatar avatar-coral" aria-hidden="true">
+              <img src="assets/casco-ian.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">01</span>
               <h3>Ian Castillo</h3>
@@ -483,16 +654,20 @@
             <span class="roster-mark" aria-hidden="true">✦</span>
           </article>
           <article>
-            <div class="team-avatar avatar-teal" aria-hidden="true">EA</div>
+            <div class="team-avatar avatar-teal" aria-hidden="true">
+              <img src="assets/casco-eric.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">02</span>
-              <h3>Eric Abidal</h3>
+              <h3>Eric Abellan</h3>
               <p data-i18n="teamRole">Equipo del proyecto</p>
             </div>
             <span class="roster-mark" aria-hidden="true">✦</span>
           </article>
           <article>
-            <div class="team-avatar avatar-lilac" aria-hidden="true">WA</div>
+            <div class="team-avatar avatar-lilac" aria-hidden="true">
+              <img src="assets/casco-wassim.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">03</span>
               <h3>Wassim Akka</h3>
@@ -534,7 +709,7 @@
     </main>
     <footer class="site-footer section-shell">
       <a class="brand footer-brand" href="#inicio">RACE<span class="brand-second">CIRCUIT</span></a>
-      <p data-i18n="footerText">Un proyecto de Ian Castillo, Eric Abidal y Wassim Akka.</p>
+      <p data-i18n="footerText">Un proyecto de Ian Castillo, Eric Abellan y Wassim Akka.</p>
       <a href="#inicio" class="back-top"
         ><span data-i18n="backTop">Volver arriba</span><span aria-hidden="true">↑</span></a
       >

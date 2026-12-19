@@ -10,11 +10,19 @@ El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord l
 
 El selector ofrece seis vehículos. El Clásico es equilibrado, el Mustang derrapa con facilidad, la Moto acelera rápido, el Monster Truck pierde menos velocidad en el césped, el Retro tiene una dirección progresiva y el Deportivo tiene la mayor velocidad punta y la frenada más fuerte.
 
-El menú ofrece **Costa Turbo**, **Ciudad Neón** y **Cumbre Helada**. Las tres pistas permiten elegir de una a tres vueltas y muestran una captura del juego al seleccionarlas en la portada o en el menú.
+Durante la carrera, cada vehículo tiene una firma armónica y un escape propios. El timbre cambia con las RPM, el acelerador y el nitro; los perfiles se generan con Web Audio y no dependen de una misma onda de sierra para todos.
+
+La portada incluye un garaje 3D tipo box: al elegir un vehículo, entra automáticamente al taller y el portón se cierra. También puedes moverlo con WASD, las flechas o los controles táctiles.
+
+El menú de carrera presenta las pistas como una parrilla interactiva con estética de recreativa retro: paneles azul neón, textura de monitor CRT y controles de aspecto clásico. Conserva la iluminación propia de cada circuito y permite inspeccionar el vehículo girándolo con el ratón, el tacto o las flechas. Ofrece **Costa Turbo**, **Ciudad Neón** y **Cumbre Helada**, con opciones de modo, vueltas y prestaciones.
+
+En la sección de controles de la web puedes alternar entre contrarreloj y multijugador local y abrir directamente el modo elegido en el circuito seleccionado.
 
 - **Costa Turbo** tiene 13 controles, 6 rocas, 6 plátanos y 7 zonas de nitro.
 - **Cumbre Helada** recorre 2,41 km, con 34 m de desnivel, 17 controles y cinco placas de hielo.
 - **Ciudad Neón** recorre 3,74 km entre canales, con 17 controles y 8 zonas de nitro.
+
+Al seleccionar una pista, el menú muestra su descripción, el recuento de controles y objetos, los efectos de cada obstáculo o zona de nitro y consejos para mejorar la trazada. La guía cambia con el circuito, el idioma y la opción de obstáculos.
 
 ## Ejecutar
 
@@ -43,8 +51,8 @@ El cronómetro avanza con los pasos de física mientras la carrera está activa.
 
 ## Archivos de código
 
-- `dist/index.html`, `dist/script.js`, `dist/style.css`, `dist/themes.css`: web e idiomas.
-- `dist/jugar.html`, `dist/juego.js`, `dist/juego.css`, `dist/interfaz.js`: partida, menús y HUD.
+- `dist/index.html`, `dist/script.js`, `dist/garaje.js`, `dist/style.css`, `dist/themes.css`: web, idiomas y garaje 3D.
+- `dist/jugar.html`, `dist/juego.js`, `dist/juego.css`, `dist/interfaz.js`, `dist/audio.js`: partida, menús, HUD y sonido.
 - `dist/carrera.js`, `dist/movimiento.js`, `dist/marchas.js`, `dist/fisica.js`: reglas, conducción y colisiones.
 - `dist/modelos.js`, `dist/vehiculo.js`, `dist/config.js`: catálogo, carga y montaje de los coches.
 - `dist/terreno.js`, `dist/limites.js`, `dist/objetos.js`, `dist/nitro.js`: pista y elementos de carrera.

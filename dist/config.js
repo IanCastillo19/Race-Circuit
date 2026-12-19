@@ -116,6 +116,10 @@ function prestaciones(kmh, aceleracion, frenada, giroMaximoGrados, respuestaDire
 export const COCHES = {
   clasico: {
     conduccion: CONFIG.conduccion,
+    sonidoMotor: {
+      cilindros: 4, tono: 1, graves: 0.9, brillo: 0.88, volumen: 0.92, resonancia: 1.2, escapeHz: 640,
+      espectro: [1, 0.42, 0.16, 0.3, 0.11, 0.2, 0.08, 0.12, 0.05, 0.08, 0.035, 0.05],
+    },
     masa: 1000,
     modelos: {
       chasis: CONFIG.modelos.chasis,
@@ -133,6 +137,10 @@ export const COCHES = {
   },
   mustang: {
     conduccion: prestaciones(132, 3.35, 5.7, 28),
+    sonidoMotor: {
+      cilindros: 8, tono: 0.82, graves: 1.28, brillo: 0.74, volumen: 1.1, resonancia: 0.82, escapeHz: 420,
+      espectro: [1, 0.12, 0.58, 0.06, 0.37, 0.04, 0.27, 0.03, 0.19, 0.02, 0.12, 0.01],
+    },
     masa: 1500,
     modelos: {
       modelo: CONFIG.modelos.mustang,
@@ -160,6 +168,10 @@ export const COCHES = {
   moto: {
     ...vehiculoGLB('Moto', 2.45, 0, true),
     conduccion: prestaciones(144, 5.2, 6.6, 15, 12),
+    sonidoMotor: {
+      cilindros: 2, tono: 1.28, graves: 0.48, brillo: 1.32, volumen: 0.88, resonancia: 1.6, escapeHz: 1100,
+      espectro: [1, 0.58, 0.18, 0.46, 0.12, 0.33, 0.09, 0.26, 0.07, 0.2, 0.05, 0.14],
+    },
     masa: 240,
     inclinacionMaxima: 0.30,
     camara: { ...CONFIG.camara, distancia: 9, altura: 4.7 },
@@ -175,6 +187,10 @@ export const COCHES = {
   monster: {
     ...vehiculoGLB('Monster_Truck', 5.05, 0),
     conduccion: prestaciones(105, 3.9, 5.3, 25, 6),
+    sonidoMotor: {
+      cilindros: 8, tono: 0.68, graves: 1.5, brillo: 0.6, volumen: 1.12, resonancia: 0.65, escapeHz: 300,
+      espectro: [1, 0.05, 0.62, 0.03, 0.4, 0.02, 0.26, 0.02, 0.16, 0.01, 0.1, 0.01],
+    },
     masa: 2400,
     camara: { ...CONFIG.camara, distancia: 14.5, altura: 7.8 },
     materialPintura: /^Pintura Monster$/,
@@ -190,6 +206,10 @@ export const COCHES = {
   retro: {
     ...vehiculoGLB('Retro', 4.55, 0),
     conduccion: prestaciones(112, 2.75, 6.3, 32, 8),
+    sonidoMotor: {
+      cilindros: 4, tono: 1.12, graves: 0.76, brillo: 1.08, volumen: 0.88, resonancia: 1.4, escapeHz: 520,
+      espectro: [1, 0.28, 0.12, 0.5, 0.08, 0.23, 0.42, 0.06, 0.25, 0.32, 0.05, 0.17],
+    },
     masa: 1150,
     materialPintura: /^Pintura$/,
     derrape: {
@@ -203,6 +223,10 @@ export const COCHES = {
   deportivo: {
     ...vehiculoGLB('Deportivo', 4.45, 0),
     conduccion: prestaciones(155, 4.35, 8.2, 26, 10),
+    sonidoMotor: {
+      cilindros: 6, tono: 1.2, graves: 0.72, brillo: 1.22, volumen: 1.02, resonancia: 1.1, escapeHz: 900,
+      espectro: [1, 0.32, 0.27, 0.22, 0.18, 0.15, 0.13, 0.11, 0.09, 0.07, 0.055, 0.04],
+    },
     masa: 1280,
     materialPintura: /^Pintura_azul$/,
     derrape: {
