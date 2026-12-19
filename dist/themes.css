@@ -88,13 +88,13 @@ body[data-background='alpine'] {
   inset: 0;
 }
 .scene-coast {
-  background-image: url('assets/coast.webp');
+  background-image: url('assets/costa-turbo.jpg');
 }
 .scene-neon {
-  background-image: url('assets/ciudad-neon.webp');
+  background-image: url('assets/ciudad-neon.jpg');
 }
 .scene-alpine {
-  background-image: url('assets/alpine.webp');
+  background-image: url('assets/cumbre-helada.jpg');
 }
 .scene-coast::after {
   background: linear-gradient(100deg, #fff4dfea 5%, #fff4dfdb 53%, #fff4dfb0 100%);

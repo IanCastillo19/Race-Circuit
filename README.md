@@ -6,9 +6,15 @@ Juego de carreras arcade 3D para uno o dos jugadores locales, desarrollado por I
 
 La base jugable se integra por milestones. `MS2` contiene el prototipo con pantalla dividida; `T15` añade el cambio manual y `T17` reúne correcciones posteriores. El equipo integrará el trabajo en `main` después de MS3.
 
-El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord local, selección entre el coche clásico y el Mustang, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
+El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord local, dos jugadores en el mismo teclado, pantalla dividida vertical u horizontal, nitro, rocas, plátanos, penalización de césped, colisiones, recuperación en el último control y seis marchas con RPM y calado.
 
-El menú ofrece **Prototipo nostálgico**, **Costa Turbo**, **Cumbre Helada** y **Ciudad Neón**. El primero conserva sus variantes costa, neón y montaña. Costa Turbo usa su ambiente tropical y cuenta con 13 checkpoints, 6 rocas, 6 plátanos y 7 zonas de nitro. En solitario propone un sprint de una vuelta. Cumbre Helada es una pista de dificultad media de 2,41 km con 34 m de desnivel, un puente, 17 controles, 9 rocas heladas, 10 zonas de nitro y cinco placas de hielo que reducen el agarre. Ciudad Neón recorre 3,74 km entre canales y cuenta con 17 controles, 8 zonas de nitro, 7 rocas y 7 plátanos. En Costa Turbo, Cumbre Helada y Ciudad Neón el selector permite elegir 1, 2 o 3 vueltas en cualquier modo. El modo de dos jugadores es local.
+El selector ofrece seis vehículos. El Clásico es equilibrado, el Mustang derrapa con facilidad, la Moto acelera rápido, el Monster Truck pierde menos velocidad en el césped, el Retro tiene una dirección progresiva y el Deportivo tiene la mayor velocidad punta y la frenada más fuerte.
+
+El menú ofrece **Costa Turbo**, **Ciudad Neón** y **Cumbre Helada**. Las tres pistas permiten elegir de una a tres vueltas y muestran una captura del juego al seleccionarlas en la portada o en el menú.
+
+- **Costa Turbo** tiene 13 controles, 6 rocas, 6 plátanos y 7 zonas de nitro.
+- **Cumbre Helada** recorre 2,41 km, con 34 m de desnivel, 17 controles y cinco placas de hielo.
+- **Ciudad Neón** recorre 3,74 km entre canales, con 17 controles y 8 zonas de nitro.
 
 ## Ejecutar
 
@@ -27,7 +33,7 @@ Para correr en Ciudad Neón, elige la pista en la portada o abre [Ciudad Neón](
 | Bajar / subir marcha | Q / E | K / L |
 | Volver al último control | F | Enter |
 
-En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, pista, coche, orientación de pantalla, obstáculos, sonido e idioma (ES/CA/EN). El selector de ambiente aparece al elegir Prototipo nostálgico. En dos jugadores, J1 y J2 eligen su coche de forma independiente.
+En solitario también funcionan las flechas para conducir. `P` o `Esc` pausa; `R` reinicia. Se sale en primera. Si el motor se cala en una marcha alta, bajar hasta primera lo vuelve a encender. El menú permite elegir 1 o 2 jugadores, pista, coche, orientación de pantalla, obstáculos, sonido e idioma (ES/CA/EN). En dos jugadores, J1 y J2 eligen su coche de forma independiente.
 
 ## Reglas de carrera y récord
 

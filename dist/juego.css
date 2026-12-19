@@ -134,22 +134,19 @@ input:focus-visible {
   align-items: center;
 }
 #pantalla-menu {
-  --arte-menu: url('./assets/menu-costa.png');
+  --arte-menu: url('./assets/costa-turbo.jpg');
   background: linear-gradient(90deg, #06152819 35%, #06152852), var(--arte-menu) center / cover;
   backdrop-filter: none;
   padding: clamp(18px, 3vw, 44px);
 }
-#pantalla-menu[data-ambiente='neon'] {
-  --arte-menu: url('./assets/neon.webp');
-}
 #pantalla-menu[data-pista='ciudad-neon'] {
-  --arte-menu: url('./assets/ciudad-neon.webp');
+  --arte-menu: url('./assets/ciudad-neon.jpg');
 }
 #pantalla-menu[data-pista='ciudad-neon'] .presentacion {
   text-shadow: 0 2px 6px #030517, 0 3px 28px #030517;
 }
-#pantalla-menu[data-ambiente='alpino'] {
-  --arte-menu: url('./assets/alpine.webp');
+#pantalla-menu[data-pista='cumbre-helada'] {
+  --arte-menu: url('./assets/cumbre-helada.jpg');
 }
 .menu-layout {
   width: min(1600px, 100%);
@@ -226,8 +223,20 @@ input:focus-visible {
   border-radius: 9px;
   background: #07182b;
 }
-.segmentos-pista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.segmentos-pista .segmento { height: 100%; }
+.segmentos-pista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segmentos-pista .segmento {
+  height: 100%;
+  justify-content: start;
+  gap: 5px;
+}
+.segmentos-pista img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.65;
+  object-fit: cover;
+  border-radius: 4px;
+}
 #aviso-neon:not([hidden]), #aviso-hielo:not([hidden]) {
   display: block;
   margin-top: 6px;

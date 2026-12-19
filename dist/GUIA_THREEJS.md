@@ -30,11 +30,11 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 
 En cada vista, el sol sigue al piloto con una dirección constante y una zona de sombras de 90 × 90 unidades. El ambiente neón conserva su fondo oscuro y utiliza solo sombras de contacto. En `ajustes-juego.js`, `pinturas` define las carrocerías y `colores` identifica a los jugadores en la interfaz.
 
-`config.js` registra dos coches con las mismas prestaciones. El clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`; el Mustang usa `mustang_texturizado.glb`, que contiene `Chasis`, `Wheel_FL`, `Wheel_FR`, `Wheel_RL` y `Wheel_RR`. El cargador ignora la cámara, la luz y el cubo auxiliar exportados en ese GLB. El prototipo carga `assets/Modelos/modelos_prototipos/Circuito.glb` y Costa Turbo carga `assets/Modelos/Costa_Turbo.glb`. Cumbre Helada carga assets/Modelos/Cumbre_Helada.glb desde el original editable modelos/modelos_prototipos/Cumbre_Helada.blend. Las rutas de los GLB son relativas a `jugar.html`.
+`config.js` define las prestaciones de los seis vehículos. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
 
-Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista.
+Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. Los JPG de Costa Turbo, Ciudad Neón y Cumbre Helada en `dist/assets/` son capturas de la cámara de conducción y se reutilizan en la portada y en el menú.
 
-Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. El prototipo conserva `TRAZADO` de `carrera.js`, los objetos de `ajustes-juego.js` y las recargas de `nitro.js`. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
+Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
 
 En Cumbre Helada, las mallas Calzada y Hielo forman el recorrido válido. El detector usa la altura previa de cada coche para distinguir los dos niveles del cruce. El puente queda 16 m por encima del paso inferior. El coche, la cámara y los turbos siguen la inclinación del terreno. Las cinco placas sustituyen a los plátanos y forman parte del firme incluso al desactivar las rocas heladas. Sobre hielo, la recuperación del agarre lateral usa el 32 % de su coeficiente normal y el factor de giro se multiplica por 0,8. La malla exterior Nieve aplica la penalización de salida de pista. Las dos variantes de pino comparten geometría por sectores.
 
@@ -42,7 +42,7 @@ Ciudad Neón usa `assets/Modelos/Ciudad_Neon.glb` y la guía de su archivo de Bl
 
 ## Flujo de una partida
 
-1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, ambiente, obstáculos, sonido e idioma para crear uno o dos jugadores.
+1. El menú carga la pista elegida y lee modo, coche de cada jugador, orientación, obstáculos, sonido e idioma para crear uno o dos jugadores.
 2. La cuenta atrás inicia la carrera. Una salida anticipada impone una inmovilización breve.
 3. La física avanza en pasos fijos de 1/120 s; cada coche actualiza conducción, colisiones, superficies, nitro y progreso.
 4. Solo cuentan los cruces de checkpoints en orden, hacia delante y sobre asfalto. Al completar la distancia elegida se muestran los tiempos y resultados. Costa Turbo, Cumbre Helada y Ciudad Neón ofrecen de una a tres vueltas y proponen un sprint de una vuelta en solitario.
