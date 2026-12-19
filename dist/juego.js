@@ -1,4 +1,5 @@
 import { prepararCoche } from './materiales.js';
+import { crearExpositor } from './expositor.js';
 import { cambiarMarcha, limiteMarcha } from './marchas.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -113,31 +114,30 @@ opciones.idioma = permitidos.idioma.includes(parametros.get('lang'))
     : opciones.idioma;
 for (const k of ['modo', 'pista', 'coche1', 'coche2'])
   if (permitidos[k].includes(parametros.get(k))) opciones[k] = parametros.get(k);
+const estadisticasExpositor = [
+  { campo: 'velocidadMaxima', dato: 'punta', unidad: 'km/h', factor: 3.6 },
+  { campo: 'aceleracion', dato: 'acel', unidad: 'm/s²', factor: 1 },
+  { campo: 'frenada', dato: 'freno', unidad: 'm/s²', factor: 1 },
+].map((estadistica) => ({
+  ...estadistica,
+  maximo: Math.max(...Object.values(COCHES).map(({ conduccion }) => conduccion[estadistica.campo])),
+}));
+
 for (const id of ['coche1', 'coche2']) {
-  const opcionesCoche = $(id).querySelector('.segmentos-coche');
-  for (const [coche, definicion] of Object.entries(COCHES)) {
-    const etiqueta = document.createElement('label');
-    const control = document.createElement('input');
-    const segmento = document.createElement('span');
-    const nombre = document.createElement('span');
-    const detalle = document.createElement('small');
-    const velocidad = document.createElement('small');
-    control.type = 'radio';
-    control.name = id;
-    control.value = coche;
-    segmento.className = 'segmento';
-    nombre.dataset.i18n = coche;
-    detalle.dataset.i18n = coche + 'Perfil';
-    velocidad.textContent = Math.round(definicion.conduccion.velocidadMaxima * 3.6) + ' km/h';
-    segmento.append(nombre, detalle, velocidad);
-    etiqueta.append(control, segmento);
-    opcionesCoche.append(etiqueta);
+  for (const coche of permitidos[id]) {
+    const opcion = document.createElement('option');
+    opcion.value = coche;
+    opcion.dataset.i18n = coche;
+    $(id).append(opcion);
   }
+  $(id).value = opciones[id];
 }
-for (const k of Object.keys(opciones)) {
-  if (typeof opciones[k] === 'boolean') $(k).checked = opciones[k];
-  else $(k).querySelector(`input[value="${opciones[k]}"]`).checked = true;
+for (const [k, valor] of Object.entries(opciones)) {
+  if (typeof valor === 'boolean') $(k).checked = valor;
+  else if (!$(k).matches('select')) $(k).querySelector('input[value="' + valor + '"]').checked = true;
 }
+let expositor;
+let pilotoExpositor = '1';
 ui.traducir(opciones.idioma);
 pintarOpcionesMenu();
 
@@ -197,8 +197,11 @@ function guardarOpciones() {
   }
 }
 function leerOpciones() {
-  for (const k of Object.keys(opciones))
-    opciones[k] = typeof opciones[k] === 'boolean' ? $(k).checked : $(k).querySelector(':checked').value;
+  for (const k of Object.keys(opciones)) {
+    const control = $(k);
+    if (typeof opciones[k] === 'boolean') opciones[k] = control.checked;
+    else opciones[k] = control.matches('select') ? control.value : control.querySelector(':checked').value;
+  }
   guardarOpciones();
 }
 function numeroVueltas(trazado) {
@@ -207,7 +210,6 @@ function numeroVueltas(trazado) {
 }
 function pintarOpcionesMenu() {
   $('division').hidden = opciones.modo !== '2';
-  $('coche2').hidden = opciones.modo !== '2';
   const { ambienteFijo, trazado } = PISTAS[opciones.pista];
   const etiqueta = $('etiqueta-objetos');
   etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
@@ -215,6 +217,7 @@ function pintarOpcionesMenu() {
   $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
   $('aviso-neon').hidden = ambienteFijo !== 'neon';
   $('pantalla-menu').dataset.pista = opciones.pista;
+  expositor?.ambientar(opciones.pista);
   const vueltas = numeroVueltas(trazado);
   $('opcion-fantasma').hidden = opciones.modo !== '1';
   const ayudaFantasma = $('ayuda-fantasma');
@@ -223,9 +226,41 @@ function pintarOpcionesMenu() {
   ayudaFantasma.textContent = ui.t[ayudaFantasma.dataset.i18n];
   $('vueltas').hidden = !trazado.vueltasSolo;
   $('vueltas').querySelector('[value="' + vueltas + '"]').checked = true;
-  const lema = $('lema-vueltas');
-  lema.dataset.i18n = ['unaVuelta', 'dosVueltas', 'tresVueltas'][vueltas - 1];
-  lema.textContent = ui.t[lema.dataset.i18n];
+  const multi = opciones.modo === '2';
+  if (!multi) pilotoExpositor = '1';
+  $('pilotos-expositor').hidden = !multi;
+  document.querySelectorAll('[data-control-j2]').forEach((celda) => (celda.hidden = !multi));
+  document.querySelectorAll('[data-control-solo]').forEach((celda) => (celda.hidden = multi));
+  pintarExpositor();
+}
+function pintarExpositor() {
+  const id = opciones['coche' + pilotoExpositor];
+  const datos = COCHES[id].conduccion;
+  const numero = new Intl.NumberFormat(opciones.idioma, { maximumFractionDigits: 2 });
+  $('nombre-expositor').textContent = ui.t[id];
+  for (const { campo, dato, unidad, factor, maximo } of estadisticasExpositor) {
+    const valor = datos[campo];
+    $(dato + '-expositor').textContent = numero.format(valor * factor) + ' ' + unidad;
+    $('barra-' + dato).style.setProperty('--proporcion', valor / maximo);
+  }
+  const selector = 'coche' + pilotoExpositor;
+  $('coche1').hidden = pilotoExpositor !== '1';
+  $('coche2').hidden = pilotoExpositor !== '2';
+  const etiqueta = $('etiqueta-coche');
+  etiqueta.htmlFor = selector;
+  etiqueta.dataset.i18n = opciones.modo === '1' ? 'vehiculoMenu' : 'cocheJ' + pilotoExpositor;
+  etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
+  document.querySelectorAll('[data-i18n-titulo]').forEach((boton) => {
+    const texto = ui.t[boton.dataset.i18nTitulo];
+    boton.setAttribute('aria-label', texto);
+    boton.title = texto;
+  });
+  $('rasgo-expositor').textContent = ui.t[id + 'Perfil'];
+  $('expositor').dataset.jugador = pilotoExpositor;
+  document.querySelectorAll('[data-expositor-jugador]').forEach((boton) => {
+    boton.setAttribute('aria-pressed', String(boton.dataset.expositorJugador === pilotoExpositor));
+  });
+  if (expositor) expositor.mostrar(id, basesCoche[id]);
 }
 function claveRecord(trazado, vueltas) {
   return (
@@ -502,6 +537,8 @@ async function iniciarPartida() {
   try {
     leerOpciones();
     limpiarFantasma();
+    $('controles-menu').open = false;
+    $('ajustes-carrera').open = false;
     partida = {
       fase: 'cuenta',
       cuenta: pistaActiva.trazado.cuentaAtras,
@@ -945,6 +982,7 @@ function pintarPantallas() {
     pausa = partida.fase === 'pausa',
     resultado = partida.fase === 'resultado';
   $('pantalla-menu').hidden = !menu;
+  document.body.classList.toggle('en-menu', menu);
   $('pantalla-pausa').hidden = !pausa || partida.inspeccion;
   $('pantalla-resultados').hidden = !resultado;
   $('cuenta').hidden = partida.fase !== 'cuenta';
@@ -961,7 +999,7 @@ function pintarPantallas() {
   $('pausa').textContent = pausa ? ui.t.continuar : ui.t.pausa;
   $('audio').setAttribute('aria-pressed', String(opciones.sonido));
   $('estado-global').textContent = menu
-    ? $('pista').querySelector(':checked + .segmento').textContent
+    ? nombrePista()
     : pausa
       ? ui.t.enPausa
       : jugadores.length === 2
@@ -969,52 +1007,115 @@ function pintarPantallas() {
         : 'TIME TRIAL';
   pintarMarcaMenu();
 }
+function nombrePista() {
+  return $('pista').querySelector(':checked + .segmento span').textContent;
+}
+
 function mostrarResultados() {
-  const t = ui.t,
-    multi = jugadores.length === 2;
+  const t = ui.t;
+  const multi = jugadores.length === 2;
+  const comparacion = !multi && !salidaPrueba && !modoTest;
+  const diferencia = comparacion && recordAnterior !== null
+    ? Math.floor(jugadores[0].carrera.tiempo * 1000) - Math.floor(recordAnterior * 1000)
+    : null;
+  const estado = $('subtitulo-resultado');
+  const numero = new Intl.NumberFormat(opciones.idioma, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   $('titulo-resultado').textContent = multi
-    ? partida.ganador === 'empate'
-      ? t.empate
-      : 'WIN J' + partida.ganador
+    ? partida.ganador === 'empate' ? t.empate : t.gana + ' J' + partida.ganador
     : t.completada;
-  $('subtitulo-resultado').textContent = multi
-    ? partida.ganador === 'empate'
-      ? ''
-      : t.gana + ' J' + partida.ganador
-    : salidaPrueba || modoTest
-      ? t.entrenamiento
-      : nuevoRecord
-        ? t.nuevoRecord
-        : recordAnterior === null
-          ? t.sinRecord
-          : t.record + ': ' + formatearTiempo(recordAnterior);
+  $('pista-resultado').textContent = nombrePista();
+  const resumen = multi ? '' : !comparacion ? t.entrenamiento : nuevoRecord ? t.nuevoRecord : '';
+  estado.replaceChildren();
+  if (resumen) estado.append(resumen);
+  if (diferencia !== null) {
+    const delta = document.createElement('strong');
+    delta.className = 'delta-record';
+    delta.dataset.mejora = String(diferencia < 0);
+    const signo = diferencia < 0 ? '−' : diferencia > 0 ? '+' : '';
+    delta.textContent = signo + numero.format(Math.abs(diferencia) / 1000) + ' s · ' + t.frenteRecord;
+    estado.append(delta);
+  }
+  estado.hidden = !estado.childNodes.length;
+
   $('mensaje').textContent = '';
   const contenedor = $('resultados');
-  contenedor.innerHTML = '';
-  for (const j of jugadores) {
-    const fila = document.createElement('div');
-    fila.className = 'fila-resultado';
+  contenedor.replaceChildren();
+  contenedor.dataset.multi = String(multi);
+  // Mostrar primero al ganador, conservando el orden de los pilotos si empatan.
+  const clasificados = [...jugadores].sort((a, b) => a.carrera.tiempo - b.carrera.tiempo);
+  for (const [posicion, j] of clasificados.entries()) {
+    const fila = document.createElement('article');
+    const cabecera = document.createElement('div');
     const titulo = document.createElement('h3');
-    titulo.style.color = j.color;
-    titulo.textContent = 'J' + j.id;
-    fila.append(titulo);
     const total = document.createElement('strong');
-    total.textContent =
-      j.carrera.fase === 'terminada'
-        ? formatearTiempo(j.carrera.tiempo)
-        : j.carrera.vueltasCompletadas + '/' + j.carrera.vueltas + ' · ' + t.pendiente;
-    fila.append(total);
+    fila.className = 'fila-resultado';
+    fila.style.setProperty('--color-piloto', j.color);
+    fila.dataset.ganador = String(multi && partida.ganador === j.id);
+    cabecera.className = 'resultado-piloto';
+    titulo.textContent = (multi ? 'J' + j.id + ' · ' : '') + t[j.coche];
+    if (multi) {
+      const puesto = document.createElement('span');
+      puesto.className = 'puesto-resultado';
+      puesto.textContent = partida.ganador === 'empate' ? '=1' : 'P' + (posicion + 1);
+      cabecera.append(puesto);
+    }
+    cabecera.append(titulo);
+    total.className = 'tiempo-total';
+    total.textContent = formatearTiempo(j.carrera.tiempo);
+    const vueltas = document.createElement('ol');
+    vueltas.className = 'vueltas-resultado';
+    const mejor = j.carrera.tiemposVuelta.indexOf(Math.min(...j.carrera.tiemposVuelta));
     j.carrera.tiemposVuelta.forEach((v, i) => {
-      const p = document.createElement('p');
-      p.textContent = t.vuelta + ' ' + (i + 1) + ' · ' + formatearTiempo(v);
-      fila.append(p);
+      const renglon = document.createElement('li');
+      const etiqueta = document.createElement('span');
+      const tiempo = document.createElement('strong');
+      etiqueta.textContent = t.vuelta + ' ' + (i + 1);
+      tiempo.textContent = formatearTiempo(v);
+      if (i === mejor && j.carrera.tiemposVuelta.length > 1) {
+        const marca = document.createElement('small');
+        marca.textContent = t.mejorVuelta;
+        etiqueta.append(marca);
+        renglon.className = 'vuelta-destacada';
+      }
+      renglon.append(etiqueta, tiempo);
+      vueltas.append(renglon);
     });
+    fila.append(cabecera, total, vueltas);
     contenedor.append(fila);
   }
   document.querySelector('.resultado-tarjeta').classList.add('ganador');
 }
 
 function enlazar() {
+  $('pilotos-expositor').addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-expositor-jugador]');
+    if (!boton) return;
+    pilotoExpositor = boton.dataset.expositorJugador;
+    pintarExpositor();
+  });
+  const controles = $('controles-menu');
+  const ajustes = $('ajustes-carrera');
+  let aperturaTemporal = false;
+  controles.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || controles.open) return;
+    aperturaTemporal = controles.open = true;
+  });
+  controles.addEventListener('pointerleave', () => {
+    if (aperturaTemporal) controles.open = false;
+    aperturaTemporal = false;
+  });
+  controles.querySelector('summary').addEventListener('click', (e) => {
+    if (!aperturaTemporal || !controles.open) return;
+    e.preventDefault();
+    aperturaTemporal = false;
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!ajustes.contains(e.target)) ajustes.open = false;
+    if (!controles.contains(e.target)) {
+      controles.open = false;
+      aperturaTemporal = false;
+    }
+  });
   $('empezar').addEventListener('click', () => iniciarPartida());
   $('revancha').addEventListener('click', () => iniciarPartida());
   $('reiniciar').addEventListener('click', () => iniciarPartida());
@@ -1034,15 +1135,25 @@ function enlazar() {
     if (!(await audio.activar(opciones.sonido))) mensaje(ui.t.noSonido);
     pintarPantallas();
   });
+  document.querySelector('.pasos-vehiculo').addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-paso-coche]');
+    if (!boton) return;
+    const selector = $('coche' + pilotoExpositor);
+    const total = selector.options.length;
+    selector.selectedIndex = (selector.selectedIndex + Number(boton.dataset.pasoCoche) + total) % total;
+    selector.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   $('pantalla-menu').addEventListener('change', (e) => {
     if (e.target.name === 'vueltas') {
       vueltasPorPista[opciones.pista] ??= {};
       vueltasPorPista[opciones.pista][opciones.modo] = Number(e.target.value);
     }
+    if (e.target.id === 'coche1' || e.target.id === 'coche2')
+      pilotoExpositor = e.target.id.slice(-1);
     leerOpciones();
+    if (e.target.name === 'idioma') ui.traducir(opciones.idioma);
     pintarOpcionesMenu();
     if (e.target.name === 'idioma') {
-      ui.traducir(opciones.idioma);
       pintarPantallas();
     } else {
       if (e.target.name === 'pista') seleccionarPista();
@@ -1050,6 +1161,15 @@ function enlazar() {
     }
   });
   window.addEventListener('keydown', (e) => {
+    if (partida.fase === 'menu' && e.code === 'Escape') {
+      const desplegable = controles.open ? controles : ajustes.open ? ajustes : null;
+      if (desplegable) {
+        desplegable.open = false;
+        aperturaTemporal = false;
+        desplegable.querySelector('summary').focus();
+        return;
+      }
+    }
     if (e.target.matches('input,textarea,select,[contenteditable=true]')) return;
     if (
       partida.fase === 'menu' &&
@@ -1188,6 +1308,8 @@ function mostrarEstadoCarga(estado) {
   boton.disabled = !listo;
   boton.dataset.i18n = estado === 'cargando' ? 'cargando' : 'empezar';
   boton.textContent = ui.t[boton.dataset.i18n];
+  $('estado-carga').hidden = listo;
+  $('diagnostico').hidden = estado !== 'error';
   $('estado-carga').dataset.i18n = estado;
   $('estado-carga').textContent = ui.t[estado];
 }
@@ -1243,7 +1365,10 @@ async function seleccionarPista() {
       '\nNitro: ' + pista.nitro.modelo +
       '\n' +
       (diagnosticos.length ? diagnosticos.join('\n') : 'OK · GLB / ruedas / terreno / controles');
-    if (diagnosticos.length) $('diagnostico').open = true;
+    if (diagnosticos.length) {
+      $('diagnostico').hidden = false;
+      $('diagnostico').open = true;
+    }
     pintarPantallas();
   } catch (error) {
     if (solicitud === solicitudPista) mostrarErrorCarga(error);
@@ -1269,11 +1394,21 @@ async function inicializar() {
     orbit.enableDamping = true;
     orbit.maxPolarAngle = Math.PI * 0.49;
     $('escena').tabIndex = 0;
+    try {
+      expositor = crearExpositor($('coche-expositor'), $('aviso-expositor'));
+      expositor.ambientar(opciones.pista);
+    } catch {
+      $('aviso-expositor').dataset.i18n = 'expositorNoDisponible';
+      $('aviso-expositor').textContent = ui.t.expositorNoDisponible;
+    }
     enlazar();
     redimensionar();
     renderer.setAnimationLoop((instante) => {
-      // El menú cubre el lienzo. Evita renderizar los reflejos bajo una imagen estática.
-      if (document.hidden || partida.fase === 'menu') return;
+      if (document.hidden) return;
+      if (partida.fase === 'menu') {
+        expositor?.dibujar(instante);
+        return;
+      }
       const dt = ultimoInstante === undefined ? 0 : Math.max(0, (instante - ultimoInstante) / 1000);
       ultimoInstante = instante;
       cuadro(dt);
@@ -1290,6 +1425,7 @@ async function inicializar() {
       crearFisica(AJUSTES.pasoFisica),
     ]);
     basesCoche = Object.fromEntries(coches);
+    pintarExpositor();
     fisica = mundoFisico;
     await seleccionarPista();
   } catch (error) {

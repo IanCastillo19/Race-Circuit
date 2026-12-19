@@ -16,7 +16,7 @@
       }
     </script>
   </head>
-  <body>
+  <body class="en-menu">
     <main id="juego">
       <canvas id="escena" aria-label="Race Circuit"></canvas>
       <header class="barra">
@@ -38,14 +38,166 @@
         <span id="cuenta-texto">3</span><small data-i18n="preparate">PREPÁRATE</small>
       </div>
       <div id="mensaje" class="mensaje" role="status"></div>
-      <section id="pantalla-menu" class="capa" data-pista="costa-turbo">
+      <section id="pantalla-menu" class="capa" aria-label="Race Circuit" data-pista="costa-turbo">
         <div class="menu-layout">
-          <div class="presentacion">
-            <h1>RACE <em>CIRCUIT</em></h1>
-            <p class="lema"><span id="lema-vueltas" data-i18n="tresVueltas">TRES VUELTAS.</span> <span data-i18n="aFondo">A FONDO.</span></p>
-          </div>
-          <div class="tarjeta tarjeta-menu">
-            <h2 data-i18n="configura">CONFIGURA TU CARRERA</h2>
+          <header class="cabecera-menu">
+            <h1><a href="./index.html">RACE <em>CIRCUIT</em></a></h1>
+            <details id="controles-menu" class="controles-desplegable">
+              <summary data-i18n="controlesMenu">Controles</summary>
+              <div class="controles-panel">
+                <table>
+                  <thead><tr>
+                    <th scope="col" data-i18n="accionControl">Acción</th>
+                    <th scope="col">J1</th>
+                    <th scope="col" data-control-j2 hidden>J2</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr><th scope="row" data-i18n="acelerarControl">Acelerar</th><td><kbd>W</kbd><span data-control-solo> / <kbd>↑</kbd></span></td><td data-control-j2 hidden><kbd>↑</kbd></td></tr>
+                    <tr><th scope="row" data-i18n="frenarControl">Frenar y marcha atrás</th><td><kbd>S</kbd><span data-control-solo> / <kbd>↓</kbd></span></td><td data-control-j2 hidden><kbd>↓</kbd></td></tr>
+                    <tr><th scope="row" data-i18n="girarControl">Girar</th><td><kbd>A</kbd> <kbd>D</kbd><span data-control-solo> / <kbd>←</kbd> <kbd>→</kbd></span></td><td data-control-j2 hidden><kbd>←</kbd> <kbd>→</kbd></td></tr>
+                    <tr><th scope="row" data-i18n="marchasControl">Bajar / subir marcha</th><td><kbd>Q</kbd> <kbd>E</kbd></td><td data-control-j2 hidden><kbd>K</kbd> <kbd>L</kbd></td></tr>
+                    <tr><th scope="row" data-i18n="derrapeControl">Derrapar</th><td><kbd data-i18n="shiftIzq">Mayús izq.</kbd></td><td data-control-j2 hidden><kbd data-i18n="shiftDer">Mayús der.</kbd></td></tr>
+                    <tr><th scope="row" data-i18n="recuperarControl">Volver al último control</th><td><kbd>F</kbd></td><td data-control-j2 hidden><kbd>Enter</kbd></td></tr>
+                  </tbody>
+                </table>
+                <p data-i18n="miniturboControl">Suelta Mayús después de cargar el medidor de derrape para activar el miniturbo.</p>
+                <dl>
+                  <div><dt data-i18n="pausaControl">Pausar o continuar</dt><dd><kbd>P</kbd> <kbd>Esc</kbd></dd></div>
+                  <div><dt data-i18n="reinicioControl">Reiniciar carrera</dt><dd><kbd>R</kbd></dd></div>
+                  <div><dt data-i18n="espacioControl">Empezar o continuar</dt><dd><kbd data-i18n="espacioTecla">Espacio</kbd></dd></div>
+                </dl>
+                <p data-i18n="ajustarInicio">En Ver circuito, Mayús + clic permite practicar desde otro punto.</p>
+              </div>
+            </details>
+            <details class="ajustes-carrera" id="ajustes-carrera">
+              <summary data-i18n="opcionesMenu">Opciones</summary>
+              <div class="ajustes-panel">
+                <fieldset id="division" class="ajuste-menu" hidden>
+                  <legend data-i18n="orientacion">Orientación de pantalla</legend>
+                  <div class="segmentos segmentos-division">
+                    <label>
+                      <input type="radio" name="division" value="vertical" checked />
+                      <span class="segmento"><span>Vertical</span><small data-i18n="lados">Izquierda y derecha</small></span>
+                    </label>
+                    <label>
+                      <input type="radio" name="division" value="horizontal" />
+                      <span class="segmento"><span data-i18n="horizontal">Horizontal</span><small data-i18n="apiladas">Arriba y abajo</small></span>
+                    </label>
+                  </div>
+                </fieldset>
+                <div class="interruptores">
+                  <label class="interruptor">
+                    <span id="etiqueta-objetos" data-i18n="obstaculos">Rocas y plátanos</span>
+                    <input id="objetos" type="checkbox" role="switch" checked />
+                  </label>
+                  <label class="interruptor">
+                    <span data-i18n="sonido">Sonido</span>
+                    <input id="sonido" type="checkbox" role="switch" />
+                  </label>
+                  <label id="opcion-fantasma" class="interruptor" hidden>
+                    <span data-i18n="fantasmaPersonal">Fantasma personal</span>
+                    <input id="fantasma" type="checkbox" role="switch" />
+                  </label>
+                </div>
+                <p id="ayuda-fantasma" class="nota" hidden></p>
+                <fieldset id="idioma" class="ajuste-menu">
+                  <legend data-i18n="idioma">Idioma</legend>
+                  <div class="segmentos segmentos-idioma">
+                    <label>
+                      <input type="radio" name="idioma" value="es" checked />
+                      <span class="segmento"><span>ES</span></span>
+                    </label>
+                    <label>
+                      <input type="radio" name="idioma" value="ca" />
+                      <span class="segmento"><span>CA</span></span>
+                    </label>
+                    <label>
+                      <input type="radio" name="idioma" value="en" />
+                      <span class="segmento"><span>EN</span></span>
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+            </details>
+          </header>
+          <aside class="circuitos-panel">
+            <fieldset id="pista" class="ajuste-menu">
+              <legend data-i18n="circuitosMenu">Circuitos</legend>
+              <div class="segmentos segmentos-pista">
+                <label>
+                  <input type="radio" name="pista" value="costa-turbo" checked />
+                  <span class="segmento">
+                    <img src="./assets/panorama-costa-turbo.webp" alt="" width="2048" height="1152" />
+                    <span>Costa Turbo</span>
+                    <small data-i18n="nivelFacil">Fácil</small>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="pista" value="cumbre-helada" />
+                  <span class="segmento">
+                    <img src="./assets/panorama-cumbre-helada.webp" alt="" width="2048" height="1152" />
+                    <span data-i18n="cumbre">Cumbre Helada</span>
+                    <small data-i18n="nivelMedio">Media</small>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="pista" value="ciudad-neon" />
+                  <span class="segmento">
+                    <img src="./assets/panorama-ciudad-neon.webp" alt="" width="2048" height="1152" />
+                    <span data-i18n="ciudadNeon">Ciudad Neón</span>
+                    <small data-i18n="nivelDificil">Difícil</small>
+                  </span>
+                </label>
+              </div>
+              <small id="aviso-neon" data-i18n="avisoNeon" hidden>3,74 km · 17 controles · 8 zonas de nitro</small>
+              <small id="aviso-hielo" data-i18n="avisoHielo" hidden>Menos agarre en las placas azules</small>
+            </fieldset>
+            <p id="marca-menu" class="nota marca-menu"></p>
+          </aside>
+          <section class="expositor" id="expositor" aria-labelledby="nombre-expositor">
+            <div class="expositor-titulo">
+              <h2 id="nombre-expositor"></h2>
+              <p class="rasgo-expositor">
+                <span data-i18n="rasgoExpositor">Habilidad especial</span>
+                <strong id="rasgo-expositor"></strong>
+              </p>
+            </div>
+            <div class="expositor-vista">
+              <div id="pilotos-expositor" class="pilotos-expositor" hidden>
+                <button type="button" class="expositor-piloto" data-expositor-jugador="1" aria-pressed="true">J1</button>
+                <button type="button" class="expositor-piloto" data-expositor-jugador="2" aria-pressed="false">J2</button>
+              </div>
+              <canvas id="coche-expositor" aria-labelledby="nombre-expositor" role="img"></canvas>
+              <p id="aviso-expositor" class="aviso-expositor" data-i18n="cargando">Cargando modelos…</p>
+            </div>
+          </section>
+          <aside class="ficha-coche" aria-labelledby="titulo-prestaciones">
+            <h2 id="titulo-prestaciones" data-i18n="prestacionesMenu">Prestaciones</h2>
+            <dl class="datos-expositor">
+              <div>
+                <dt data-i18n="puntaExpositor">Velocidad punta</dt><dd id="punta-expositor"></dd>
+                <span id="barra-punta" class="medidor-expositor" aria-hidden="true"></span>
+              </div>
+              <div>
+                <dt data-i18n="acelExpositor">Aceleración</dt><dd id="acel-expositor"></dd>
+                <span id="barra-acel" class="medidor-expositor" aria-hidden="true"></span>
+              </div>
+              <div>
+                <dt data-i18n="frenoExpositor">Frenada</dt><dd id="freno-expositor"></dd>
+                <span id="barra-freno" class="medidor-expositor" aria-hidden="true"></span>
+              </div>
+            </dl>
+          </aside>
+          <div class="tarjeta-menu">
+            <div class="selector-vehiculo">
+              <label id="etiqueta-coche" for="coche1" data-i18n="cocheJ1">Coche J1</label>
+              <div class="pasos-vehiculo">
+                <button type="button" data-paso-coche="-1" data-i18n-titulo="cocheAnterior" aria-label="Coche anterior">‹</button>
+                <select id="coche1" aria-labelledby="etiqueta-coche"></select>
+                <select id="coche2" aria-labelledby="etiqueta-coche" hidden></select>
+                <button type="button" data-paso-coche="1" data-i18n-titulo="cocheSiguiente" aria-label="Coche siguiente">›</button>
+              </div>
+            </div>
             <fieldset id="modo" class="ajuste-menu">
               <legend data-i18n="modo">Modo de juego</legend>
               <div class="segmentos segmentos-modo">
@@ -61,34 +213,7 @@
                 </label>
               </div>
             </fieldset>
-            <fieldset id="pista" class="ajuste-menu">
-              <legend data-i18n="pista">Pista</legend>
-              <div class="segmentos segmentos-pista">
-                <label>
-                  <input type="radio" name="pista" value="costa-turbo" checked />
-                  <span class="segmento">
-                    <img src="./assets/costa-turbo.jpg" alt="" width="1440" height="810" />
-                    <span>Costa Turbo</span>
-                  </span>
-                </label>
-                <label>
-                  <input type="radio" name="pista" value="ciudad-neon" />
-                  <span class="segmento">
-                    <img src="./assets/ciudad-neon.jpg" alt="" width="1440" height="810" />
-                    <span data-i18n="ciudadNeon">Ciudad Neón</span>
-                  </span>
-                </label>
-                <label>
-                  <input type="radio" name="pista" value="cumbre-helada" />
-                  <span class="segmento">
-                    <img src="./assets/cumbre-helada.jpg" alt="" width="1440" height="810" />
-                    <span data-i18n="cumbre">Cumbre Helada</span>
-                  </span>
-                </label>
-              </div>
-              <small id="aviso-neon" data-i18n="avisoNeon" hidden>3,74 km · 17 controles · 8 zonas de nitro</small>
-              <small id="aviso-hielo" data-i18n="avisoHielo" hidden>Media · Menos agarre en las placas azules</small>
-            </fieldset>
+
             <fieldset id="vueltas" class="ajuste-menu" hidden>
               <legend data-i18n="distanciaCarrera">Vueltas</legend>
               <div class="segmentos">
@@ -106,74 +231,11 @@
                 </label>
               </div>
             </fieldset>
-            <div class="selectores-coches">
-              <fieldset id="coche1" class="ajuste-menu selector-coche" data-jugador="1">
-                <legend data-i18n="cocheJ1">Coche J1</legend>
-                <div class="segmentos segmentos-coche"></div>
-              </fieldset>
-              <fieldset id="coche2" class="ajuste-menu selector-coche" data-jugador="2" hidden>
-                <legend data-i18n="cocheJ2">Coche J2</legend>
-                <div class="segmentos segmentos-coche"></div>
-              </fieldset>
-            </div>
-            <fieldset id="division" class="ajuste-menu" hidden>
-              <legend data-i18n="orientacion">Orientación de pantalla</legend>
-              <div class="segmentos segmentos-division">
-                <label>
-                  <input type="radio" name="division" value="vertical" checked />
-                  <span class="segmento"><span>Vertical</span><small data-i18n="lados">Izquierda y derecha</small></span>
-                </label>
-                <label>
-                  <input type="radio" name="division" value="horizontal" />
-                  <span class="segmento"><span data-i18n="horizontal">Horizontal</span><small data-i18n="apiladas">Arriba y abajo</small></span>
-                </label>
-              </div>
-            </fieldset>
-            <div class="interruptores">
-              <label class="interruptor">
-                <span id="etiqueta-objetos" data-i18n="obstaculos">Rocas y plátanos</span>
-                <input id="objetos" type="checkbox" role="switch" checked />
-              </label>
-              <label class="interruptor">
-                <span data-i18n="sonido">Sonido</span>
-                <input id="sonido" type="checkbox" role="switch" />
-              </label>
-              <label id="opcion-fantasma" class="interruptor" hidden>
-                <span data-i18n="fantasmaPersonal">Fantasma personal</span>
-                <input id="fantasma" type="checkbox" role="switch" />
-              </label>
-            </div>
-            <p id="ayuda-fantasma" class="nota" hidden></p>
-            <fieldset id="idioma" class="ajuste-menu">
-              <legend data-i18n="idioma">Idioma</legend>
-              <div class="segmentos segmentos-idioma">
-                <label>
-                  <input type="radio" name="idioma" value="es" checked />
-                  <span class="segmento"><span>ES</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="idioma" value="ca" />
-                  <span class="segmento"><span>CA</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="idioma" value="en" />
-                  <span class="segmento"><span>EN</span></span>
-                </label>
-              </div>
-            </fieldset>
             <button id="empezar" class="primario" type="button" disabled data-i18n="cargando">Cargando modelos…</button>
-            <div class="controles-menu">
-              <div><b class="j1">J1</b><span data-i18n="controlesJ1">WASD · F para recolocarte</span></div>
-              <div><b class="j2">J2</b><span data-i18n="controlesJ2">Flechas · Enter para recolocarte</span></div>
-            </div>
             <p id="estado-carga" class="nota" role="status"></p>
-            <p id="marca-menu" class="nota"></p>
             <details id="diagnostico">
               <summary data-i18n="modelos">Modelos y ajustes</summary>
               <pre id="lista-modelos"></pre>
-              <p class="nota" data-i18n="ajustarInicio">
-                En Ver circuito, Mayús + clic prueba otra salida para J1. Desactiva el récord de esa sesión.
-              </p>
             </details>
           </div>
         </div>
@@ -191,16 +253,17 @@
           <button id="salir-pausa" class="enlace" data-i18n="volverMenu">Volver al menú</button>
         </div>
       </section>
-      <section id="pantalla-resultados" class="capa compacta" hidden>
+      <section id="pantalla-resultados" class="capa compacta" aria-labelledby="titulo-resultado" hidden>
         <div class="tarjeta resultado-tarjeta">
           <span class="etiqueta" data-i18n="banderaCuadros">BANDERA A CUADROS</span>
           <h2 id="titulo-resultado"></h2>
+          <p id="pista-resultado" class="pista-resultado"></p>
           <p id="subtitulo-resultado"></p>
           <div id="resultados"></div>
-          <button id="revancha" class="primario" data-i18n="otraCarrera">Otra carrera</button
-          ><button id="salir-resultados" class="enlace" data-i18n="volverMenu">
-            Volver al menú
-          </button>
+          <div class="acciones-resultado">
+            <button id="revancha" class="primario" data-i18n="otraCarrera">Otra carrera</button>
+            <button id="salir-resultados" class="enlace" data-i18n="volverMenu">Volver al menú</button>
+          </div>
         </div>
       </section>
       <footer id="ayuda-teclas" class="ayuda-teclas" hidden>
