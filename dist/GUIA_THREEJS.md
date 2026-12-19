@@ -23,6 +23,7 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
 | `fantasma.js` | Registro, persistencia e interpolación del fantasma personal |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
+| `expositor.js` | Vista 3D del vehículo en el menú a partir de los GLB de carrera |
 | `config.js` | Catálogo, rutas y parámetros generales de coches, pista y cámara |
 | `modelos.js`, `vehiculo.js` | Carga, clonación, escala y animación de ruedas de cada coche |
 | `iluminacion.js` | Sol, cielo HDR procedural, reflejos, niebla y sombras por vista |
@@ -32,7 +33,7 @@ En cada vista, el sol sigue al piloto con una dirección constante y una zona de
 
 `config.js` define las prestaciones de los seis vehículos. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
 
-Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. Los JPG de Costa Turbo, Ciudad Neón y Cumbre Helada en `dist/assets/` son capturas de la cámara de conducción y se reutilizan en la portada y en el menú.
+Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. La portada usa capturas desde el coche. El menú usa las panorámicas WebP de los tres circuitos en `dist/assets/`. El expositor reutiliza los modelos cargados por el juego y detiene su renderizado al empezar la carrera. El menú ordena Costa Turbo, Cumbre Helada y Ciudad Neón por dificultad. La pista elegida define la panorámica, la paleta y la iluminación del expositor. Las barras de prestaciones se comparan con el valor máximo de cada característica en el catálogo.
 
 Las posiciones de Costa Turbo se definen en `pistas.js` siguiendo la parrilla y el asfalto del GLB. Las coordenadas de los trazados se convierten de locales a globales al cargar. Los controles usan dos balizas, una marca de suelo y el número sobre el siguiente control.
 
