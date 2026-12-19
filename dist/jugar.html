@@ -38,7 +38,7 @@
         <span id="cuenta-texto">3</span><small data-i18n="preparate">PREPÁRATE</small>
       </div>
       <div id="mensaje" class="mensaje" role="status"></div>
-      <section id="pantalla-menu" class="capa" data-ambiente="costa">
+      <section id="pantalla-menu" class="capa" data-pista="costa-turbo">
         <div class="menu-layout">
           <div class="presentacion">
             <h1>RACE <em>CIRCUIT</em></h1>
@@ -65,20 +65,25 @@
               <legend data-i18n="pista">Pista</legend>
               <div class="segmentos segmentos-pista">
                 <label>
-                  <input type="radio" name="pista" value="prototipo" checked />
-                  <span class="segmento" data-i18n="pistaPrototipo">Prototipo nostálgico</span>
-                </label>
-                <label>
-                  <input type="radio" name="pista" value="costa-turbo" />
-                  <span class="segmento">Costa Turbo</span>
-                </label>
-                <label>
-                  <input type="radio" name="pista" value="cumbre-helada" />
-                  <span class="segmento" data-i18n="cumbre">Cumbre Helada</span>
+                  <input type="radio" name="pista" value="costa-turbo" checked />
+                  <span class="segmento">
+                    <img src="./assets/costa-turbo.jpg" alt="" width="1440" height="810" />
+                    <span>Costa Turbo</span>
+                  </span>
                 </label>
                 <label>
                   <input type="radio" name="pista" value="ciudad-neon" />
-                  <span class="segmento" data-i18n="ciudadNeon">Ciudad Neón</span>
+                  <span class="segmento">
+                    <img src="./assets/ciudad-neon.jpg" alt="" width="1440" height="810" />
+                    <span data-i18n="ciudadNeon">Ciudad Neón</span>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="pista" value="cumbre-helada" />
+                  <span class="segmento">
+                    <img src="./assets/cumbre-helada.jpg" alt="" width="1440" height="810" />
+                    <span data-i18n="cumbre">Cumbre Helada</span>
+                  </span>
                 </label>
               </div>
               <small id="aviso-neon" data-i18n="avisoNeon" hidden>3,74 km · 17 controles · 8 zonas de nitro</small>
@@ -104,33 +109,11 @@
             <div class="selectores-coches">
               <fieldset id="coche1" class="ajuste-menu selector-coche" data-jugador="1">
                 <legend data-i18n="cocheJ1">Coche J1</legend>
-                <div class="segmentos segmentos-coche">
-                  <label>
-                    <input type="radio" name="coche1" value="clasico" checked />
-                    <span class="segmento"><span data-i18n="clasico">Clásico</span>
-                      <small data-i18n="cocheClasicoAyuda">Prototipo original</small></span>
-                  </label>
-                  <label>
-                    <input type="radio" name="coche1" value="mustang" />
-                    <span class="segmento"><span>Mustang</span>
-                      <small data-i18n="cocheMustangAyuda">Nuevo modelo</small></span>
-                  </label>
-                </div>
+                <div class="segmentos segmentos-coche"></div>
               </fieldset>
               <fieldset id="coche2" class="ajuste-menu selector-coche" data-jugador="2" hidden>
                 <legend data-i18n="cocheJ2">Coche J2</legend>
-                <div class="segmentos segmentos-coche">
-                  <label>
-                    <input type="radio" name="coche2" value="clasico" />
-                    <span class="segmento"><span data-i18n="clasico">Clásico</span>
-                      <small data-i18n="cocheClasicoAyuda">Prototipo original</small></span>
-                  </label>
-                  <label>
-                    <input type="radio" name="coche2" value="mustang" checked />
-                    <span class="segmento"><span>Mustang</span>
-                      <small data-i18n="cocheMustangAyuda">Nuevo modelo</small></span>
-                  </label>
-                </div>
+                <div class="segmentos segmentos-coche"></div>
               </fieldset>
             </div>
             <fieldset id="division" class="ajuste-menu" hidden>
@@ -143,23 +126,6 @@
                 <label>
                   <input type="radio" name="division" value="horizontal" />
                   <span class="segmento"><span data-i18n="horizontal">Horizontal</span><small data-i18n="apiladas">Arriba y abajo</small></span>
-                </label>
-              </div>
-            </fieldset>
-            <fieldset id="ambiente" class="ajuste-menu">
-              <legend data-i18n="ambiente">Ambiente</legend>
-              <div class="segmentos segmentos-ambiente">
-                <label>
-                  <input type="radio" name="ambiente" value="costa" checked />
-                  <span class="segmento"><span data-i18n="costa">Costa</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="ambiente" value="neon" />
-                  <span class="segmento"><span data-i18n="neon">Neón</span></span>
-                </label>
-                <label>
-                  <input type="radio" name="ambiente" value="alpino" />
-                  <span class="segmento"><span data-i18n="alpino">Alpino</span></span>
                 </label>
               </div>
             </fieldset>

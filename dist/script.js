@@ -27,7 +27,7 @@
       players: 'jugadores',
       manyWorlds: '3 circuitos',
       madeToHaveFun: 'HECHO PARA DIVERTIRSE',
-      conceptLabel: 'ARTE CONCEPTUAL DE COSTA TURBO',
+      heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
       gameEyebrow: 'CÓMO SE JUEGA',
       gameTitle: 'Una carrera sencilla.\nUn montón de posibilidades.',
       gameDescription:
@@ -61,14 +61,11 @@
       world3Short: 'Aire fresco y carreteras entre montañas.',
       world3Description:
         'Corre entre pinos y telecabinas. Anticipa las cinco placas de hielo para mantener la trazada.',
-      coastAlt: 'Concepto de dos coches arcade en un circuito tropical junto al mar',
+      coastAlt: 'Un coche en el asfalto de Costa Turbo, entre palmeras y junto al agua',
       neonAlt: 'Curvas elevadas de Ciudad Neón sobre los canales iluminados en rosa y azul.',
-      alpineAlt: 'Concepto de dos coches arcade en un circuito entre montañas nevadas',
-      conceptShort: 'Concepto visual',
+      alpineAlt: 'Un coche en Cumbre Helada, entre pinos nevados, montañas y un refugio',
       gameScreenshot: 'Captura del juego',
       raceHere: 'Correr aquí',
-      conceptNote:
-        'Ciudad Neón se muestra en una captura del juego. Las ilustraciones de Costa Turbo y Cumbre Helada son arte conceptual creado con IA.',
       objectsEyebrow: 'ALGO MÁS QUE ACELERAR',
       objectsTitle: 'La pista también juega.',
       objectsIntro:
@@ -143,7 +140,7 @@
       players: 'jugadors',
       manyWorlds: '3 circuits',
       madeToHaveFun: 'FET PER DIVERTIR-SE',
-      conceptLabel: 'ART CONCEPTUAL DE COSTA TURBO',
+      heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
       gameEyebrow: 'COM S’HI JUGA',
       gameTitle: 'Una cursa senzilla.\nUn munt de possibilitats.',
       gameDescription:
@@ -177,14 +174,11 @@
       world3Short: 'Aire fresc i carreteres entre muntanyes.',
       world3Description:
         'Corre entre pins i telecabines. Anticipa les cinc plaques de gel per mantenir la traçada.',
-      coastAlt: 'Concepte de dos cotxes arcade en un circuit tropical vora el mar',
+      coastAlt: 'Un cotxe a l’asfalt de Costa Turbo, entre palmeres i vora l’aigua',
       neonAlt: 'Revolts elevats de Ciutat Neó sobre els canals il·luminats de rosa i blau.',
-      alpineAlt: 'Concepte de dos cotxes arcade en un circuit entre muntanyes nevades',
-      conceptShort: 'Concepte visual',
+      alpineAlt: 'Un cotxe a Cim Gelat, entre pins nevats, muntanyes i un refugi',
       gameScreenshot: 'Captura del joc',
       raceHere: 'Corre aquí',
-      conceptNote:
-        'Ciutat Neó es mostra en una captura del joc. Les il·lustracions de Costa Turbo i Cim Gelat són art conceptual creat amb IA.',
       objectsEyebrow: 'ALGUNA COSA MÉS QUE ACCELERAR',
       objectsTitle: 'La pista també juga.',
       objectsIntro:
@@ -259,7 +253,7 @@
       players: 'players',
       manyWorlds: '3 tracks',
       madeToHaveFun: 'BUILT FOR GOOD TIMES',
-      conceptLabel: 'COSTA TURBO CONCEPT ART',
+      heroCaptureLabel: 'COSTA TURBO SCREENSHOT',
       gameEyebrow: 'HOW TO PLAY',
       gameTitle: 'A simple race.\nSo many possibilities.',
       gameDescription:
@@ -292,14 +286,11 @@
       world3Short: 'Fresh air and mountain roads.',
       world3Description:
         'Race past pines and cable cars. Plan ahead for five ice patches to hold your line.',
-      coastAlt: 'Concept of two arcade cars on a tropical circuit beside the sea',
+      coastAlt: 'A car on Costa Turbo, between palm trees and beside the water',
       neonAlt: 'Elevated bends in Neon City above canals lit in pink and blue.',
-      alpineAlt: 'Concept of two arcade cars racing between snowy mountains',
-      conceptShort: 'Visual concept',
+      alpineAlt: 'A car on Frozen Peak, between snowy pines, mountains and a chalet',
       gameScreenshot: 'Game screenshot',
       raceHere: 'Race here',
-      conceptNote:
-        'Neon City is shown in a game screenshot. The Costa Turbo and Frozen Peak illustrations are AI-generated concept art.',
       objectsEyebrow: 'MORE THAN JUST ACCELERATING',
       objectsTitle: 'The track plays a part, too.',
       objectsIntro:
@@ -356,30 +347,26 @@
     coast: {
       number: '01',
       pista: 'costa-turbo',
-      ambiente: 'costa',
       nameKey: 'world1Name',
       descriptionKey: 'world1Description',
       altKey: 'coastAlt',
-      image: 'assets/coast.webp',
+      image: 'assets/costa-turbo.jpg',
     },
     neon: {
       number: '02',
       pista: 'ciudad-neon',
-      ambiente: 'neon',
       nameKey: 'world2Name',
       descriptionKey: 'world2Description',
       altKey: 'neonAlt',
-      image: 'assets/ciudad-neon.webp',
-      screenshot: true,
+      image: 'assets/ciudad-neon.jpg',
     },
     alpine: {
       number: '03',
       pista: 'cumbre-helada',
-      ambiente: 'alpino',
       nameKey: 'world3Name',
       descriptionKey: 'world3Description',
       altKey: 'alpineAlt',
-      image: 'assets/alpine.webp',
+      image: 'assets/cumbre-helada.jpg',
     },
   };
   const languageButtons = [...document.querySelectorAll('[data-language]')];
@@ -497,7 +484,7 @@
     const image = document.getElementById('world-image');
     image.setAttribute('src', world.image);
     image.setAttribute('alt', copy[world.altKey]);
-    setText(document.getElementById('world-badge'), world.screenshot ? copy.gameScreenshot : copy.conceptShort);
+    setText(document.getElementById('world-badge'), copy.gameScreenshot);
     setText(document.getElementById('world-name'), copy[world.nameKey]);
     setText(document.getElementById('world-description'), copy[world.descriptionKey]);
     setText(document.getElementById('world-index'), world.number);
@@ -530,9 +517,9 @@
     });
   }
   function actualizarEnlace() {
-    const { pista, ambiente, nameKey } = worlds[activeWorld];
+    const { pista, nameKey } = worlds[activeWorld];
     const modo = activeMode === 'duo' ? '2' : '1';
-    const url = 'jugar.html?' + new URLSearchParams({ lang: activeLanguage, modo, ambiente, pista });
+    const url = 'jugar.html?' + new URLSearchParams({ lang: activeLanguage, modo, pista });
     const copy = translations[activeLanguage];
     document.querySelectorAll('[data-play]').forEach((link) => {
       link.href = url;

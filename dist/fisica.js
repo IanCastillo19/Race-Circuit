@@ -42,7 +42,7 @@ export async function crearFisica(dt) {
       .enabledTranslations(true, false, true).enabledRotations(false, true, false)
       .setCcdEnabled(true));
     const caja = mundo.createCollider(RAPIER.ColliderDesc.cuboid(h.semiancho, h.semialto, h.semilargo)
-      .setTranslation(0, h.semialto, 0).setMass(1000).setContactSkin(.012)
+      .setTranslation(0, h.semialto, 0).setMass(j.definicion.masa).setContactSkin(.012)
       .setFriction(0.45).setRestitution(0.46)
       .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS)
       .setCollisionGroups(grupos(COCHE, COCHE | ROCA | PLATANO)), cuerpo);

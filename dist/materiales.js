@@ -47,12 +47,12 @@ export function prepararSuperficies(circuito) {
     for (const mat of materiales) {
       if (vistos.has(mat) || !mat.isMeshStandardMaterial) continue;
       vistos.add(mat);
-      if (/^(Asfalto · carbón|Calzada|Material\.010)$/.test(mat.name)) {
+      if (/^(Asfalto · carbón|Calzada|Asfalto negro|Asfalto|Material\.010)$/.test(mat.name)) {
         if (mat.name === 'Calzada') mat.color.setHex(0x57595c);
         mat.roughness = 0.88;
         mat.metalness = 0;
       }
-      if (/^(Asfalto · carbón|Asfalto · azul noche|Calzada|Material\.010)$/.test(mat.name))
+      if (/^(Asfalto · carbón|Asfalto · azul noche|Calzada|Asfalto negro|Asfalto|Material\.010)$/.test(mat.name))
         mat.onBeforeCompile = asfalto;
       if (mat.name === 'Hielo') mat.color.setHex(0x79b6cd);
       if (mat.name === 'Coral') mat.color.setHex(0xa84638);
@@ -64,18 +64,22 @@ export function prepararSuperficies(circuito) {
   });
 }
 
-export function prepararCoche(conjunto, color) {
+export function prepararCoche(conjunto, color, materialPintura) {
   conjunto.modelo.traverse((m) => {
     if (!m.isMesh) return;
     m.castShadow = m.receiveShadow = true;
     function pintar(mat) {
-      const chapa = conjunto.delanteras
+      const chapa = materialPintura ? materialPintura.test(mat.name) : conjunto.delanteras
         ? /^(Material\.001|Material\.006|Material\.007)$/.test(mat.name)
         : /carroceria|body/i.test(mat.name);
       if (!chapa || !mat.isMeshStandardMaterial) return mat;
+      if (materialPintura) {
+        if (color) mat.color.set(color);
+        return mat;
+      }
       const pintura = new THREE.MeshPhysicalMaterial({
         name: mat.name, side: mat.side, map: mat.map, normalMap: mat.normalMap,
-        color, metalness: 0.45, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12,
+        color: color ?? mat.color, metalness: 0.45, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12,
       });
       mat.dispose();
       return pintura;

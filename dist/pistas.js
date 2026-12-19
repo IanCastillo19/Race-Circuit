@@ -1,17 +1,8 @@
 import { AJUSTES } from './ajustes-juego.js';
-import { TRAZADO } from './carrera.js';
 import { CONFIG } from './config.js';
 import { MEJORAS } from './nitro.js';
 
 export const PISTAS = {
-  prototipo: {
-    modelo: CONFIG.modelos.circuito,
-    trazado: TRAZADO,
-    cesped: CONFIG.cesped,
-    obstaculos: AJUSTES,
-    nitro: MEJORAS,
-    ambientes: true,
-  },
   'costa-turbo': {
     modelo: './assets/Modelos/Costa_Turbo.glb',
     // El export incluye objetos de la colección de referencia que estaba oculta en Blender.

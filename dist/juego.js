@@ -64,7 +64,6 @@ const permitidos = {
   modo: ['1', '2'],
   pista: Object.keys(PISTAS),
   division: ['vertical', 'horizontal'],
-  ambiente: ['costa', 'neon', 'alpino'],
   coche1: Object.keys(COCHES),
   coche2: Object.keys(COCHES),
   idioma: ['es', 'ca', 'en'],
@@ -72,9 +71,8 @@ const permitidos = {
 const vueltasPorPista = {};
 let opciones = {
   modo: '1',
-  pista: 'prototipo',
+  pista: 'costa-turbo',
   division: window.innerWidth >= 850 ? 'vertical' : 'horizontal',
-  ambiente: 'costa',
   coche1: 'clasico',
   coche2: 'mustang',
   objetos: true,
@@ -113,8 +111,29 @@ opciones.idioma = permitidos.idioma.includes(parametros.get('lang'))
   : permitidos.idioma.includes(idiomaAnterior)
     ? idiomaAnterior
     : opciones.idioma;
-for (const k of ['modo', 'pista', 'ambiente', 'coche1', 'coche2'])
+for (const k of ['modo', 'pista', 'coche1', 'coche2'])
   if (permitidos[k].includes(parametros.get(k))) opciones[k] = parametros.get(k);
+for (const id of ['coche1', 'coche2']) {
+  const opcionesCoche = $(id).querySelector('.segmentos-coche');
+  for (const [coche, definicion] of Object.entries(COCHES)) {
+    const etiqueta = document.createElement('label');
+    const control = document.createElement('input');
+    const segmento = document.createElement('span');
+    const nombre = document.createElement('span');
+    const detalle = document.createElement('small');
+    const velocidad = document.createElement('small');
+    control.type = 'radio';
+    control.name = id;
+    control.value = coche;
+    segmento.className = 'segmento';
+    nombre.dataset.i18n = coche;
+    detalle.dataset.i18n = coche + 'Perfil';
+    velocidad.textContent = Math.round(definicion.conduccion.velocidadMaxima * 3.6) + ' km/h';
+    segmento.append(nombre, detalle, velocidad);
+    etiqueta.append(control, segmento);
+    opcionesCoche.append(etiqueta);
+  }
+}
 for (const k of Object.keys(opciones)) {
   if (typeof opciones[k] === 'boolean') $(k).checked = opciones[k];
   else $(k).querySelector(`input[value="${opciones[k]}"]`).checked = true;
@@ -189,15 +208,13 @@ function numeroVueltas(trazado) {
 function pintarOpcionesMenu() {
   $('division').hidden = opciones.modo !== '2';
   $('coche2').hidden = opciones.modo !== '2';
-  const { ambientes, ambienteFijo, trazado } = PISTAS[opciones.pista];
-  $('ambiente').hidden = !ambientes;
+  const { ambienteFijo, trazado } = PISTAS[opciones.pista];
   const etiqueta = $('etiqueta-objetos');
   etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
   etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
   $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
   $('aviso-neon').hidden = ambienteFijo !== 'neon';
   $('pantalla-menu').dataset.pista = opciones.pista;
-  $('pantalla-menu').dataset.ambiente = ambientes ? opciones.ambiente : ambienteFijo ?? 'costa';
   const vueltas = numeroVueltas(trazado);
   $('opcion-fantasma').hidden = opciones.modo !== '1';
   const ayudaFantasma = $('ayuda-fantasma');
@@ -328,7 +345,9 @@ function prepararJugadores() {
       definicion = COCHES[coche],
       conjunto = clonarConjuntoCoche(basesCoche[coche]),
       color = AJUSTES.colores[i];
-    prepararCoche(conjunto, AJUSTES.pinturas[i]);
+    const pintura = !definicion.materialPintura || (i === 1 && coche === opciones.coche1)
+      ? AJUSTES.pinturas[i] : null;
+    prepararCoche(conjunto, pintura, definicion.materialPintura);
     pistaActiva.iluminarCoche?.(conjunto.modelo, escena);
     const vehiculo = crearVehiculo(conjunto.modelo, definicion.ajustes, conjunto);
     vehiculo.actor.name = 'Jugador_' + (i + 1);
@@ -350,6 +369,8 @@ function prepararJugadores() {
       esBot: false,
       color,
       coche,
+      definicion,
+      cespedConfig: { ...pistaActiva.cesped, ...definicion.cesped },
       vehiculo,
       sombra,
       camara: new THREE.PerspectiveCamera(65, 1, 0.05, 2500),
@@ -370,7 +391,7 @@ function prepararJugadores() {
       golpe: 0,
       distanciaFrame: 0,
     };
-    if (j.puntos.length !== 4)
+    if (j.puntos.length !== Object.keys(definicion.ajustes.ruedas).length)
       j.puntos = [-1, 1].flatMap((x) =>
         [-1, 1].map((z) => ({
           x: x * vehiculo.huella.semiancho * 0.85,
@@ -504,7 +525,7 @@ async function iniciarPartida() {
     objetos.reiniciar();
     compartidas = nitroVisual.zonas.map((p) => ({ ...p, recarga: 0 }));
     nitroVisual.actualizar({ zonas: compartidas });
-    ambiente.cambiar(opciones.ambiente);
+    ambiente.cambiar();
     prepararJugadores();
     prepararFantasma(jugadores[0]);
     pintarPantallas();
@@ -674,9 +695,9 @@ function paso(dt) {
     });
     if (eventoDerrape.iniciado) audio.efecto('derrape');
     if (eventoDerrape.miniturbo) audio.efecto('miniturbo');
-    const mejorada = ajustarConduccion(CONFIG.conduccion, j.estado.velocidad, j.nitro);
+    const mejorada = ajustarConduccion(j.definicion.conduccion, j.estado.velocidad, j.nitro);
     const conMiniturbo = ajustarConduccionDerrape(mejorada, j.derrape);
-    const ajustes = conduccionEnTerreno(conMiniturbo, pistaActiva.cesped, j.cesped);
+    const ajustes = conduccionEnTerreno(conMiniturbo, j.cespedConfig, j.cesped);
     j.limiteHud = j.estado.velocidad < 0
       ? ajustes.velocidadMarchaAtras
       : limiteMarcha(j.estado, ajustes.velocidadMaxima);
@@ -797,6 +818,11 @@ function actualizarVisuales(dt) {
     const y = suelo?.y ?? j.vehiculo.actor.position.y - 0.015;
     j.vehiculo.actor.position.set(j.estado.x, y + 0.015, j.estado.z);
     orientarSobrePista(j.vehiculo.actor, rumboVisible(j), suelo?.normal);
+    if (j.definicion.inclinacionMaxima) {
+      const volante = j.estado.direccion / THREE.MathUtils.degToRad(j.definicion.conduccion.giroMaximoGrados);
+      const velocidad = Math.min(1, Math.abs(j.estado.velocidad) / 8);
+      j.vehiculo.actor.rotateZ(volante * velocidad * j.definicion.inclinacionMaxima);
+    }
     j.vehiculo.actor.visible = j.fantasma === 0 || Math.floor(performance.now() / 120) % 2 === 0;
     j.vehiculo.actualizarRuedas(j.distanciaFrame, j.estado.direccion);
     j.distanciaFrame = 0;
@@ -810,17 +836,18 @@ function actualizarVisuales(dt) {
       : 0;
     const conImpulso = j.nitro.restante > 0 || j.derrape.impulso > 0;
     const extra = conImpulso ? 1.12 : 1;
+    const camara = j.definicion.camara ?? CONFIG.camara;
     const destino = new THREE.Vector3(
-      j.estado.x + Math.sin(j.estado.rumbo) * CONFIG.camara.distancia * extra,
-      y + CONFIG.camara.altura - pendiente * CONFIG.camara.distancia * extra,
-      j.estado.z + Math.cos(j.estado.rumbo) * CONFIG.camara.distancia * extra,
+      j.estado.x + Math.sin(j.estado.rumbo) * camara.distancia * extra,
+      y + camara.altura - pendiente * camara.distancia * extra,
+      j.estado.z + Math.cos(j.estado.rumbo) * camara.distancia * extra,
     );
     const objetivo = new THREE.Vector3(
-      j.estado.x - Math.sin(j.estado.rumbo) * CONFIG.camara.mirarDelante,
-      y + 0.8 + pendiente * CONFIG.camara.mirarDelante,
-      j.estado.z - Math.cos(j.estado.rumbo) * CONFIG.camara.mirarDelante,
+      j.estado.x - Math.sin(j.estado.rumbo) * camara.mirarDelante,
+      y + 0.8 + pendiente * camara.mirarDelante,
+      j.estado.z - Math.cos(j.estado.rumbo) * camara.mirarDelante,
     );
-    const t = j.camaraInmediata ? 1 : 1 - Math.exp(-CONFIG.camara.suavidad * dt);
+    const t = j.camaraInmediata ? 1 : 1 - Math.exp(-camara.suavidad * dt);
     j.camara.position.lerp(destino, t);
     j.objetivoSuave.lerp(objetivo, t);
     j.camara.lookAt(j.objetivoSuave);
@@ -1019,7 +1046,6 @@ function enlazar() {
       pintarPantallas();
     } else {
       if (e.target.name === 'pista') seleccionarPista();
-      if (e.target.name === 'ambiente' && listo) ambiente.cambiar(opciones.ambiente);
       pintarMarcaMenu();
     }
   });
@@ -1188,7 +1214,7 @@ async function seleccionarPista() {
     const pista = await pistasCargadas.get(id);
     if (solicitud !== solicitudPista) return;
 
-    pista.ambiente.cambiar(opciones.ambiente);
+    pista.ambiente.cambiar();
     if (pistaActiva !== pista) {
       liberarJugadores();
       if (pistaActiva) escena.remove(pistaActiva.grupo);
@@ -1216,7 +1242,7 @@ async function seleccionarPista() {
       '\nCircuito: ' + pista.modelo +
       '\nNitro: ' + pista.nitro.modelo +
       '\n' +
-      (diagnosticos.length ? diagnosticos.join('\n') : 'OK · GLB / 4 ruedas por jugador / terreno / controles');
+      (diagnosticos.length ? diagnosticos.join('\n') : 'OK · GLB / ruedas / terreno / controles');
     if (diagnosticos.length) $('diagnostico').open = true;
     pintarPantallas();
   } catch (error) {

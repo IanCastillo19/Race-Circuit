@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { CONFIG } from './config.js';
 import { formatearTiempo } from './carrera.js';
 
 export const TEXTOS = {
@@ -28,17 +27,20 @@ export const TEXTOS = {
     cocheJ1: 'Coche J1',
     cocheJ2: 'Coche J2',
     clasico: 'Clásico',
-    cocheClasicoAyuda: 'Prototipo original',
-    cocheMustangAyuda: 'Nuevo modelo',
+    mustang: 'Mustang',
+    monster: 'Monster Truck',
+    retro: 'Retro',
+    moto: 'Moto',
+    deportivo: 'Deportivo',
+    clasicoPerfil: 'Equilibrado',
+    mustangPerfil: 'Potente y derrapador',
+    motoPerfil: 'Ligera y ágil',
+    monsterPerfil: 'Agarre en césped',
+    retroPerfil: 'Dirección progresiva',
+    deportivoPerfil: 'Rápido y preciso',
     pista: 'Pista',
-    pistaPrototipo: 'Prototipo nostálgico',
-    ambiente: 'Ambiente',
-    costa: 'Costa',
-    neon: 'Neón',
     ciudadNeon: 'Ciudad Neón',
     avisoNeon: '3,74 km · 17 controles · 8 zonas de nitro',
-    alpino: 'Alpino',
-    mismoCircuito: 'El circuito prototipo, con tres ambientes visuales.',
     rocasHeladas: 'Rocas heladas',
     obstaculos: 'Rocas y plátanos',
     sonido: 'Sonido',
@@ -130,17 +132,20 @@ export const TEXTOS = {
     cocheJ1: 'Cotxe J1',
     cocheJ2: 'Cotxe J2',
     clasico: 'Clàssic',
-    cocheClasicoAyuda: 'Prototip original',
-    cocheMustangAyuda: 'Model nou',
+    mustang: 'Mustang',
+    monster: 'Monster Truck',
+    retro: 'Retro',
+    moto: 'Moto',
+    deportivo: 'Esportiu',
+    clasicoPerfil: 'Equilibrat',
+    mustangPerfil: 'Potent i derrapador',
+    motoPerfil: 'Lleugera i àgil',
+    monsterPerfil: 'Adherència a la gespa',
+    retroPerfil: 'Direcció progressiva',
+    deportivoPerfil: 'Ràpid i precís',
     pista: 'Circuit',
-    pistaPrototipo: 'Prototip nostàlgic',
-    ambiente: 'Ambient',
-    costa: 'Costa',
-    neon: 'Neó',
     ciudadNeon: 'Ciutat Neó',
     avisoNeon: '3,74 km · 17 controls · 8 zones de nitro',
-    alpino: 'Alpí',
-    mismoCircuito: 'El circuit prototip, amb tres ambients visuals.',
     rocasHeladas: 'Roques glaçades',
     obstaculos: 'Roques i plàtans',
     sonido: 'So',
@@ -232,17 +237,20 @@ export const TEXTOS = {
     cocheJ1: 'P1 car',
     cocheJ2: 'P2 car',
     clasico: 'Classic',
-    cocheClasicoAyuda: 'Original prototype',
-    cocheMustangAyuda: 'New model',
+    mustang: 'Mustang',
+    monster: 'Monster Truck',
+    retro: 'Retro',
+    moto: 'Motorcycle',
+    deportivo: 'Sports car',
+    clasicoPerfil: 'Balanced',
+    mustangPerfil: 'Powerful drifter',
+    motoPerfil: 'Light and agile',
+    monsterPerfil: 'Grip on grass',
+    retroPerfil: 'Progressive steering',
+    deportivoPerfil: 'Fast and precise',
     pista: 'Track',
-    pistaPrototipo: 'Nostalgic Prototype',
-    ambiente: 'Atmosphere',
-    costa: 'Coast',
-    neon: 'Neon',
     ciudadNeon: 'Neon City',
     avisoNeon: '3.74 km · 17 checkpoints · 8 nitro zones',
-    alpino: 'Alpine',
-    mismoCircuito: 'The prototype track, with three visual atmospheres.',
     rocasHeladas: 'Icy rocks',
     obstaculos: 'Rocks and bananas',
     sonido: 'Sound',
@@ -381,7 +389,9 @@ export function crearInterfaz() {
       h.className = 'jugador-hud';
       h.style.setProperty('--jugador', j.color);
       h.dataset.id = j.id;
-      const maximo = Math.ceil(CONFIG.conduccion.velocidadMaxima * 3.6 * j.nitro.config.factorVelocidad / 20) * 20;
+      const maximo = Math.ceil(
+        j.definicion.conduccion.velocidadMaxima * 3.6 * j.nitro.config.factorVelocidad / 20,
+      ) * 20;
       h.innerHTML = `
         <div class="hud-crono">
           <div class="hud-cabecera"><strong data-ref="vuelta"></strong><span data-i18n="vuelta"></span></div>
@@ -442,7 +452,7 @@ export function crearInterfaz() {
       poner(r.mejor, c.tiemposVuelta.length ? formatearTiempo(Math.min(...c.tiemposVuelta)) : '—');
       poner(r.control, c.control === c.puertas.length - 1 ? t.meta : (c.control + 1) + '/' + (c.puertas.length - 1));
       const kmh = Math.abs(j.estado.velocidad) * 3.6;
-      const limite = (j.limiteHud ?? CONFIG.conduccion.velocidadMaxima) * 3.6;
+      const limite = (j.limiteHud ?? j.definicion.conduccion.velocidadMaxima) * 3.6;
       const fraccion = Math.min(1, kmh / r.maximo);
       poner(r.velocidad, Math.round(kmh));
       const cambio = j.estado.cambio;
