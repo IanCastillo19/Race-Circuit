@@ -209,6 +209,70 @@ body.en-menu > main > .barra { visibility: hidden; }
 }
 .cabecera-menu h1 a { color: inherit; text-decoration: none; }
 .cabecera-menu em { color: var(--acento-menu); font-style: inherit; }
+.radio-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--borde-menu);
+  border-radius: 5px;
+  background: #07111edb;
+}
+.radio-indicador {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  width: 18px;
+  height: 17px;
+  flex: 0 0 18px;
+}
+.radio-indicador i {
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--acento-menu);
+}
+.radio-menu.reproduciendo .radio-indicador i {
+  animation: radio-pulso .52s ease-in-out infinite alternate;
+}
+.radio-menu.reproduciendo .radio-indicador i:nth-child(2) { animation-delay: .16s; }
+.radio-menu.reproduciendo .radio-indicador i:nth-child(3) { animation-delay: .3s; }
+.radio-menu.reproduciendo .radio-indicador i:nth-child(4) { animation-delay: .08s; }
+.radio-etiqueta {
+  color: var(--acento-menu);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.radio-nombre {
+  min-width: 0;
+  color: #f5f8ff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.radio-menu button {
+  min-height: 31px;
+  padding: 5px 8px;
+  border: 1px solid var(--acento-menu);
+  border-radius: 3px;
+  color: var(--acento-menu);
+  background: var(--acento-menu-suave);
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.radio-menu button:hover,
+.radio-menu button:focus-visible {
+  color: var(--acento-menu-oscuro);
+  background: var(--acento-menu);
+}
+@keyframes radio-pulso {
+  to { height: 15px; }
+}
 .circuitos-panel, .ficha-coche {
   align-self: center;
   background: var(--panel-menu);
@@ -1102,8 +1166,10 @@ h1,
   }
   .expositor-vista { min-height: clamp(170px, 24vh, 260px); }
   .expositor-titulo h2 { font-size: clamp(31px, 9.5vw, 58px); }
-  .cabecera-menu { gap: 4px; }
+  .cabecera-menu { gap: 4px; flex-wrap: wrap; }
   .cabecera-menu h1 { font-size: clamp(22px, 6vw, 43px); }
+  .radio-menu { order: 4; flex: 1 0 100%; }
+  .radio-nombre { flex: 1; overflow: hidden; text-overflow: ellipsis; }
   .controles-desplegable summary, .ajustes-carrera summary { padding-inline: 8px; }
   .controles-panel { right: -74px; }
   .circuitos-panel .segmentos-pista, .datos-expositor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1122,6 +1188,10 @@ h1,
 }
 @media (max-width: 390px) {
   .cabecera-menu h1 { font-size: 22px; white-space: normal; }
+  .radio-menu { gap: 5px; padding-inline: 6px; }
+  .radio-etiqueta { font-size: 8px; }
+  .radio-nombre { font-size: 9px; }
+  .radio-menu button { padding-inline: 6px; font-size: 9px; }
   .controles-desplegable summary, .ajustes-carrera summary { font-size: 12px; padding-inline: 7px; }
   .controles-panel { right: -66px; }
   .segmentos-pista .segmento { font-size: 11px; }
@@ -1485,6 +1555,7 @@ h1,
   .tarjeta-menu .segmentos-modo label,
   .tarjeta-menu #vueltas label,
   .tarjeta-menu #empezar { transition: none; }
+  .radio-menu.reproduciendo .radio-indicador i { animation: none; }
 }
 
 /* Cada cámara dispone de sus cuatro esquinas, incluso al dividir la pantalla. */

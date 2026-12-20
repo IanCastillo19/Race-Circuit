@@ -10,11 +10,13 @@ El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord l
 
 El selector ofrece seis vehículos. El Clásico es equilibrado, el Mustang derrapa con facilidad, la Moto acelera rápido, el Monster Truck pierde menos velocidad en el césped, el Retro tiene una dirección progresiva y el Deportivo tiene la mayor velocidad punta y la frenada más fuerte.
 
-Durante la carrera, cada vehículo tiene una firma armónica, pulsación de motor y escape propios: el Monster Truck ruge grave, el Mustang marca un pulso V8, la Moto sube a un tono agudo y el Retro conserva un traqueteo clásico. El timbre responde a las RPM, el acelerador y el nitro; los perfiles se generan con Web Audio y no dependen de una misma onda de sierra para todos.
+Durante la carrera se oyen únicamente muestras MP3 en bucle, con velocidad y volumen ajustados a las RPM, el acelerador y el nitro. La Moto usa el efecto de motocicleta; el Mustang, el Lamborghini; el Deportivo, el coche deportivo; y Clásico, Retro y Monster Truck comparten el motor genérico de coche disponible. No se generan tonos de motor ni pitidos. El sonido está activado de forma predeterminada y se puede silenciar desde el menú.
 
 La portada incluye un garaje 3D tipo box: al elegir un vehículo, entra automáticamente al taller y el portón se cierra. También puedes moverlo con WASD, las flechas o los controles táctiles.
 
 El menú de carrera presenta los circuitos en tarjetas visuales y da protagonismo al vehículo 3D sobre una plataforma iluminada. El fondo, la iluminación y el color de acento cambian con la pista elegida. La guía de pista y sus objetos se pueden desplegar cuando hacen falta; las opciones avanzadas y los controles permanecen agrupados. Permite inspeccionar el vehículo girándolo con el ratón, el tacto o las flechas. Ofrece **Costa Turbo**, **Ciudad Neón** y **Cumbre Helada**, con opciones de modo, vueltas y prestaciones.
+
+La radio del menú reproduce **Engine**, de Alex Productions, en bucle e intenta iniciarla automáticamente al entrar. El control permite silenciarla. La música se detiene al iniciar la carrera y, si el navegador bloquea el autoplay, el botón permite activarla con un toque. El MP3 está en `dist/assets/music/`.
 
 En la sección de controles de la web puedes alternar entre contrarreloj y multijugador local y abrir directamente el modo elegido en el circuito seleccionado.
 

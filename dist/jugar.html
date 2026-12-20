@@ -18,6 +18,13 @@
   </head>
   <body class="en-menu">
     <main id="juego">
+      <audio
+        id="radio-audio"
+        src="./assets/music/alex-productions-engine.mp3"
+        loop
+        preload="none"
+        aria-hidden="true"
+      ></audio>
       <canvas id="escena" aria-label="Race Circuit"></canvas>
       <header class="barra">
         <a class="marca" href="./index.html" aria-label="Race Circuit"
@@ -42,6 +49,14 @@
         <div class="menu-layout">
           <header class="cabecera-menu">
             <h1><a href="./index.html">RACE <em>CIRCUIT</em></a></h1>
+            <section class="radio-menu" aria-label="Race Circuit Radio">
+              <span class="radio-indicador" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="radio-etiqueta" data-i18n="radioEtiqueta">RADIO DE PISTA</span>
+              <span class="radio-nombre" data-i18n="radioPista">ALEX PRODUCTIONS · ENGINE</span>
+              <button id="radio-control" type="button" aria-pressed="false" data-i18n="radioActivar">
+                ▶ ACTIVAR MÚSICA
+              </button>
+            </section>
             <details id="controles-menu" class="controles-desplegable">
               <summary data-i18n="controlesMenu">Controles</summary>
               <div class="controles-panel">
@@ -92,7 +107,7 @@
                   </label>
                   <label class="interruptor">
                     <span data-i18n="sonido">Sonido</span>
-                    <input id="sonido" type="checkbox" role="switch" />
+                    <input id="sonido" type="checkbox" role="switch" checked />
                   </label>
                   <label id="opcion-fantasma" class="interruptor" hidden>
                     <span data-i18n="fantasmaPersonal">Fantasma personal</span>

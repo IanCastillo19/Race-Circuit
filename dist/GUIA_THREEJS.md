@@ -21,7 +21,7 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 | `fisica.js`, `colisiones.js` | Cuerpos rígidos, contactos y utilidades de choque |
 | `terreno.js`, `limites.js` | Superficies, altura, césped y límites de pista |
 | `nitro.js`, `objetos.js`, `ajustes-juego.js` | Recargas, obstáculos y parámetros de objetos |
-| `audio.js` | Motor sintetizado por capas, efectos y derrapes |
+| `audio.js` | Reproducción en bucle de muestras MP3 por vehículo |
 | `fantasma.js` | Registro, persistencia e interpolación del fantasma personal |
 | `interfaz.js`, `juego.css` | Traducciones, HUD, minimapa y pantalla dividida |
 | `expositor.js` | Box 3D del garaje y vehículo de exhibición |
@@ -33,7 +33,9 @@ Los módulos, Three.js, Rapier y los recursos del juego se sirven desde `dist/`.
 
 En cada vista, el sol sigue al piloto con una dirección constante y una zona de sombras de 90 × 90 unidades. El ambiente neón conserva su fondo oscuro y utiliza solo sombras de contacto. En `ajustes-juego.js`, `pinturas` define las carrocerías y `colores` identifica a los jugadores en la interfaz.
 
-`config.js` define las prestaciones y el perfil `sonidoMotor` de los seis vehículos. Cada perfil configura el número de cilindros, su espectro armónico, la resonancia, el rango del escape, la mezcla de graves y brillo y la pulsación de combustión. `audio.js` genera una forma de onda y una respuesta de pulso propias por vehículo; el tono, la intensidad y el ritmo siguen las RPM, el acelerador y el nitro de cada jugador. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
+La radio del menú reproduce Engine, de Alex Productions, en bucle mediante un elemento `<audio>` gestionado por `juego.js`. Intenta iniciarse al entrar al menú, permite silenciarse y se detiene al iniciar la carrera. Si el navegador bloquea el autoplay, el botón permite activarla mediante una interacción.
+
+`config.js` asigna a cada perfil `sonidoMotor` una muestra MP3, un tono de reproducción y un volumen. `audio.js` reproduce la muestra asignada en bucle mientras el jugador corre y la detiene al pausar, terminar o silenciar. El tono sigue las RPM y el acelerador; el volumen también responde al nitro. La Moto usa el efecto de motocicleta y ningún sonido de moto se asigna a otro vehículo. Clásico, Retro y Monster Truck comparten el efecto genérico de coche disponible; Mustang y Deportivo usan sus efectos de coche respectivos. No se generan motores sintetizados ni tonos de interfaz. Las muestras están en `assets/sounds/engines/`. El Clásico usa `Chasis.glb`, `RuedasD.glb` y `RuedasT.glb`. Los demás vehículos se cargan desde un GLB por vehículo, con nodos independientes para el chasis y las ruedas animadas. Las rutas de los GLB son relativas a `jugar.html`.
 
 Cada entrada de `PISTAS` declara los nombres de asfalto y césped. También referencia los parámetros de obstáculos, nitro y carrera que se cargan al seleccionar la pista. La portada usa capturas desde el coche. El menú usa las panorámicas WebP de los tres circuitos en `dist/assets/`. El expositor reutiliza los modelos cargados por el juego y detiene su renderizado al empezar la carrera. En el menú, el garaje queda oculto y el expositor transparente muestra el vehículo sobre una plataforma iluminada, con la panorámica de la pista como fondo. Costa Turbo, Cumbre Helada y Ciudad Neón adaptan el color de acento y la iluminación a su ambiente; la guía detallada queda plegada hasta que se solicita. Las barras de prestaciones se comparan con el valor máximo de cada característica en el catálogo. En la selección previa, el vehículo puede girarse con arrastre del puntero o las flechas izquierda/derecha; las tarjetas de pista y las fichas de rendimiento resaltan al cambiar la configuración.
 

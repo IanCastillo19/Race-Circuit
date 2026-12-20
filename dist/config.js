@@ -117,9 +117,9 @@ export const COCHES = {
   clasico: {
     conduccion: CONFIG.conduccion,
     sonidoMotor: {
-      cilindros: 4, tono: 1, graves: 0.9, brillo: 0.88, volumen: 0.92, resonancia: 1.2, escapeHz: 640,
-      ordenPulso: 1.05, pulsacion: 0.14,
-      espectro: [1, 0.42, 0.16, 0.3, 0.11, 0.2, 0.08, 0.12, 0.05, 0.08, 0.035, 0.05],
+      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
+      tono: 1,
+      volumen: 0.92,
     },
     masa: 1000,
     modelos: {
@@ -139,9 +139,9 @@ export const COCHES = {
   mustang: {
     conduccion: prestaciones(132, 3.35, 5.7, 28),
     sonidoMotor: {
-      cilindros: 8, tono: 0.76, graves: 1.42, brillo: 0.72, volumen: 1.1, resonancia: 0.82, escapeHz: 390,
-      ordenPulso: 0.72, pulsacion: 0.44,
-      espectro: [1, 0.12, 0.58, 0.06, 0.37, 0.04, 0.27, 0.03, 0.19, 0.02, 0.12, 0.01],
+      muestra: 'assets/sounds/engines/mizanstock-lamborghini-aventador-svj-racing-sound-effect-161994.mp3',
+      tono: 0.76,
+      volumen: 1.1,
     },
     masa: 1500,
     modelos: {
@@ -171,9 +171,9 @@ export const COCHES = {
     ...vehiculoGLB('Moto', 2.45, 0, true),
     conduccion: prestaciones(144, 5.2, 6.6, 15, 12),
     sonidoMotor: {
-      cilindros: 2, tono: 1.42, graves: 0.34, brillo: 1.58, volumen: 0.9, resonancia: 1.6, escapeHz: 1250,
-      ordenPulso: 2.35, pulsacion: 0.08,
-      espectro: [1, 0.58, 0.18, 0.46, 0.12, 0.33, 0.09, 0.26, 0.07, 0.2, 0.05, 0.14],
+      muestra: 'assets/sounds/engines/lesiakower-high-speed-motorcycle-fly-by-484814.mp3',
+      tono: 1.42,
+      volumen: 0.9,
     },
     masa: 240,
     inclinacionMaxima: 0.30,
@@ -191,9 +191,9 @@ export const COCHES = {
     ...vehiculoGLB('Monster_Truck', 5.05, 0),
     conduccion: prestaciones(105, 3.9, 5.3, 25, 6),
     sonidoMotor: {
-      cilindros: 8, tono: 0.58, graves: 1.72, brillo: 0.52, volumen: 1.14, resonancia: 0.65, escapeHz: 255,
-      ordenPulso: 0.48, pulsacion: 0.62,
-      espectro: [1, 0.05, 0.62, 0.03, 0.4, 0.02, 0.26, 0.02, 0.16, 0.01, 0.1, 0.01],
+      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
+      tono: 0.58,
+      volumen: 1.14,
     },
     masa: 2400,
     camara: { ...CONFIG.camara, distancia: 14.5, altura: 7.8 },
@@ -211,9 +211,9 @@ export const COCHES = {
     ...vehiculoGLB('Retro', 4.55, 0),
     conduccion: prestaciones(112, 2.75, 6.3, 32, 8),
     sonidoMotor: {
-      cilindros: 4, tono: 1.08, graves: 0.74, brillo: 1.28, volumen: 0.9, resonancia: 1.5, escapeHz: 760,
-      ordenPulso: 1.32, pulsacion: 0.32,
-      espectro: [1, 0.28, 0.12, 0.5, 0.08, 0.23, 0.42, 0.06, 0.25, 0.32, 0.05, 0.17],
+      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
+      tono: 1.08,
+      volumen: 0.9,
     },
     masa: 1150,
     materialPintura: /^Pintura$/,
@@ -229,9 +229,9 @@ export const COCHES = {
     ...vehiculoGLB('Deportivo', 4.45, 0),
     conduccion: prestaciones(155, 4.35, 8.2, 26, 10),
     sonidoMotor: {
-      cilindros: 6, tono: 1.24, graves: 0.62, brillo: 1.42, volumen: 1.02, resonancia: 1.1, escapeHz: 1050,
-      ordenPulso: 2.7, pulsacion: 0.09,
-      espectro: [1, 0.32, 0.27, 0.22, 0.18, 0.15, 0.13, 0.11, 0.09, 0.07, 0.055, 0.04],
+      muestra: 'assets/sounds/engines/chrysalyn-sports-car-acceleration-and-driving-away-562433.mp3',
+      tono: 1.24,
+      volumen: 1.02,
     },
     masa: 1280,
     materialPintura: /^Pintura_azul$/,

@@ -77,7 +77,7 @@ let opciones = {
   coche1: 'clasico',
   coche2: 'mustang',
   objetos: true,
-  sonido: false,
+  sonido: true,
   fantasma: false,
   idioma: 'es',
 };
@@ -185,7 +185,10 @@ let listo = false,
   alto = 1,
   acumulador = 0,
   ultimoInstante,
-  iniciando = false;
+  iniciando = false,
+  radioActiva = false,
+  radioSilenciada = false,
+  solicitudRadio = 0;
 let partida = { fase: 'menu', cuenta: 3, previa: 'corriendo', ganador: null, inspeccion: false };
 let compartidas = [],
   diagnosticos = [],
@@ -199,6 +202,41 @@ let cocheFantasma = null;
 function mensaje(texto) {
   $('mensaje').textContent = texto;
   mensajeHasta = performance.now() + 3600;
+}
+function pintarRadio() {
+  const boton = $('radio-control'),
+    texto = !radioActiva ? 'radioActivar' : radioSilenciada ? 'radioActivarSonido' : 'radioSilenciar';
+  boton.closest('.radio-menu').classList.toggle('reproduciendo', radioActiva);
+  boton.setAttribute('aria-pressed', String(radioActiva && radioSilenciada));
+  boton.dataset.i18n = texto;
+  boton.textContent = ui.t[texto];
+}
+async function reproducirRadioMenu() {
+  if (partida.fase !== 'menu') return false;
+  const reproductor = $('radio-audio'),
+    solicitud = ++solicitudRadio;
+  try {
+    await reproductor.play();
+    if (solicitud !== solicitudRadio || partida.fase !== 'menu') return false;
+    radioActiva = true;
+  } catch (error) {
+    if (solicitud !== solicitudRadio) return false;
+    radioActiva = false;
+    if (!['NotAllowedError', 'AbortError'].includes(error?.name)) {
+      console.error(error);
+      mensaje(ui.t.noSonido);
+    }
+  }
+  pintarRadio();
+  return radioActiva;
+}
+function detenerRadioMenu() {
+  solicitudRadio++;
+  const reproductor = $('radio-audio');
+  reproductor.pause();
+  reproductor.currentTime = 0;
+  radioActiva = false;
+  pintarRadio();
 }
 function guardarOpciones() {
   try {
@@ -608,6 +646,7 @@ function pintarFantasma() {
 async function iniciarPartida() {
   if (!listo || iniciando || bloquearSalidaLocal(jugadores, partida.fase)) return;
   iniciando = true;
+  detenerRadioMenu();
   for (const id of ['empezar', 'revancha', 'reiniciar']) $(id).disabled = true;
   try {
     leerOpciones();
@@ -656,6 +695,7 @@ async function iniciarPartida() {
     partida.fase = 'menu';
     mensaje(ui.t.error);
     pintarPantallas();
+    reproducirRadioMenu();
   } finally {
     iniciando = false;
     for (const id of ['empezar', 'revancha', 'reiniciar']) $(id).disabled = false;
@@ -703,6 +743,7 @@ function volverMenu() {
   $('mensaje').textContent = '';
   audio.actualizar([], false);
   pintarPantallas();
+  reproducirRadioMenu();
 }
 function verCircuito() {
   if (partida.fase !== 'pausa') return;
@@ -1215,6 +1256,18 @@ function enlazar() {
     if (!(await audio.activar(opciones.sonido))) mensaje(ui.t.noSonido);
     pintarPantallas();
   });
+  $('radio-control').addEventListener('click', async () => {
+    const reproductor = $('radio-audio');
+    if (!radioActiva) {
+      radioSilenciada = false;
+      reproductor.muted = false;
+      await reproducirRadioMenu();
+    } else {
+      radioSilenciada = !radioSilenciada;
+      reproductor.muted = radioSilenciada;
+      pintarRadio();
+    }
+  });
   document.querySelector('.pasos-vehiculo').addEventListener('click', (e) => {
     const boton = e.target.closest('[data-paso-coche]');
     if (!boton) return;
@@ -1485,6 +1538,7 @@ async function inicializar() {
       $('aviso-expositor').textContent = ui.t.expositorNoDisponible;
     }
     enlazar();
+    reproducirRadioMenu();
     redimensionar();
     renderer.setAnimationLoop((instante) => {
       if (document.hidden) return;
