@@ -22,14 +22,19 @@ function crearTexturaHormigon() {
   return textura;
 }
 
-export function crearExpositor(canvas, aviso, { rotacionInteractiva = false } = {}) {
+export function crearExpositor(
+  canvas,
+  aviso,
+  { rotacionInteractiva = false, escenarioCircuito = false } = {},
+) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
+  renderer.setClearColor(0x000000, escenarioCircuito ? 0 : 1);
 
   const escena = new THREE.Scene();
-  escena.background = new THREE.Color(0x171d20);
+  escena.background = escenarioCircuito ? null : new THREE.Color(0x171d20);
   const camara = new THREE.PerspectiveCamera(31, 1, 0.1, 50);
   escena.add(new THREE.HemisphereLight(0xe4eff4, 0x454746, 2.2));
   const focos = [
@@ -44,6 +49,7 @@ export function crearExpositor(canvas, aviso, { rotacionInteractiva = false } = 
   });
 
   const garaje = new THREE.Group();
+  garaje.visible = !escenarioCircuito;
   escena.add(garaje);
   const materialPared = new THREE.MeshStandardMaterial({ color: 0x394044, roughness: 0.91 });
   const materialPanel = new THREE.MeshStandardMaterial({ color: 0x252c30, roughness: 0.78, metalness: 0.24 });
@@ -244,14 +250,14 @@ export function crearExpositor(canvas, aviso, { rotacionInteractiva = false } = 
     velocidad = 0;
     rumbo = 0;
     conduciendo = false;
-    cocheAparcado = movimientoReducido.matches;
-    faseEntrada = movimientoReducido.matches ? 'inactivo' : 'abriendo';
+    cocheAparcado = escenarioCircuito || movimientoReducido.matches;
+    faseEntrada = cocheAparcado ? 'inactivo' : 'abriendo';
     if (cocheAparcado) {
-      modelo.position.z = -12;
+      modelo.position.z = escenarioCircuito ? 0 : -12;
       porton.position.y = 3.25;
     }
-    plato.visible = false;
-    borde.visible = false;
+    plato.visible = escenarioCircuito;
+    borde.visible = escenarioCircuito;
     pendiente = true;
     aviso.hidden = true;
   }
@@ -343,7 +349,7 @@ export function crearExpositor(canvas, aviso, { rotacionInteractiva = false } = 
     if (!modelo) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const campoVision = cocheAparcado ? 43 : 31;
+    const campoVision = escenarioCircuito ? 34 : cocheAparcado ? 43 : 31;
     if (camara.fov !== campoVision) {
       camara.fov = campoVision;
       camara.updateProjectionMatrix();
@@ -370,6 +376,13 @@ export function crearExpositor(canvas, aviso, { rotacionInteractiva = false } = 
         modelo.position.x + 6.7 * distanciaCamara,
         4 * distanciaCamara,
         modelo.position.z + 8.2 * distanciaCamara,
+      );
+      camara.lookAt(modelo.position.x, 0.58, modelo.position.z);
+    } else if (escenarioCircuito) {
+      camara.position.set(
+        modelo.position.x + 8 * distanciaCamara,
+        5.5 * distanciaCamara,
+        modelo.position.z + 10 * distanciaCamara,
       );
       camara.lookAt(modelo.position.x, 0.58, modelo.position.z);
     } else if (cocheAparcado) {

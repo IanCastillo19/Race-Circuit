@@ -1477,6 +1477,7 @@ async function inicializar() {
     try {
       expositor = crearExpositor($('coche-expositor'), $('aviso-expositor'), {
         rotacionInteractiva: true,
+        escenarioCircuito: true,
       });
       expositor.ambientar(opciones.pista);
     } catch {

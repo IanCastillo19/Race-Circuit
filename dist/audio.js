@@ -13,6 +13,8 @@ export function crearAudio() {
     volumen: 1,
     resonancia: 1,
     escapeHz: 650,
+    ordenPulso: 1,
+    pulsacion: 0.1,
     espectro: [1, 0.34, 0.2, 0.24, 0.12, 0.16, 0.08, 0.1, 0.05, 0.07, 0.04, 0.05],
   };
   const ondas = new WeakMap();
@@ -40,6 +42,8 @@ export function crearAudio() {
       graves = contexto.createOscillator(),
       gravesFiltro = contexto.createBiquadFilter(),
       gravesGain = contexto.createGain(),
+      pulsoMotor = contexto.createOscillator(),
+      pulsoGain = contexto.createGain(),
       escape = contexto.createBufferSource(),
       escapeFiltro = contexto.createBiquadFilter(),
       escapeGain = contexto.createGain();
@@ -65,6 +69,12 @@ export function crearAudio() {
     graves.connect(gravesFiltro);
     gravesFiltro.connect(gravesGain);
 
+    pulsoMotor.type = 'sine';
+    pulsoGain.gain.value = 0;
+    pulsoMotor.connect(pulsoGain);
+    // Modulate el cuerpo del motor con un pulso de combustión propio de cada vehículo.
+    pulsoGain.connect(cuerpoGain.gain);
+
     escape.buffer = ruido;
     escape.loop = true;
     escapeFiltro.type = 'bandpass';
@@ -79,6 +89,7 @@ export function crearAudio() {
     cuerpo.start();
     armonico.start();
     graves.start();
+    pulsoMotor.start();
     escape.start();
 
     return {
@@ -90,6 +101,8 @@ export function crearAudio() {
       armonicoGain,
       graves,
       gravesGain,
+      pulsoMotor,
+      pulsoGain,
       escapeFiltro,
       escapeGain,
       perfil: null,
@@ -145,11 +158,12 @@ export function crearAudio() {
         rpm = activo ? Math.min(7500, Math.max(700, jugador.estado.cambio.rpm)) : 900,
         acelerador = activo ? Math.min(1, Math.max(0, jugador.acelerador ?? 0)) : 0,
         impulso = activo && (jugador.nitro.restante > 0 || jugador.derrape.impulso > 0) ? 1 : 0,
+        volumen = activo ? perfil.volumen : 0,
         subida = rpm / 7500,
         frecuencia = Math.max(24, rpm * perfil.cilindros / 120 * perfil.tono) * (1 + acelerador * 0.08),
+        nivelCuerpo = volumen * (0.055 + subida * 0.025 + acelerador * 0.065 + impulso * 0.02),
         tiempo = contexto.currentTime,
-        suavidad = 0.045,
-        volumen = activo ? perfil.volumen : 0;
+        suavidad = 0.045;
 
       if (motor.perfil !== perfil) {
         motor.cuerpo.setPeriodicWave(ondaMotor(perfil));
@@ -160,6 +174,16 @@ export function crearAudio() {
       motor.cuerpo.frequency.setTargetAtTime(frecuencia, tiempo, suavidad);
       motor.armonico.frequency.setTargetAtTime(frecuencia * 2.01, tiempo, suavidad);
       motor.graves.frequency.setTargetAtTime(Math.max(28, frecuencia * 0.5), tiempo, suavidad);
+      motor.pulsoMotor.frequency.setTargetAtTime(
+        Math.max(4, rpm / 60 * (perfil.ordenPulso ?? 1)),
+        tiempo,
+        suavidad,
+      );
+      motor.pulsoGain.gain.setTargetAtTime(
+        nivelCuerpo * (perfil.pulsacion ?? 0.1),
+        tiempo,
+        suavidad,
+      );
       motor.cuerpoFiltro.frequency.setTargetAtTime(
         Math.min(contexto.sampleRate * 0.4, (360 + subida * 1900 + acelerador * 850) * perfil.brillo),
         tiempo,
@@ -175,11 +199,7 @@ export function crearAudio() {
         tiempo,
         suavidad,
       );
-      motor.cuerpoGain.gain.setTargetAtTime(
-        volumen * (0.055 + subida * 0.025 + acelerador * 0.065 + impulso * 0.02),
-        tiempo,
-        suavidad,
-      );
+      motor.cuerpoGain.gain.setTargetAtTime(nivelCuerpo, tiempo, suavidad);
       motor.armonicoGain.gain.setTargetAtTime(
         volumen * perfil.brillo * (0.003 + subida * 0.009 + acelerador * 0.018 + impulso * 0.008),
         tiempo,
@@ -191,7 +211,7 @@ export function crearAudio() {
         suavidad,
       );
       motor.escapeGain.gain.setTargetAtTime(
-        volumen * (0.0002 + acelerador * 0.0025 + impulso * 0.0015),
+        volumen * (0.0002 + acelerador * 0.006 + impulso * 0.003),
         tiempo,
         suavidad,
       );
