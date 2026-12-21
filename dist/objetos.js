@@ -83,6 +83,16 @@ export async function crearObjetos(loader, circuito, terreno, escena, ajustes) {
     platano: ajustes.platanos.length ? platanoProvisional() : null,
   };
   for (const tipo of ['roca', 'platano']) {
+    const nombreModelo = ajustes.modelosDesdeCircuito?.[tipo];
+    if (nombreModelo) {
+      const fuente = circuito.getObjectByName(nombreModelo);
+      if (!fuente) throw new Error(`No existe el modelo de ${tipo} '${nombreModelo}' en el circuito.`);
+      prototipos[tipo] = fuente.clone(true);
+      const patron = tipo === 'roca' ? /^Roca_\d+$/ : /^Platano_\d+$/;
+      circuito.traverse((objeto) => {
+        if (patron.test(objeto.name)) objeto.visible = false;
+      });
+    }
     const ruta = ajustes.modelos[tipo];
     if (!ruta) continue;
     try {

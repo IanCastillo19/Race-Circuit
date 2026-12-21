@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#fff8ec" />
     <meta
       name="description"
-      content="Compite en Costa Turbo, Ciudad Neón y Cumbre Helada. Juega a Race Circuit en solitario o a pantalla dividida desde el navegador."
+      content="Aprende a conducir en el Circuito Tutorial y desbloquea cuatro circuitos para jugar a Race Circuit en solitario o a pantalla dividida."
     />
     <title>Race Circuit — Un mundo en cada curva</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -137,11 +137,11 @@
             >
           </h1>
           <p class="hero-description" data-i18n="heroDescription">
-            Acelera junto al mar, cruza los canales de Ciudad Neón o derrapa en la nieve. Bate tu
-            récord o reta a quien tengas al lado.
+            Empieza aprendiendo a conducir en el Circuito Tutorial. Después podrás elegir entre
+            cuatro circuitos y jugar en solitario o con otra persona.
           </p>
           <div class="hero-actions">
-            <a class="button button-coral" data-play="playNow" href="jugar.html?lang=es&amp;pista=costa-turbo"
+            <a class="button button-coral" data-play="playNow" href="tutorial.html?lang=es"
               ><span data-i18n="playNow">Jugar ahora</span
               ><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                 <path
@@ -157,11 +157,14 @@
               ><span data-i18n="exploreWorlds">Elegir circuito</span
               ><span aria-hidden="true">↗</span></a
             >
+            <button type="button" class="text-link" data-skip-tutorial hidden>
+              <span data-i18n="skipTutorial">Saltar tutorial</span><span aria-hidden="true">↗</span>
+            </button>
           </div>
           <div class="hero-facts">
             <span><strong>1–3</strong> <span data-i18n="laps">vueltas</span></span
             ><span><strong>2</strong> <span data-i18n="players">jugadores</span></span
-            ><span class="fact-tag" data-i18n="manyWorlds">3 circuitos</span>
+            ><span class="fact-tag" data-i18n="manyWorlds">4 circuitos</span>
           </div>
         </div>
         <figure class="hero-art">
@@ -395,13 +398,19 @@
         <div class="section-shell">
           <div class="section-heading">
             <div>
-              <p class="eyebrow" data-i18n="worldEyebrow">TRES CIRCUITOS</p>
-              <h2 id="worlds-title" data-i18n="worldTitle">¿Dónde será la próxima carrera?</h2>
+              <p class="eyebrow" data-i18n="worldEyebrow">CUATRO CIRCUITOS</p>
+              <h2 id="worlds-title" data-i18n="worldTitle">Empieza por el Circuito Tutorial</h2>
             </div>
-            <p data-i18n="worldIntro">
-              Elige una pista y pulsa «Correr aquí». En el menú podrás ajustar las vueltas y jugar
-              en solitario o con otra persona.
+            <p id="world-intro" data-i18n="worldIntro">
+              Aprende primero los controles en el Circuito Tutorial; después podrás elegir
+              cualquier circuito.
             </p>
+          </div>
+          <div class="tutorial-gate" id="tutorial-gate" role="status" hidden>
+            <p id="tutorial-gate-message"></p>
+            <button type="button" class="text-link" data-skip-tutorial>
+              <span data-i18n="skipTutorial">Saltar tutorial</span><span aria-hidden="true">↗</span>
+            </button>
           </div>
           <div class="world-explorer">
             <div
@@ -412,16 +421,41 @@
             >
               <button
                 type="button"
-                id="tab-coast"
+                id="tab-tutorial"
                 class="world-tab is-active"
-                data-world="coast"
+                data-world="tutorial"
                 role="tab"
                 aria-selected="true"
                 aria-controls="world-panel"
               >
+                <img
+                  src="assets/circuito-tutorial.svg"
+                  alt=""
+                  width="140"
+                  height="100"
+                  loading="lazy"
+                /><span class="world-tab-copy"
+                  ><small data-i18n="world4Type">01 / TUTORIAL</small
+                  ><strong data-i18n="world4Name">Circuito Tutorial</strong
+                  ><span data-i18n="world4Short"
+                    >Aprende a conducir con consejos en plena carrera.</span
+                  ></span
+                ><span class="tab-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button
+                type="button"
+                id="tab-coast"
+                class="world-tab"
+                data-world="coast"
+                hidden
+                role="tab"
+                aria-selected="false"
+                aria-controls="world-panel"
+                tabindex="-1"
+              >
                 <img src="assets/costa-turbo.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world1Type">01 / TROPICAL</small
+                  ><small data-i18n="world1Type">02 / TROPICAL</small
                   ><strong data-i18n="world1Name">Costa Turbo</strong
                   ><span data-i18n="world1Short">Sol, palmeras y curvas junto al mar.</span></span
                 ><span class="tab-arrow" aria-hidden="true">↗</span>
@@ -431,6 +465,7 @@
                 id="tab-neon"
                 class="world-tab"
                 data-world="neon"
+                hidden
                 role="tab"
                 aria-selected="false"
                 aria-controls="world-panel"
@@ -438,7 +473,7 @@
               >
                 <img src="assets/ciudad-neon.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world2Type">02 / NOCTURNO</small
+                  ><small data-i18n="world2Type">03 / NOCTURNO</small
                   ><strong data-i18n="world2Name">Ciudad Neón</strong
                   ><span data-i18n="world2Short">Una ciudad que ilumina cada curva.</span></span
                 ><span class="tab-arrow" aria-hidden="true">↗</span>
@@ -448,6 +483,7 @@
                 id="tab-alpine"
                 class="world-tab"
                 data-world="alpine"
+                hidden
                 role="tab"
                 aria-selected="false"
                 aria-controls="world-panel"
@@ -455,7 +491,7 @@
               >
                 <img src="assets/cumbre-helada.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world3Type">03 / MONTAÑA</small
+                  ><small data-i18n="world3Type">04 / MONTAÑA</small
                   ><strong data-i18n="world3Name">Cumbre Helada</strong
                   ><span data-i18n="world3Short"
                     >Aire fresco y carreteras entre montañas.</span
@@ -467,28 +503,28 @@
               class="world-panel"
               id="world-panel"
               role="tabpanel"
-              aria-labelledby="tab-coast"
+              aria-labelledby="tab-tutorial"
               tabindex="0"
             >
               <img
                 id="world-image"
-                src="assets/costa-turbo.jpg"
-                alt="Un coche en el asfalto de Costa Turbo, entre palmeras y junto al agua"
+                src="assets/circuito-tutorial.svg"
+                alt="Ilustración del Circuito Tutorial con una pista, zonas de nitro, obstáculos y placas de hielo"
                 width="1440"
                 height="810"
                 loading="lazy"
               />
               <div class="world-image-shade"></div>
-              <span class="concept-badge" id="world-badge">Captura del juego</span>
-              <a class="button button-yellow world-play" data-play="raceHere" href="jugar.html?lang=es&amp;pista=costa-turbo">
+              <span class="concept-badge" id="world-badge">Ilustración del circuito</span>
+              <a class="button button-yellow world-play" data-play="raceHere" href="tutorial.html?lang=es">
                 <span data-i18n="raceHere">Correr aquí</span><span aria-hidden="true">→</span>
               </a>
               <div class="world-info">
                 <span class="world-index" id="world-index">01</span>
                 <div>
-                  <h3 id="world-name">Costa Turbo</h3>
+                  <h3 id="world-name">Circuito Tutorial</h3>
                   <p id="world-description">
-                    Un circuito costero entre palmeras, agua turquesa y curvas llenas de color.
+                    Practica aceleración, curvas, frenada, nitro y hielo con pausas guiadas y cambios automáticos.
                   </p>
                 </div>
               </div>
@@ -551,6 +587,8 @@
 
       <section
         class="controls-section"
+        id="controls-section"
+        hidden
         aria-labelledby="controls-title"
         data-background-scene="alpine"
       >
@@ -649,9 +687,9 @@
             <div>
               <span class="team-number">01</span>
               <h3>Ian Castillo</h3>
-              <p data-i18n="ianRole">Web del proyecto</p>
+              <p data-i18n="ianRole">J1</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
           <article>
             <div class="team-avatar avatar-teal" aria-hidden="true">
@@ -660,9 +698,9 @@
             <div>
               <span class="team-number">02</span>
               <h3>Eric Abellan</h3>
-              <p data-i18n="teamRole">Equipo del proyecto</p>
+              <p data-i18n="ericRole">J2</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
           <article>
             <div class="team-avatar avatar-lilac" aria-hidden="true">
@@ -671,9 +709,9 @@
             <div>
               <span class="team-number">03</span>
               <h3>Wassim Akka</h3>
-              <p data-i18n="teamRole">Equipo del proyecto</p>
+              <p data-i18n="wassimRole">J3</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
         </div>
         <div class="development-note">
@@ -693,11 +731,11 @@
           <div class="play-flag" aria-hidden="true"></div>
           <p class="eyebrow" data-i18n="playEyebrow">LA PRÓXIMA PARADA</p>
           <h2 id="play-title" data-i18n="playTitle">Nos vemos en<br />la línea de salida.</h2>
-          <p data-i18n="playDescription">
-            Corre a contrarreloj o comparte el teclado en pantalla dividida. Puedes cambiar de
-            circuito y elegir las vueltas antes de salir.
+          <p id="play-description" data-i18n="playDescription">
+            Jugar ahora abre primero el tutorial guiado. Completa sus lecciones para desbloquear
+            los demás circuitos y modos.
           </p>
-          <a id="play-link" class="button button-yellow" data-play="playNow" href="jugar.html?lang=es&amp;pista=costa-turbo"
+          <a id="play-link" class="button button-yellow" data-play="playNow" href="tutorial.html?lang=es"
             ><span data-i18n="playNow">Jugar ahora</span
             ><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
               <path d="m7 4 9 6-9 6Z" fill="currentColor" /></svg></a

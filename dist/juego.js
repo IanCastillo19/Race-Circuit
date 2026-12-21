@@ -1,6 +1,6 @@
 import { prepararCoche } from './materiales.js';
 import { crearExpositor } from './expositor.js';
-import { cambiarMarcha, limiteMarcha } from './marchas.js';
+import { cambiarMarcha, limiteMarcha, MARCHAS } from './marchas.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { crearRenderNeon, prepararCiudadNeon } from './ciudad-neon.js';
@@ -60,7 +60,10 @@ const $ = (id) => document.getElementById(id),
   audio = crearAudio(),
   teclas = new Set();
 const parametros = new URLSearchParams(location.search),
-  modoTest = parametros.has('test');
+  modoTest = parametros.has('test'),
+  modoTutorial = parametros.get('tutorial') === '1';
+const CLAVE_ACCESO_TUTORIAL = 'race-circuit-tutorial-access';
+ui.setTransmisionAutomatica(modoTutorial);
 const permitidos = {
   modo: ['1', '2'],
   pista: Object.keys(PISTAS),
@@ -114,6 +117,21 @@ opciones.idioma = permitidos.idioma.includes(parametros.get('lang'))
     : opciones.idioma;
 for (const k of ['modo', 'pista', 'coche1', 'coche2'])
   if (permitidos[k].includes(parametros.get(k))) opciones[k] = parametros.get(k);
+if (modoTutorial) {
+  opciones.pista = 'circuito-tutorial';
+  opciones.modo = '1';
+  opciones.coche1 = 'clasico';
+  opciones.objetos = true;
+  opciones.fantasma = false;
+  document.body.classList.add('modo-tutorial');
+  for (const control of $('pista').querySelectorAll('input[name="pista"]'))
+    control.closest('label').hidden = control.value !== 'circuito-tutorial';
+  $('modo').querySelector('input[value="2"]').closest('label').hidden = true;
+  $('coche1').disabled = true;
+  document.querySelectorAll('.pasos-vehiculo button').forEach((boton) => (boton.disabled = true));
+  $('objetos').disabled = true;
+  $('fantasma').disabled = true;
+}
 const estadisticasExpositor = [
   { campo: 'velocidadMaxima', dato: 'punta', unidad: 'km/h', factor: 3.6 },
   { campo: 'aceleracion', dato: 'acel', unidad: 'm/s²', factor: 1 },
@@ -126,6 +144,7 @@ const guiasPistas = {
   'costa-turbo': { descripcion: 'descripcionCosta', consejo: 'consejoCosta' },
   'cumbre-helada': { descripcion: 'descripcionCumbre', consejo: 'consejoCumbre', placasHielo: 5 },
   'ciudad-neon': { descripcion: 'descripcionNeon', consejo: 'consejoNeon' },
+  'circuito-tutorial': { descripcion: 'descripcionTutorial', consejo: 'consejoTutorial', placasHielo: 7 },
 };
 const tiposObjetoPista = {
   nitro: { icono: 'N₂O', nombre: 'objetoNitro', efecto: 'efectoNitroPista' },
@@ -198,6 +217,18 @@ let compartidas = [],
   nuevoRecord = false;
 let grabacionFantasma = null;
 let cocheFantasma = null;
+let tutorialPaso = -1,
+  tutorialGuiaActiva = false,
+  tutorialEsperandoAccion = false,
+  tutorialAccionPendiente = false,
+  tutorialDemoraPausa = 0,
+  tutorialAvisoActual = null,
+  tutorialConsejoFinalVisto = false,
+  tutorialAvisosPendientes = [],
+  tutorialAvisosProgramados = new Set(),
+  tutorialAvisosMostrados = new Set();
+const objetivosTutorial = ['acelerar', 'girar', 'frenar', 'miniturbo'];
+const avisosTutorial = ['checkpoint', 'nitro', 'obstaculos', 'hielo'];
 
 function mensaje(texto) {
   $('mensaje').textContent = texto;
@@ -252,6 +283,12 @@ function leerOpciones() {
     if (typeof opciones[k] === 'boolean') opciones[k] = control.checked;
     else opciones[k] = control.matches('select') ? control.value : control.querySelector(':checked').value;
   }
+  if (modoTutorial) {
+    opciones.pista = 'circuito-tutorial';
+    opciones.modo = '1';
+    opciones.objetos = true;
+    opciones.fantasma = false;
+  }
   guardarOpciones();
 }
 function numeroVueltas(trazado) {
@@ -260,17 +297,17 @@ function numeroVueltas(trazado) {
 }
 function pintarOpcionesMenu() {
   $('division').hidden = opciones.modo !== '2';
-  const { ambienteFijo, trazado } = PISTAS[opciones.pista];
+  const { ambienteFijo, trazado, obstaculos, cesped } = PISTAS[opciones.pista];
   const etiqueta = $('etiqueta-objetos');
-  etiqueta.dataset.i18n = ambienteFijo === 'alpino' ? 'rocasHeladas' : 'obstaculos';
+  etiqueta.dataset.i18n = obstaculos.rocasHeladas ? 'rocasHeladas' : 'obstaculos';
   etiqueta.textContent = ui.t[etiqueta.dataset.i18n];
-  $('aviso-hielo').hidden = ambienteFijo !== 'alpino';
+  $('aviso-hielo').hidden = !cesped.nombreHielo;
   $('aviso-neon').hidden = ambienteFijo !== 'neon';
   $('pantalla-menu').dataset.pista = opciones.pista;
   expositor?.ambientar(opciones.pista);
   pintarGuiaPista();
   const vueltas = numeroVueltas(trazado);
-  $('opcion-fantasma').hidden = opciones.modo !== '1';
+  $('opcion-fantasma').hidden = modoTutorial || opciones.modo !== '1';
   const ayudaFantasma = $('ayuda-fantasma');
   ayudaFantasma.hidden = opciones.modo !== '1' || !opciones.fantasma;
   ayudaFantasma.dataset.i18n = vueltas === 1 ? 'fantasmaSprint' : 'fantasmaCarrera';
@@ -282,6 +319,8 @@ function pintarOpcionesMenu() {
   $('pilotos-expositor').hidden = !multi;
   document.querySelectorAll('[data-control-j2]').forEach((celda) => (celda.hidden = !multi));
   document.querySelectorAll('[data-control-solo]').forEach((celda) => (celda.hidden = multi));
+  document.querySelector('[data-control-manual]').hidden = modoTutorial;
+  $('control-caja-automatica').hidden = !modoTutorial;
   pintarExpositor();
 }
 function pintarGuiaPista() {
@@ -576,7 +615,7 @@ function rumboVisible(j) {
 function prepararFantasma(piloto) {
   if (jugadores.length !== 1 || salidaPrueba) return;
   const clave = claveFantasma(claveRecord(pistaActiva.trazado, piloto.carrera.vueltas));
-  if (!modoTest) {
+  if (!modoTest && !modoTutorial) {
     grabacionFantasma = crearGrabacion();
     grabacionFantasma.clave = clave;
     grabacionFantasma.tomarPose = () => ({
@@ -655,7 +694,7 @@ async function iniciarPartida() {
     $('ajustes-carrera').open = false;
     partida = {
       fase: 'cuenta',
-      cuenta: pistaActiva.trazado.cuentaAtras,
+      cuenta: modoTutorial ? 0 : pistaActiva.trazado.cuentaAtras,
       previa: 'corriendo',
       ganador: null,
       inspeccion: false,
@@ -670,6 +709,16 @@ async function iniciarPartida() {
     segundoCuenta = 0;
     recordAnterior = leerRecord(pistaActiva.trazado);
     nuevoRecord = false;
+    tutorialPaso = modoTutorial ? 0 : -1;
+    tutorialGuiaActiva = modoTutorial;
+    tutorialEsperandoAccion = false;
+    tutorialAccionPendiente = false;
+    tutorialDemoraPausa = 0;
+    tutorialAvisoActual = null;
+    tutorialConsejoFinalVisto = false;
+    tutorialAvisosPendientes = [];
+    tutorialAvisosProgramados = new Set();
+    tutorialAvisosMostrados = new Set();
     document.querySelector('.resultado-tarjeta').classList.remove('ganador');
     objetos.grupo.visible = opciones.objetos;
     fisica.activarObjetos(opciones.objetos);
@@ -706,7 +755,11 @@ function salida() {
   jugadores.forEach((j) => iniciarCarrera(j.carrera));
   audio.efecto('salida');
   mensaje(ui.t.juega);
-  pintarPantallas();
+  if (modoTutorial && tutorialGuiaActiva) {
+    pausar();
+  } else {
+    pintarPantallas();
+  }
 }
 function pausar() {
   if (!['corriendo', 'cuenta'].includes(partida.fase)) return;
@@ -728,8 +781,84 @@ function continuar() {
   $('escena').focus({ preventScroll: true });
   pintarPantallas();
 }
+function continuarTutorial() {
+  if (partida.fase !== 'pausa') return;
+  if (modoTutorial && tutorialGuiaActiva) {
+    if (tutorialAvisoActual) {
+      tutorialAvisoActual = null;
+      terminarSiTutorialCompleto();
+      continuar();
+      mostrarAvisoTutorialPendiente();
+      return;
+    }
+    if (tutorialPaso === ui.t.tutorialPasos.length - 1) {
+      tutorialEsperandoAccion = false;
+      tutorialConsejoFinalVisto = true;
+      terminarSiTutorialCompleto();
+    } else {
+      tutorialEsperandoAccion = true;
+    }
+  }
+  continuar();
+  mostrarAvisoTutorialPendiente();
+}
+function marcarAccionTutorial(accion) {
+  if (
+    modoTutorial &&
+    tutorialGuiaActiva &&
+    tutorialEsperandoAccion &&
+    objetivosTutorial[tutorialPaso] === accion &&
+    !tutorialAccionPendiente
+  ) {
+    tutorialAccionPendiente = true;
+    tutorialDemoraPausa = accion === 'miniturbo' ? 0.75 : 0;
+  }
+}
+function programarAvisoTutorial(clave, demora = 0) {
+  if (
+    !modoTutorial ||
+    !tutorialGuiaActiva ||
+    !avisosTutorial.includes(clave) ||
+    tutorialAvisosProgramados.has(clave)
+  ) return;
+  tutorialAvisosProgramados.add(clave);
+  tutorialAvisosPendientes.push({ clave, demora });
+}
+function mostrarAvisoTutorialPendiente(dt = 0) {
+  if (
+    partida.fase !== 'corriendo' ||
+    !tutorialGuiaActiva ||
+    tutorialAvisoActual ||
+    tutorialAvisosPendientes.length === 0
+  ) return;
+  const siguiente = tutorialAvisosPendientes[0];
+  siguiente.demora = Math.max(0, siguiente.demora - dt);
+  if (siguiente.demora > 0 || tutorialAccionPendiente) return;
+  tutorialAvisosPendientes.shift();
+  tutorialAvisoActual = siguiente.clave;
+  tutorialAvisosMostrados.add(siguiente.clave);
+  pausar();
+}
+function terminarSiTutorialCompleto() {
+  if (
+    tutorialGuiaActiva &&
+    tutorialConsejoFinalVisto &&
+    tutorialAvisosPendientes.length === 0 &&
+    tutorialAvisosMostrados.size === avisosTutorial.length
+  ) {
+    tutorialGuiaActiva = false;
+    if (!modoTest) {
+      try {
+        localStorage.setItem(CLAVE_ACCESO_TUTORIAL, 'completed');
+      } catch (error) {
+        console.error(error);
+        mensaje(ui.t.tutorialProgresoError);
+      }
+    }
+  }
+}
 function alternarPausa() {
-  if (partida.fase === 'pausa') continuar();
+  if (partida.fase === 'pausa') continuarTutorial();
   else pausar();
 }
 function volverMenu() {
@@ -738,6 +867,16 @@ function volverMenu() {
   salidaPrueba = null;
   partida.fase = 'menu';
   partida.inspeccion = false;
+  tutorialPaso = -1;
+  tutorialGuiaActiva = false;
+  tutorialEsperandoAccion = false;
+  tutorialAccionPendiente = false;
+  tutorialDemoraPausa = 0;
+  tutorialAvisoActual = null;
+  tutorialConsejoFinalVisto = false;
+  tutorialAvisosPendientes = [];
+  tutorialAvisosProgramados = new Set();
+  tutorialAvisosMostrados = new Set();
   if (orbit) orbit.enabled = false;
   teclas.clear();
   $('mensaje').textContent = '';
@@ -825,6 +964,20 @@ function retirarCocheTerminado(j) {
   fisica.quitarCoche(j);
 }
 
+function cambiarMarchaAutomatica(j, velocidadMaxima) {
+  const cambio = j.estado.cambio;
+  const velocidadKmh = Math.abs(j.estado.velocidad) * 3.6;
+  const limiteActual = MARCHAS[cambio.marcha - 1] * velocidadMaxima / 120 * 3.6;
+  let salto = 0;
+  if (cambio.marcha < MARCHAS.length && velocidadKmh >= limiteActual * 0.9) {
+    salto = 1;
+  } else if (cambio.marcha > 1) {
+    const limiteAnterior = MARCHAS[cambio.marcha - 2] * velocidadMaxima / 120 * 3.6;
+    if (velocidadKmh < limiteAnterior * 0.65) salto = -1;
+  }
+  if (salto && cambiarMarcha(j.estado, salto)) audio.efecto('marcha');
+}
+
 function paso(dt) {
   if (partida.fase !== 'corriendo') return;
   compartidas.forEach((z) => (z.recarga = Math.max(0, z.recarga - dt)));
@@ -838,9 +991,28 @@ function paso(dt) {
     j.recuperando = Math.max(0, j.recuperando - dt);
     j.trompo = Math.max(0, j.trompo - dt);
     j.cesped = terreno.porcentajeCesped(j.estado, j.puntos);
-    const suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
+    const hieloAnterior = j.hielo,
+      suelo = terreno.superficieEn(j.estado.x, j.estado.z, j.estado.y);
     j.hielo = suelo?.hielo ?? false;
+    if (modoTutorial && tutorialGuiaActiva && j.id === 1 && j.hielo && !hieloAnterior)
+      programarAvisoTutorial('hielo');
+    if (
+      modoTutorial &&
+      tutorialGuiaActiva &&
+      j.id === 1 &&
+      !tutorialAvisosProgramados.has('obstaculos')
+    ) {
+      const cercaDeObstaculo = [...objetos.rocas, ...objetos.platanos].some(
+        (objeto) => Math.hypot(j.estado.x - objeto.x, j.estado.z - objeto.z) <= 14,
+      );
+      if (cercaDeObstaculo) programarAvisoTutorial('obstaculos');
+    }
     const entrada = entradaJugador(j);
+    if (j.id === 1 && tutorialEsperandoAccion) {
+      if (Math.abs(j.estado.velocidad) > 0.5 && (entrada.has('KeyA') || entrada.has('KeyD')))
+        marcarAccionTutorial('girar');
+      if (entrada.has('KeyS')) marcarAccionTutorial('frenar');
+    }
     const inmovil = j.recuperando > 0 || j.penalizacionSalida > 0 || j.aturdimiento > 0;
     j.acelerador = !inmovil && entrada.has('KeyW')
       ? 1
@@ -852,10 +1024,14 @@ function paso(dt) {
       fueraPista: j.cesped > 0,
     });
     if (eventoDerrape.iniciado) audio.efecto('derrape');
-    if (eventoDerrape.miniturbo) audio.efecto('miniturbo');
+    if (eventoDerrape.miniturbo) {
+      audio.efecto('miniturbo');
+      if (j.id === 1) marcarAccionTutorial('miniturbo');
+    }
     const mejorada = ajustarConduccion(j.definicion.conduccion, j.estado.velocidad, j.nitro);
     const conMiniturbo = ajustarConduccionDerrape(mejorada, j.derrape);
     const ajustes = conduccionEnTerreno(conMiniturbo, j.cespedConfig, j.cesped);
+    if (modoTutorial) cambiarMarchaAutomatica(j, ajustes.velocidadMaxima);
     j.limiteHud = j.estado.velocidad < 0
       ? ajustes.velocidadMarchaAtras
       : limiteMarcha(j.estado, ajustes.velocidadMaxima);
@@ -880,19 +1056,22 @@ function paso(dt) {
   for (const j of jugadores) {
     if (j.carrera.fase === 'terminada') continue;
     j.avance = fisica.leer(j, CONFIG.limites.activo ? limite : null, terreno);
+    if (j.id === 1 && tutorialEsperandoAccion && tutorialPaso === 0 && j.estado.velocidad >= 2)
+      marcarAccionTutorial('acelerar');
     j.distanciaFrame += j.avance;
     if (j.aturdimiento > 0) continue;
-    if (
-      actualizarNitro(
-        j.nitro,
-        j.anterior,
-        { ...j.estado, avance: j.avance },
-        dt,
-        (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
-        compartidas,
-      )
-    )
+    const nitroActivado = actualizarNitro(
+      j.nitro,
+      j.anterior,
+      { ...j.estado, avance: j.avance },
+      dt,
+      (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
+      compartidas,
+    );
+    if (nitroActivado) {
       audio.efecto('nitro');
+      if (modoTutorial && j.id === 1) programarAvisoTutorial('nitro', 0.75);
+    }
     if (opciones.objetos && j.fantasma === 0 && j.trompo === 0) {
       const b = fisica.platanoEn(j);
       if (b) {
@@ -917,6 +1096,8 @@ function paso(dt) {
       dt,
       (x, z) => terreno.tipoEn(x, z, j.estado.y) === 'asfalto',
     );
+    if (modoTutorial && j.id === 1 && control === 0 && j.carrera.control !== 0)
+      programarAvisoTutorial('checkpoint');
     if (grabacionFantasma)
       grabarPose(grabacionFantasma, j.carrera.tiempo, grabacionFantasma.tomarPose, terminado);
     if (terminado) {
@@ -931,11 +1112,21 @@ function paso(dt) {
     const radioAviso = pistaActiva.trazado.radioAvisoSentido ?? Infinity;
     j.malSentido = j.estado.velocidad > 2 && distanciaControl <= radioAviso && dot < -0.55;
   }
+  if (tutorialAccionPendiente && tutorialEsperandoAccion) {
+    tutorialDemoraPausa = Math.max(0, tutorialDemoraPausa - dt);
+    if (tutorialDemoraPausa === 0) {
+      tutorialAccionPendiente = false;
+      tutorialEsperandoAccion = false;
+      tutorialPaso = Math.min(tutorialPaso + 1, ui.t.tutorialPasos.length - 1);
+      pausar();
+    }
+  }
+  mostrarAvisoTutorialPendiente(dt);
   if (localesFinalizados(jugadores)) {
     const ganador = resolverGanador(jugadores);
     partida.ganador = ganador;
     partida.fase = 'resultado';
-    if (jugadores.length === 1 && !salidaPrueba && !modoTest) {
+    if (jugadores.length === 1 && !salidaPrueba && !modoTest && !modoTutorial) {
       try {
         nuevoRecord = guardarMarca(
           localStorage,
@@ -1118,6 +1309,41 @@ function pintarPantallas() {
   $('salir-pausa').hidden = salidaBloqueada;
   $('ayuda-teclas').querySelector('span').textContent = salidaBloqueada ? ui.t.atajosSinReinicio : ui.t.atajos;
   $('pausa').textContent = pausa ? ui.t.continuar : ui.t.pausa;
+  const avisoTutorial = tutorialAvisoActual
+    ? ui.t.tutorialAvisos[tutorialAvisoActual]
+    : null;
+  const mostrarTutorial = Boolean(
+    pausa &&
+    modoTutorial &&
+    tutorialGuiaActiva &&
+    (avisoTutorial || (tutorialPaso >= 0 && (!tutorialConsejoFinalVisto || tutorialEsperandoAccion))),
+  );
+  $('tutorial-instruccion').hidden = !mostrarTutorial;
+  $('pausa-titulo').hidden = mostrarTutorial;
+  $('pausa-ayuda').hidden = mostrarTutorial;
+  if (mostrarTutorial) {
+    const paso = avisoTutorial ?? ui.t.tutorialPasos[tutorialPaso],
+      ultimo = !avisoTutorial && tutorialPaso === ui.t.tutorialPasos.length - 1,
+      claveBoton = avisoTutorial
+      ? 'tutorialContinuar'
+      : ultimo
+        ? 'tutorialPracticar'
+        : tutorialPaso === 0 && !tutorialEsperandoAccion
+          ? 'tutorialEmpezar'
+          : 'tutorialContinuar';
+    $('tutorial-progreso').textContent = avisoTutorial
+      ? ui.t.tutorialConsejo
+      : ui.t.tutorialNumero
+        .replace('{paso}', String(tutorialPaso + 1))
+        .replace('{total}', String(ui.t.tutorialPasos.length));
+    $('tutorial-titulo').textContent = paso.titulo;
+    $('tutorial-texto').textContent = paso.texto;
+    $('continuar').dataset.i18n = claveBoton;
+    $('continuar').textContent = ui.t[claveBoton];
+  } else {
+    $('continuar').dataset.i18n = 'continuar';
+    $('continuar').textContent = ui.t.continuar;
+  }
   $('audio').setAttribute('aria-pressed', String(opciones.sonido));
   $('estado-global').textContent = menu
     ? nombrePista()
@@ -1135,7 +1361,7 @@ function nombrePista() {
 function mostrarResultados() {
   const t = ui.t;
   const multi = jugadores.length === 2;
-  const comparacion = !multi && !salidaPrueba && !modoTest;
+  const comparacion = !multi && !salidaPrueba && !modoTest && !modoTutorial;
   const diferencia = comparacion && recordAnterior !== null
     ? Math.floor(jugadores[0].carrera.tiempo * 1000) - Math.floor(recordAnterior * 1000)
     : null;
@@ -1145,7 +1371,9 @@ function mostrarResultados() {
     ? partida.ganador === 'empate' ? t.empate : t.gana + ' J' + partida.ganador
     : t.completada;
   $('pista-resultado').textContent = nombrePista();
-  const resumen = multi ? '' : !comparacion ? t.entrenamiento : nuevoRecord ? t.nuevoRecord : '';
+  const resumen = multi
+    ? ''
+    : modoTutorial ? t.tutorialResumen : !comparacion ? t.entrenamiento : nuevoRecord ? t.nuevoRecord : '';
   estado.replaceChildren();
   if (resumen) estado.append(resumen);
   if (diferencia !== null) {
@@ -1241,7 +1469,7 @@ function enlazar() {
   $('revancha').addEventListener('click', () => iniciarPartida());
   $('reiniciar').addEventListener('click', () => iniciarPartida());
   $('pausa').addEventListener('click', alternarPausa);
-  $('continuar').addEventListener('click', continuar);
+  $('continuar').addEventListener('click', continuarTutorial);
   $('vista').addEventListener('click', verCircuito);
   for (const id of ['menu', 'salir-pausa', 'salir-resultados'])
     $(id).addEventListener('click', volverMenu);
@@ -1329,14 +1557,17 @@ function enlazar() {
     teclas.add(e.code);
     comprobarSalida(e.code);
     if (e.repeat) return;
-    if (partida.fase === 'corriendo') {
+    if (!modoTutorial && partida.fase === 'corriendo') {
       const comando = { KeyQ: [0, -1], KeyE: [0, 1], KeyK: [1, -1], KeyL: [1, 1] }[e.code];
-      if (comando && jugadores[comando[0]] && jugadores[comando[0]].carrera.fase !== 'terminada' && cambiarMarcha(jugadores[comando[0]].estado, comando[1])) audio.efecto('marcha');
+      if (comando && jugadores[comando[0]] && jugadores[comando[0]].carrera.fase !== 'terminada' && cambiarMarcha(jugadores[comando[0]].estado, comando[1])) {
+        audio.efecto('marcha');
+        if (comando[0] === 0) marcarAccionTutorial('cambio');
+      }
     }
     if (e.code === 'KeyP' || e.code === 'Escape') alternarPausa();
     if (e.code === 'Space') {
       if (partida.fase === 'menu' || partida.fase === 'resultado') iniciarPartida();
-      else if (partida.fase === 'pausa') continuar();
+      else if (partida.fase === 'pausa') continuarTutorial();
     }
     if (e.code === 'KeyR' && listo && partida.fase !== 'menu' && !bloquearSalidaLocal(jugadores, partida.fase)) iniciarPartida();
     if (e.code === 'KeyF') recuperar(1);
@@ -1439,7 +1670,9 @@ function mostrarEstadoCarga(estado) {
   listo = estado === 'listo';
   const boton = $('empezar');
   boton.disabled = !listo;
-  boton.dataset.i18n = estado === 'cargando' ? 'cargando' : 'empezar';
+  boton.dataset.i18n = estado === 'cargando'
+    ? 'cargando'
+    : estado === 'listo' && modoTutorial ? 'empezarTutorial' : 'empezar';
   boton.textContent = ui.t[boton.dataset.i18n];
   $('estado-carga').hidden = listo;
   $('diagnostico').hidden = estado !== 'error';
@@ -1565,6 +1798,7 @@ async function inicializar() {
     pintarExpositor();
     fisica = mundoFisico;
     await seleccionarPista();
+    if (modoTutorial) await iniciarPartida();
   } catch (error) {
     mostrarErrorCarga(error);
   }

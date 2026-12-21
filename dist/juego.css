@@ -896,6 +896,24 @@ pre {
   margin: auto;
   text-align: center;
 }
+#tutorial-instruccion {
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid #53c6ce55;
+  border-radius: 12px;
+  background: #07182bd9;
+}
+#tutorial-progreso {
+  display: block;
+}
+#tutorial-instruccion h2 {
+  margin: 10px 0;
+  font-size: 32px;
+}
+#tutorial-instruccion p {
+  margin: 0;
+  font-size: 15px;
+}
 .tarjeta h2 {
   font:
     italic 40px/1.1 Impact,
@@ -2211,6 +2229,18 @@ body.dos-jugadores .jugador-hud { --arriba: 36px; }
   --luz-principal-expositor: #d2f3ff;
   --luz-secundaria-expositor: #f270ff;
   --plato-expositor: #281b38;
+}
+#pantalla-menu[data-pista='circuito-tutorial'] {
+  --arte-menu: none;
+  --acento-menu: #ffe244;
+  --acento-menu-suave: #ffe2442b;
+  --acento-menu-oscuro: #27220a;
+  --panel-menu: #171a13ed;
+  --borde-menu: #e8d25b55;
+  --velo-menu: #10150e;
+  --luz-principal-expositor: #fff8cc;
+  --luz-secundaria-expositor: #a7cf74;
+  --plato-expositor: #30351f;
 }
 #pantalla-menu::before,
 #pantalla-menu::after {

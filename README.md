@@ -14,7 +14,7 @@ Durante la carrera se oyen únicamente muestras MP3 en bucle, con velocidad y vo
 
 La portada incluye un garaje 3D tipo box: al elegir un vehículo, entra automáticamente al taller y el portón se cierra. También puedes moverlo con WASD, las flechas o los controles táctiles.
 
-El menú de carrera presenta los circuitos en tarjetas visuales y da protagonismo al vehículo 3D sobre una plataforma iluminada. El fondo, la iluminación y el color de acento cambian con la pista elegida. La guía de pista y sus objetos se pueden desplegar cuando hacen falta; las opciones avanzadas y los controles permanecen agrupados. Permite inspeccionar el vehículo girándolo con el ratón, el tacto o las flechas. Ofrece **Costa Turbo**, **Ciudad Neón** y **Cumbre Helada**, con opciones de modo, vueltas y prestaciones.
+El menú de carrera presenta los circuitos en tarjetas visuales y da protagonismo al vehículo 3D sobre una plataforma iluminada. El fondo, la iluminación y el color de acento cambian con la pista elegida. La guía de pista y sus objetos se pueden desplegar cuando hacen falta; las opciones avanzadas y los controles permanecen agrupados. Permite inspeccionar el vehículo girándolo con el ratón, el tacto o las flechas. Ofrece **Costa Turbo**, **Ciudad Neón**, **Cumbre Helada** y **Circuito Tutorial**, con opciones de modo, vueltas y prestaciones.
 
 La radio del menú reproduce **Engine**, de Alex Productions, en bucle e intenta iniciarla automáticamente al entrar. El control permite silenciarla. La música se detiene al iniciar la carrera y, si el navegador bloquea el autoplay, el botón permite activarla con un toque. El MP3 está en `dist/assets/music/`.
 
@@ -23,8 +23,11 @@ En la sección de controles de la web puedes alternar entre contrarreloj y multi
 - **Costa Turbo** tiene 13 controles, 6 rocas, 6 plátanos y 7 zonas de nitro.
 - **Cumbre Helada** recorre 2,41 km, con 34 m de desnivel, 17 controles y cinco placas de hielo.
 - **Ciudad Neón** recorre 3,74 km entre canales, con 17 controles y 8 zonas de nitro.
+- **Circuito Tutorial** comparte la partida normal: 18 controles, 4 rocas, 5 plátanos, 4 zonas de nitro y 7 placas de hielo.
 
 Al seleccionar una pista, el menú muestra su descripción, el recuento de controles y objetos, los efectos de cada obstáculo o zona de nitro y consejos para mejorar la trazada. La guía cambia con el circuito, el idioma y la opción de obstáculos.
+
+Al entrar por primera vez, solo aparece el Circuito Tutorial y los modos de juego quedan bloqueados. «Jugar ahora» abre `dist/tutorial.html`; la carrera empieza automáticamente pausada en la primera instrucción, con un jugador, el coche Clásico y cambios automáticos. Completa las lecciones y los consejos de pista para desbloquear los otros circuitos y modos. También puedes omitir el tutorial desde la portada; una advertencia explica que así no aprenderás los controles. El acceso se guarda en el navegador.
 
 ## Ejecutar
 
@@ -32,7 +35,7 @@ Sirve la carpeta del proyecto con Live Server y abre `dist/index.html`; también
 
 Si el botón «Empezar» permanece desactivado, abre «Modelos y ajustes» en el menú del juego para ver el error de carga. El catálogo de pistas está en `dist/pistas.js`. Las opciones generales y los parámetros del prototipo están en `dist/config.js`, `dist/ajustes-juego.js`, `dist/carrera.js` y `dist/nitro.js`.
 
-Para correr en Ciudad Neón, elige la pista en la portada o abre [Ciudad Neón](dist/jugar.html?pista=ciudad-neon). El menú permite cambiar el modo, elegir entre una y tres vueltas y activar el fantasma en solitario. Durante la carrera usa «Pausa» y «Ver circuito» para inspeccionar la ciudad. Los reflejos y la iluminación dependen de los módulos del juego y del GLB que hay en `dist/assets/Modelos/`.
+Para correr en Ciudad Neón, elige la pista en la portada o abre [Ciudad Neón](dist/jugar.html?pista=ciudad-neon). Para entrar al Circuito Tutorial con la interfaz y reglas habituales, abre [Circuito Tutorial](dist/jugar.html?pista=circuito-tutorial). El menú permite cambiar el modo, elegir entre una y tres vueltas y activar el fantasma en solitario. Durante la carrera usa «Pausa» y «Ver circuito» para inspeccionar la ciudad. Los reflejos y la iluminación dependen de los módulos del juego y del GLB que hay en `dist/assets/Modelos/`.
 
 ## Controles
 
@@ -64,6 +67,6 @@ Consulta `dist/GUIA_THREEJS.md` para el flujo técnico y los puntos de configura
 
 ## Próximos desarrollos
 
-Primero: resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y tres circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
+Primero: resultados con parciales e historial. Después: bots para carreras en solitario. Con bots y cuatro circuitos funcionales, un torneo de tres carreras sumará los tiempos de finalización de cada participante; ganará el menor total. Al completar su tercera vuelta, cada coche dejará de ocupar pista y de colisionar, mientras los demás terminan. La puntuación y el resultado del torneo se mostrarán cuando todos hayan acabado.
 
 Cada trazado define sus superficies transitables y las reglas de carrera. El multijugador online y los controles táctiles no forman parte del prototipo actual.

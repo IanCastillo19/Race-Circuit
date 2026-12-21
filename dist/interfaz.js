@@ -7,6 +7,7 @@ export const TEXTOS = {
     nivelFacil: "Fácil",
     nivelMedio: "Media",
     nivelDificil: "Difícil",
+    nivelPractica: "Práctica",
     prestacionesMenu: "Prestaciones",
     opcionesMenu: "Opciones",
     vehiculoMenu: "Vehículo",
@@ -18,6 +19,9 @@ export const TEXTOS = {
     frenarControl: "Frenar y marcha atrás",
     girarControl: "Girar",
     marchasControl: "Bajar / subir marcha",
+    cambiosAutomaticosControl: "Cambios automáticos",
+    cajaAutomaticaAyuda: "El coche cambia de marcha automáticamente.",
+    tutorialProgresoError: "No se pudo guardar que completaste el tutorial. Revisa el almacenamiento del navegador.",
     derrapeControl: "Derrapar",
     recuperarControl: "Volver al último control",
     shiftIzq: "Mayús izq.",
@@ -55,6 +59,28 @@ export const TEXTOS = {
     consejoCumbre: 'Reduce antes de las placas y entra recto: el hielo baja mucho el agarre lateral. Evita volantazos; corrige la línea antes y acelera al recuperar adherencia.',
     descripcionNeon: 'Un recorrido nocturno de 3,74 km y 17 controles cruza canales y pasos elevados entre neones.',
     consejoNeon: 'Sigue la Calzada en los cruces elevados y pasa los controles en orden. Derrapa para salir rápido de las curvas; usa el nitro en rectas y evita recortar por fuera.',
+    descripcionTutorial: 'Circuito de práctica con 18 controles, cuatro rocas, cinco plátanos, cuatro zonas de nitro y siete placas de hielo.',
+    consejoTutorial: 'Conduce con los controles habituales. Los cambios son automáticos. Esquiva rocas y plátanos, activa el nitro al cruzar sus zonas y corrige suavemente sobre el hielo.',
+    tutorialPasos: [
+      { titulo: 'Acelera', texto: 'Mantén W o ↑ para arrancar. Los cambios de marcha son automáticos: tú solo concéntrate en conducir.' },
+      { titulo: 'Gira', texto: 'Con el coche en marcha, pulsa A o D; también puedes usar ← y → para tomar las curvas.' },
+      { titulo: 'Frena y da marcha atrás', texto: 'Pulsa S o ↓ para frenar. Si sigues pulsando cuando estés detenido, el coche irá marcha atrás.' },
+      { titulo: 'Haz un miniturbo', texto: 'Mientras aceleras, mantén Shift y gira para cargar el derrape. Suelta Shift cuando el medidor se cargue para impulsarte.' },
+      { titulo: 'Nitro, obstáculos e hielo', texto: 'El nitro se activa al cruzar una zona en movimiento y sobre asfalto. Evita rocas y plátanos; el hielo reduce el agarre. Te daré consejos al llegar a cada zona. Cuando hayas visto todos los consejos, se desbloquearán los demás circuitos y modos en la portada.' },
+    ],
+    tutorialAvisos: {
+      checkpoint: { titulo: 'Sigue los controles', texto: 'Cruza los arcos en orden y por el asfalto. La flecha del HUD indica cuál es el siguiente; si te saltas uno, no podrás completar la vuelta.' },
+      nitro: { titulo: '¡Nitro activado!', texto: 'Las zonas de nitro se activan al cruzarlas en movimiento y sobre asfalto. Aprovecha el impulso en una recta y deja que se recarguen.' },
+      obstaculos: { titulo: '¡Obstáculos adelante!', texto: 'Esquiva las rocas: te aturden al golpearlas. Los plátanos hacen trompear y reducen la velocidad; rodea ambos.' },
+      hielo: { titulo: 'Hielo: suavidad', texto: 'Aquí el coche pierde agarre. Frena antes de la placa, evita volantazos y corrige la trazada suavemente.' },
+    },
+    tutorialNumero: 'PASO {paso} DE {total}',
+    tutorialConsejo: 'CONSEJO DE PISTA',
+    tutorialEmpezar: 'Empezar lección',
+    tutorialContinuar: 'Continuar',
+    tutorialPracticar: 'Seguir practicando',
+    empezarTutorial: 'EMPEZAR TUTORIAL →',
+    tutorialResumen: 'Tutorial guiado: récord desactivado.',
     ajustesCarrera: "Opciones de carrera",
     expositorNoDisponible: "Vista 3D no disponible",
     frenteRecord: "frente al récord anterior",
@@ -95,6 +121,7 @@ export const TEXTOS = {
     deportivoPerfil: 'Rápido y preciso',
     pista: 'Pista',
     ciudadNeon: 'Ciudad Neón',
+    circuitoTutorial: 'Circuito Tutorial',
     avisoNeon: '3,74 km · 17 controles · 8 zonas de nitro',
     rocasHeladas: 'Rocas heladas',
     obstaculos: 'Rocas y plátanos',
@@ -172,6 +199,7 @@ export const TEXTOS = {
     nivelFacil: "Fàcil",
     nivelMedio: "Mitjana",
     nivelDificil: "Difícil",
+    nivelPractica: "Pràctica",
     prestacionesMenu: "Prestacions",
     opcionesMenu: "Opcions",
     vehiculoMenu: "Vehicle",
@@ -183,6 +211,9 @@ export const TEXTOS = {
     frenarControl: "Frenar i marxa enrere",
     girarControl: "Girar",
     marchasControl: "Baixar / pujar marxa",
+    cambiosAutomaticosControl: "Canvis automàtics",
+    cajaAutomaticaAyuda: "El cotxe canvia de marxa automàticament.",
+    tutorialProgresoError: "No s’ha pogut desar que has completat el tutorial. Revisa l’emmagatzematge del navegador.",
     derrapeControl: "Derrapar",
     recuperarControl: "Tornar al darrer control",
     shiftIzq: "Maj. esq.",
@@ -220,6 +251,28 @@ export const TEXTOS = {
     consejoCumbre: 'Redueix abans de les plaques i entra-hi recte: el gel redueix molt l’adherència lateral. Evita volantades; corregeix la traçada abans i accelera quan recuperis adherència.',
     descripcionNeon: 'Un recorregut nocturn de 3,74 km i 17 controls travessa canals i passos elevats entre neons.',
     consejoNeon: 'Segueix la Calçada als passos elevats i travessa els controls en ordre. Derrapa per sortir ràpid dels revolts; usa el nitro a les rectes i no retallis per fora.',
+    descripcionTutorial: 'Circuit de pràctica amb 18 controls, quatre roques, cinc plàtans, quatre zones de nitro i set plaques de gel.',
+    consejoTutorial: 'Condueix amb els controls habituals. Els canvis són automàtics. Esquiva les roques i els plàtans, activa el nitro en travessar-ne les zones i corregeix suaument sobre el gel.',
+    tutorialPasos: [
+      { titulo: 'Accelera', texto: 'Mantén W o ↑ per arrencar. Els canvis de marxa són automàtics: tu només concentra’t a conduir.' },
+      { titulo: 'Gira', texto: 'Amb el cotxe en marxa, prem A o D; també pots fer servir ← i → per prendre els revolts.' },
+      { titulo: 'Frena i fes marxa enrere', texto: 'Prem S o ↓ per frenar. Si continues prement quan estiguis aturat, el cotxe anirà marxa enrere.' },
+      { titulo: 'Fes un miniturbo', texto: 'Mentre acceleres, mantén Maj. i gira per carregar el derrapatge. Deixa anar Maj. quan el marcador es carregui per impulsar-te.' },
+      { titulo: 'Nitro, obstacles i gel', texto: 'El nitro s’activa en travessar una zona en moviment i sobre asfalt. Evita les roques i els plàtans; el gel redueix l’adherència. T’avisaré quan arribis a cada zona. Quan hagis vist tots els consells, es desbloquejaran els altres circuits i modes a la portada.' },
+    ],
+    tutorialAvisos: {
+      checkpoint: { titulo: 'Segueix els controls', texto: 'Travessa els arcs en ordre i per l’asfalt. La fletxa del HUD indica quin és el següent; si te’n saltes un, no podràs completar la volta.' },
+      nitro: { titulo: 'Nitro activat!', texto: 'Les zones de nitro s’activen en travessar-les en moviment i sobre asfalt. Aprofita l’impuls en una recta i deixa que es recarreguin.' },
+      obstaculos: { titulo: 'Obstacles al davant!', texto: 'Esquiva les roques: t’aturen quan hi xoques. Els plàtans et fan girar i redueixen la velocitat; evita tots dos.' },
+      hielo: { titulo: 'Gel: suavitat', texto: 'Aquí el cotxe perd adherència. Frena abans de la placa, evita girs bruscos i corregeix la traçada suaument.' },
+    },
+    tutorialNumero: 'PAS {paso} DE {total}',
+    tutorialConsejo: 'CONSELL DE CIRCUIT',
+    tutorialEmpezar: 'Comença la lliçó',
+    tutorialContinuar: 'Continua',
+    tutorialPracticar: 'Continua practicant',
+    empezarTutorial: 'COMENÇA EL TUTORIAL →',
+    tutorialResumen: 'Tutorial guiat: rècord desactivat.',
     ajustesCarrera: "Opcions de cursa",
     expositorNoDisponible: "Vista 3D no disponible",
     frenteRecord: "respecte al rècord anterior",
@@ -260,6 +313,7 @@ export const TEXTOS = {
     deportivoPerfil: 'Ràpid i precís',
     pista: 'Circuit',
     ciudadNeon: 'Ciutat Neó',
+    circuitoTutorial: 'Circuit d’entrenament',
     avisoNeon: '3,74 km · 17 controls · 8 zones de nitro',
     rocasHeladas: 'Roques glaçades',
     obstaculos: 'Roques i plàtans',
@@ -337,6 +391,7 @@ export const TEXTOS = {
     nivelFacil: "Easy",
     nivelMedio: "Medium",
     nivelDificil: "Hard",
+    nivelPractica: "Practice",
     prestacionesMenu: "Performance",
     opcionesMenu: "Options",
     vehiculoMenu: "Vehicle",
@@ -348,6 +403,9 @@ export const TEXTOS = {
     frenarControl: "Brake and reverse",
     girarControl: "Steer",
     marchasControl: "Shift down / up",
+    cambiosAutomaticosControl: "Automatic gears",
+    cajaAutomaticaAyuda: "The car changes gear automatically.",
+    tutorialProgresoError: "Could not save your tutorial completion. Check browser storage.",
     derrapeControl: "Drift",
     recuperarControl: "Return to the last checkpoint",
     shiftIzq: "Left Shift",
@@ -385,6 +443,28 @@ export const TEXTOS = {
     consejoCumbre: 'Slow before the ice and enter straight: lateral grip drops sharply. Avoid sudden steering; correct your line before the patch and accelerate once grip returns.',
     descripcionNeon: 'A 3.74 km night run with 17 checkpoints through neon-lit canals and elevated crossings.',
     consejoNeon: 'Stay on the roadway at elevated crossings and hit checkpoints in order. Drift out of turns; use nitro on straights and avoid cutting off-road.',
+    descripcionTutorial: 'A practice track with 18 checkpoints, four rocks, five bananas, four nitro zones and seven ice patches.',
+    consejoTutorial: 'Use the usual controls. Gear changes are automatic. Dodge rocks and bananas, trigger nitro by crossing its zones, and steer gently over ice.',
+    tutorialPasos: [
+      { titulo: 'Accelerate', texto: 'Hold W or ↑ to start moving. Gear changes are automatic, so you can focus on driving.' },
+      { titulo: 'Steer', texto: 'While moving, press A or D; you can also use ← and → to take corners.' },
+      { titulo: 'Brake and reverse', texto: 'Press S or ↓ to brake. Keep holding it while stopped to reverse.' },
+      { titulo: 'Use a mini-turbo', texto: 'While accelerating, hold Shift and steer to charge a drift. Release Shift when the meter fills to boost.' },
+      { titulo: 'Nitro, obstacles and ice', texto: 'Nitro activates when you cross a zone while moving on asphalt. Avoid rocks and bananas; ice reduces grip. I will give you tips as you reach each area. Once you have seen every tip, the other tracks and game modes will unlock on the home page.' },
+    ],
+    tutorialAvisos: {
+      checkpoint: { titulo: 'Follow the checkpoints', texto: 'Cross each gate in order and stay on asphalt. The HUD arrow points to the next one; missing a gate prevents you from completing the lap.' },
+      nitro: { titulo: 'Nitro activated!', texto: 'Nitro zones activate when crossed while moving on asphalt. Use the boost on a straight and let the zone recharge.' },
+      obstaculos: { titulo: 'Obstacles ahead!', texto: 'Avoid rocks: hitting one stuns you. Bananas make you spin and slow you down; steer around both.' },
+      hielo: { titulo: 'Easy on the ice', texto: 'Grip is lower here. Brake before the patch, avoid sudden steering, and correct your line gently.' },
+    },
+    tutorialNumero: 'STEP {paso} OF {total}',
+    tutorialConsejo: 'TRACK TIP',
+    tutorialEmpezar: 'Start lesson',
+    tutorialContinuar: 'Continue',
+    tutorialPracticar: 'Keep practicing',
+    empezarTutorial: 'START TUTORIAL →',
+    tutorialResumen: 'Guided tutorial: record disabled.',
     ajustesCarrera: "Race options",
     expositorNoDisponible: "3D preview unavailable",
     frenteRecord: "vs. previous best",
@@ -425,6 +505,7 @@ export const TEXTOS = {
     deportivoPerfil: 'Fast and precise',
     pista: 'Track',
     ciudadNeon: 'Neon City',
+    circuitoTutorial: 'Tutorial Circuit',
     avisoNeon: '3.74 km · 17 checkpoints · 8 nitro zones',
     rocasHeladas: 'Icy rocks',
     obstaculos: 'Rocks and bananas',
@@ -550,6 +631,7 @@ function ordenarParrilla(jugadores) {
 
 export function crearInterfaz() {
   let idioma = 'es',
+    transmisionAutomatica = false,
     referencias = [];
   function traducir(nuevo) {
     idioma = Object.hasOwn(TEXTOS, nuevo) ? nuevo : 'es';
@@ -590,7 +672,7 @@ export function crearInterfaz() {
         <div class="hud-instrumentos"><div class="dial" data-ref="dial">
           ${esfera(maximo)}
           <div class="dial-lectura"><small>KM/H</small><strong data-ref="velocidad">0</strong>
-            <span class="dial-auto">MAN <b data-ref="marcha">N</b></span></div>
+            <span class="dial-auto">${transmisionAutomatica ? 'AUTO' : 'MAN'} <b data-ref="marcha">N</b></span></div>
         </div>
         <div class="motor-panel"><span data-ref="motor"></span><div class="rpm-barra"><i data-ref="rpm"></i></div></div>
         <div class="hud-efecto"><span data-ref="efecto"></span><div class="barra-nitro"><span data-ref="nitro"></span></div></div>
@@ -640,7 +722,14 @@ export function crearInterfaz() {
       r.rpm.style.width = Math.min(100, cambio.rpm / 7000 * 100) + '%';
       r.rpm.style.background = cambio.rpm >= 6200 ? '#ff4242' : 'var(--jugador)';
       const textosMotor = { es: ['MOTOR CALADO · Baja a 1ª', 'SUBE MARCHA'], ca: ['MOTOR CALAT · Baixa a 1a', 'PUJA MARXA'], en: ['ENGINE STALLED · Shift to 1st', 'SHIFT UP'] }[idioma];
-      poner(r.motor, cambio.calado ? textosMotor[0] : cambio.rpm >= 6200 && cambio.marcha < 6 ? textosMotor[1] : Math.round(cambio.rpm) + ' RPM');
+      poner(
+        r.motor,
+        !transmisionAutomatica && cambio.calado
+          ? textosMotor[0]
+          : !transmisionAutomatica && cambio.rpm >= 6200 && cambio.marcha < 6
+            ? textosMotor[1]
+            : Math.round(cambio.rpm) + ' RPM',
+      );
       poner(r.marcha, r.ultimaMarcha);
       r.aguja.setAttribute('transform', `rotate(${angulo(kmh, r.maximo)} 100 100)`);
       r.arco.setAttribute('stroke-dasharray', `${fraccion * 100} 100`);
@@ -695,6 +784,9 @@ export function crearInterfaz() {
     traducir,
     crearHuds,
     pintar,
+    setTransmisionAutomatica(automatica) {
+      transmisionAutomatica = automatica;
+    },
     get t() {
       return TEXTOS[idioma];
     },

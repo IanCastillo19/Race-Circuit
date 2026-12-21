@@ -276,6 +276,18 @@ svg {
   gap: 10px;
   align-items: center;
 }
+.hero .text-link[data-skip-tutorial] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.hero [data-skip-tutorial][hidden],
+.tutorial-gate [data-skip-tutorial][hidden],
+.world-tab[hidden],
+#controls-section[hidden] {
+  display: none !important;
+}
 .text-link:hover {
   color: var(--teal);
 }
@@ -465,6 +477,31 @@ svg {
   display: grid;
   grid-template-columns: 0.73fr 1.27fr;
   gap: 25px;
+}
+.tutorial-gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 0 24px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.tutorial-gate[hidden] {
+  display: none;
+}
+.tutorial-gate p {
+  margin: 0;
+  max-width: 700px;
+}
+.tutorial-gate .text-link {
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
 }
 .world-selectors {
   display: flex;

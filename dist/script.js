@@ -8,7 +8,7 @@
       ribbonLaps: '1–3 VUELTAS',
       ribbonFun: 'BUENOS RATOS',
       metaDescription:
-        'Compite en Costa Turbo, Ciudad Neón y Cumbre Helada. Juega a Race Circuit en solitario o a pantalla dividida desde el navegador.',
+        'Compite en cuatro circuitos y aprende a conducir en el Circuito Tutorial. Juega a Race Circuit en solitario o a pantalla dividida desde el navegador.',
       skip: 'Saltar al contenido',
       navLabel: 'Navegación principal',
       navGame: 'El juego',
@@ -22,11 +22,11 @@
       heroTitle1: 'Un mundo nuevo',
       heroTitle2: 'en cada curva.',
       heroDescription:
-        'Acelera junto al mar, cruza los canales de Ciudad Neón o derrapa en la nieve. Bate tu récord o reta a quien tengas al lado.',
+        'Empieza aprendiendo a conducir en el Circuito Tutorial. Después podrás elegir entre cuatro circuitos y jugar en solitario o con otra persona.',
       exploreWorlds: 'Elegir circuito',
       laps: 'vueltas',
       players: 'jugadores locales',
-      manyWorlds: '3 circuitos',
+      manyWorlds: '4 circuitos',
       madeToHaveFun: 'HECHO PARA DIVERTIRSE',
       heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
       gameEyebrow: 'CÓMO SE JUEGA',
@@ -76,30 +76,50 @@
       monster: 'Monster Truck',
       retro: 'Retro',
       deportivo: 'Deportivo',
-      worldEyebrow: 'TRES CIRCUITOS',
-      worldTitle: '¿Dónde será la próxima carrera?',
+      worldEyebrow: 'CUATRO CIRCUITOS',
+      worldTitle: 'Empieza por el Circuito Tutorial',
+      unlockedWorldTitle: '¿Dónde será la próxima carrera?',
       worldIntro:
-        'Elige una pista y pulsa «Correr aquí». En el menú podrás ajustar las vueltas y jugar en solitario o con otra persona.',
+        'Aprende primero los controles en el Circuito Tutorial; después podrás elegir cualquier circuito.',
+      unlockedWorldIntro:
+        'Elige una pista y pulsa «Correr aquí». En Controles podrás escoger contrarreloj o pantalla dividida.',
       chooseWorld: 'Elige un circuito',
-      world1Type: '01 / TROPICAL',
+      world1Type: '02 / TROPICAL',
       world1Name: 'Costa Turbo',
       world1Short: 'Sol, palmeras y curvas junto al mar.',
       world1Description:
         'Un circuito costero entre palmeras, agua turquesa y curvas llenas de color.',
-      world2Type: '02 / NOCTURNO',
+      world2Type: '03 / NOCTURNO',
       world2Name: 'Ciudad Neón',
       world2Short: 'Una ciudad que ilumina cada curva.',
       world2Description:
         'Cruza los canales por una pista elevada con 17 controles y 8 zonas de nitro entre torres de neón.',
-      world3Type: '03 / MONTAÑA',
+      world3Type: '04 / MONTAÑA',
       world3Name: 'Cumbre Helada',
       world3Short: 'Aire fresco y carreteras entre montañas.',
       world3Description:
         'Corre entre pinos y telecabinas. Anticipa las cinco placas de hielo para mantener la trazada.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Circuito Tutorial',
+      world4Short: 'Aprende a conducir con consejos en plena carrera.',
+      world4Description:
+        'Practica aceleración, curvas, frenada, nitro y hielo con pausas guiadas y cambios automáticos.',
       coastAlt: 'Un coche en el asfalto de Costa Turbo, entre palmeras y junto al agua',
       neonAlt: 'Curvas elevadas de Ciudad Neón sobre los canales iluminados en rosa y azul.',
       alpineAlt: 'Un coche en Cumbre Helada, entre pinos nevados, montañas y un refugio',
+      tutorialAlt: 'Ilustración del Circuito Tutorial con una pista, zonas de nitro, obstáculos y placas de hielo',
       gameScreenshot: 'Captura del juego',
+      tutorialPreview: 'Ilustración del circuito',
+      tutorialMode: 'Tutorial guiado · un jugador · cambios automáticos',
+      skipTutorial: 'Saltar tutorial',
+      skipTutorialWarning:
+        'Si saltas el tutorial, podrás jugar todos los circuitos y modos, pero no aprenderás los controles ni las mecánicas. ¿Quieres continuar?',
+      tutorialLockedMessage:
+        'Empieza por el Circuito Tutorial. Al completarlo desbloquearás los demás circuitos y modos.',
+      tutorialCompletedMessage: '¡Tutorial completado! Ya están desbloqueados todos los circuitos y modos.',
+      tutorialSkippedMessage:
+        'Has omitido el tutorial. Los circuitos están desbloqueados, pero no has aprendido los controles; puedes hacer el tutorial cuando quieras.',
+      progressSaveError: 'No se pudo guardar el acceso. Activa el almacenamiento del navegador e inténtalo de nuevo.',
       raceHere: 'Correr aquí',
       objectsEyebrow: 'MODELOS Y OBJETOS DE PISTA',
       objectsTitle: 'Cada pieza cumple una función.',
@@ -144,7 +164,9 @@
       teamTitle: 'Tres compañeros.\nUna idea en marcha.',
       teamIntro:
         'Somos Ian, Eric y Wassim. Hemos creado los coches y los circuitos de Race Circuit en Blender.',
-      ianRole: 'Web del proyecto',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Equipo del proyecto',
       developmentTitle: 'Del modelado a la carrera',
       developmentText:
@@ -152,9 +174,12 @@
       playEyebrow: 'LA PRÓXIMA PARADA',
       playTitle: 'Nos vemos en\nla línea de salida.',
       playDescription:
-        'Corre a contrarreloj o comparte el teclado en pantalla dividida. Puedes cambiar de circuito y elegir las vueltas antes de salir.',
+        'Jugar ahora abre primero el tutorial guiado. Completa sus lecciones para desbloquear los demás circuitos y modos.',
+      unlockedPlayDescription:
+        'Elige un circuito y un modo de juego. El tutorial seguirá disponible si quieres repasar los controles.',
       playNow: 'Jugar ahora',
-      playNote: '1–2 jugadores locales · Teclado',
+      playNote: 'Circuito Tutorial · 1 jugador · cambios automáticos',
+      unlockedPlayNote: 'Circuitos y modos desbloqueados',
       footerText: 'Un proyecto de Ian Castillo, Eric Abidal y Wassim Akka.',
       backTop: 'Volver arriba',
     },
@@ -163,7 +188,7 @@
       ribbonLaps: '1–3 VOLTES',
       ribbonFun: 'BONS MOMENTS',
       metaDescription:
-        'Competeix a Costa Turbo, Ciutat Neó i Cim Gelat. Juga a Race Circuit tot sol o en pantalla dividida des del navegador.',
+        'Competeix en quatre circuits i aprèn a conduir al Circuit Tutorial. Juga a Race Circuit tot sol o en pantalla dividida des del navegador.',
       skip: 'Saltar al contingut',
       navLabel: 'Navegació principal',
       navGame: 'El joc',
@@ -177,11 +202,11 @@
       heroTitle1: 'Un món nou',
       heroTitle2: 'a cada revolt.',
       heroDescription:
-        'Accelera vora el mar, travessa els canals de Ciutat Neó o derrapa a la neu. Bat el teu rècord o desafia qui tinguis al costat.',
+        'Comença aprenent a conduir al Circuit Tutorial. Després podràs triar entre quatre circuits i jugar sol o amb una altra persona.',
       exploreWorlds: 'Tria un circuit',
       laps: 'voltes',
       players: 'jugadors locals',
-      manyWorlds: '3 circuits',
+      manyWorlds: '4 circuits',
       madeToHaveFun: 'FET PER DIVERTIR-SE',
       heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
       gameEyebrow: 'COM S’HI JUGA',
@@ -231,30 +256,50 @@
       monster: 'Monster Truck',
       retro: 'Retro',
       deportivo: 'Esportiu',
-      worldEyebrow: 'TRES CIRCUITS',
-      worldTitle: 'On serà la pròxima cursa?',
+      worldEyebrow: 'QUATRE CIRCUITS',
+      worldTitle: 'Comença pel Circuit Tutorial',
+      unlockedWorldTitle: 'On serà la pròxima cursa?',
       worldIntro:
-        'Tria un circuit i prem «Corre aquí». Al menú podràs triar les voltes i jugar tot sol o amb una altra persona.',
+        'Aprèn primer els controls al Circuit Tutorial; després podràs triar qualsevol circuit.',
+      unlockedWorldIntro:
+        'Tria un circuit i prem «Corre aquí». A Controls podràs escollir contrarellotge o pantalla dividida.',
       chooseWorld: 'Tria un circuit',
-      world1Type: '01 / TROPICAL',
+      world1Type: '02 / TROPICAL',
       world1Name: 'Costa Turbo',
       world1Short: 'Sol, palmeres i revolts vora el mar.',
       world1Description:
         'Un circuit costaner entre palmeres, aigua turquesa i revolts plens de color.',
-      world2Type: '02 / NOCTURN',
+      world2Type: '03 / NOCTURN',
       world2Name: 'Ciutat Neó',
       world2Short: 'Una ciutat que il·lumina cada revolt.',
       world2Description:
         'Travessa els canals per una pista elevada amb 17 controls i 8 zones de nitro entre torres de neó.',
-      world3Type: '03 / MUNTANYA',
+      world3Type: '04 / MUNTANYA',
       world3Name: 'Cim Gelat',
       world3Short: 'Aire fresc i carreteres entre muntanyes.',
       world3Description:
         'Corre entre pins i telecabines. Anticipa les cinc plaques de gel per mantenir la traçada.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Circuit Tutorial',
+      world4Short: 'Aprèn a conduir amb consells durant la cursa.',
+      world4Description:
+        'Practica acceleració, revolts, frenada, nitro i gel amb pauses guiades i canvis automàtics.',
       coastAlt: 'Un cotxe a l’asfalt de Costa Turbo, entre palmeres i vora l’aigua',
       neonAlt: 'Revolts elevats de Ciutat Neó sobre els canals il·luminats de rosa i blau.',
       alpineAlt: 'Un cotxe a Cim Gelat, entre pins nevats, muntanyes i un refugi',
+      tutorialAlt: 'Il·lustració del Circuit Tutorial amb pista, zones de nitro, obstacles i plaques de gel',
       gameScreenshot: 'Captura del joc',
+      tutorialPreview: 'Il·lustració del circuit',
+      tutorialMode: 'Tutorial guiat · un jugador · canvis automàtics',
+      skipTutorial: 'Ometre el tutorial',
+      skipTutorialWarning:
+        'Si omets el tutorial, podràs jugar a tots els circuits i modes, però no aprendràs els controls ni les mecàniques. Vols continuar?',
+      tutorialLockedMessage:
+        'Comença pel Circuit Tutorial. En completar-lo desbloquejaràs els altres circuits i modes.',
+      tutorialCompletedMessage: 'Tutorial completat! Ja tens tots els circuits i modes desbloquejats.',
+      tutorialSkippedMessage:
+        'Has omès el tutorial. Els circuits estan desbloquejats, però no has après els controls; pots fer el tutorial quan vulguis.',
+      progressSaveError: 'No s’ha pogut desar l’accés. Activa l’emmagatzematge del navegador i torna-ho a provar.',
       raceHere: 'Corre aquí',
       objectsEyebrow: 'MODELS I OBJECTES DE PISTA',
       objectsTitle: 'Cada peça té una funció.',
@@ -299,7 +344,9 @@
       teamTitle: 'Tres companys.\nUna idea en marxa.',
       teamIntro:
         'Som l’Ian, l’Eric i el Wassim. Hem creat els cotxes i els circuits de Race Circuit amb Blender.',
-      ianRole: 'Web del projecte',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Equip del projecte',
       developmentTitle: 'Del modelatge a la cursa',
       developmentText:
@@ -307,9 +354,12 @@
       playEyebrow: 'LA PRÒXIMA PARADA',
       playTitle: 'Ens veiem a\nla línia de sortida.',
       playDescription:
-        'Corre a contrarellotge o comparteix el teclat en pantalla dividida. Pots canviar de circuit i triar les voltes abans de sortir.',
+        'Jugar ara obre primer el tutorial guiat. Completa’n les lliçons per desbloquejar els altres circuits i modes.',
+      unlockedPlayDescription:
+        'Tria un circuit i un mode de joc. El tutorial continuarà disponible si vols repassar els controls.',
       playNow: 'Jugar ara',
-      playNote: '1–2 jugadors locals · Teclat',
+      playNote: 'Circuit Tutorial · 1 jugador · canvis automàtics',
+      unlockedPlayNote: 'Circuits i modes desbloquejats',
       footerText: 'Un projecte d’Ian Castillo, Eric Abidal i Wassim Akka.',
       backTop: 'Tornar amunt',
     },
@@ -318,7 +368,7 @@
       ribbonLaps: '1–3 LAPS',
       ribbonFun: 'GOOD TIMES',
       metaDescription:
-        'Race on Costa Turbo, Neon City and Frozen Peak. Play Race Circuit solo or in split screen in your browser.',
+        'Race across four tracks and learn to drive in the Tutorial Circuit. Play Race Circuit solo or in split screen in your browser.',
       skip: 'Skip to content',
       navLabel: 'Main navigation',
       navGame: 'The game',
@@ -332,11 +382,11 @@
       heroTitle1: 'A new world',
       heroTitle2: 'around every corner.',
       heroDescription:
-        'Speed along the coast, cross the canals of Neon City or drift through the snow. Beat your best time or challenge a friend.',
+        'Start by learning to drive in the Tutorial Circuit. Then choose from four tracks and play solo or with a friend.',
       exploreWorlds: 'Choose a track',
       laps: 'laps',
       players: 'local players',
-      manyWorlds: '3 tracks',
+      manyWorlds: '4 tracks',
       madeToHaveFun: 'BUILT FOR GOOD TIMES',
       heroCaptureLabel: 'COSTA TURBO SCREENSHOT',
       gameEyebrow: 'HOW TO PLAY',
@@ -385,30 +435,50 @@
       monster: 'Monster Truck',
       retro: 'Retro',
       deportivo: 'Sports car',
-      worldEyebrow: 'THREE TRACKS',
-      worldTitle: 'Where’s the next race?',
+      worldEyebrow: 'FOUR TRACKS',
+      worldTitle: 'Start with the Tutorial Circuit',
+      unlockedWorldTitle: 'Where’s the next race?',
       worldIntro:
-        'Pick a track and select “Race here”. In the game menu, choose the lap count and play solo or with a friend.',
+        'Learn the controls in the Tutorial Circuit first, then choose any track.',
+      unlockedWorldIntro:
+        'Pick a track and select “Race here”. In Controls, choose a time trial or split-screen race.',
       chooseWorld: 'Choose a track',
-      world1Type: '01 / TROPICAL',
+      world1Type: '02 / TROPICAL',
       world1Name: 'Costa Turbo',
       world1Short: 'Sun, palms and corners by the sea.',
       world1Description:
         'A coastal circuit surrounded by palm trees, turquoise water and colourful corners.',
-      world2Type: '02 / NIGHT',
+      world2Type: '03 / NIGHT',
       world2Name: 'Neon City',
       world2Short: 'A city that lights up every corner.',
       world2Description:
         'Race above the canals through 17 checkpoints and 8 nitro zones among neon towers.',
-      world3Type: '03 / MOUNTAIN',
+      world3Type: '04 / MOUNTAIN',
       world3Name: 'Frozen Peak',
       world3Short: 'Fresh air and mountain roads.',
       world3Description:
         'Race past pines and cable cars. Plan ahead for five ice patches to hold your line.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Tutorial Circuit',
+      world4Short: 'Learn to drive with tips during the race.',
+      world4Description:
+        'Practice accelerating, cornering, braking, nitro and ice with guided pauses and automatic gears.',
       coastAlt: 'A car on Costa Turbo, between palm trees and beside the water',
       neonAlt: 'Elevated bends in Neon City above canals lit in pink and blue.',
       alpineAlt: 'A car on Frozen Peak, between snowy pines, mountains and a chalet',
+      tutorialAlt: 'Illustration of the Tutorial Circuit with a track, nitro zones, obstacles and ice patches',
       gameScreenshot: 'Game screenshot',
+      tutorialPreview: 'Track illustration',
+      tutorialMode: 'Guided tutorial · one player · automatic gears',
+      skipTutorial: 'Skip tutorial',
+      skipTutorialWarning:
+        'If you skip the tutorial, you can play every track and mode, but you will not learn the controls or mechanics. Continue?',
+      tutorialLockedMessage:
+        'Start with the Tutorial Circuit. Complete it to unlock the other tracks and game modes.',
+      tutorialCompletedMessage: 'Tutorial complete! All tracks and game modes are now unlocked.',
+      tutorialSkippedMessage:
+        'You skipped the tutorial. Tracks are unlocked, but you have not learned the controls; you can take the tutorial any time.',
+      progressSaveError: 'Could not save your access. Enable browser storage and try again.',
       raceHere: 'Race here',
       objectsEyebrow: 'TRACK MODELS AND OBJECTS',
       objectsTitle: 'Every piece has a purpose.',
@@ -453,7 +523,9 @@
       teamTitle: 'Three teammates.\nAn idea in motion.',
       teamIntro:
         'We’re Ian, Eric and Wassim. We built the cars and tracks for Race Circuit in Blender.',
-      ianRole: 'Project website',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Project team',
       developmentTitle: 'From models to racing',
       developmentText:
@@ -461,9 +533,12 @@
       playEyebrow: 'THE NEXT STOP',
       playTitle: 'See you at\nthe starting line.',
       playDescription:
-        'Try a time trial or share a keyboard in split screen. Switch tracks and choose your laps before you start.',
+        'Play now starts the guided tutorial. Complete its lessons to unlock the other tracks and game modes.',
+      unlockedPlayDescription:
+        'Choose a track and a game mode. The tutorial is still available if you want to review the controls.',
       playNow: 'Play now',
-      playNote: '1–2 local players · Keyboard',
+      playNote: 'Tutorial Circuit · 1 player · automatic gears',
+      unlockedPlayNote: 'Tracks and game modes unlocked',
       footerText: 'A project by Ian Castillo, Eric Abidal and Wassim Akka.',
       backTop: 'Back to top',
     },
@@ -471,7 +546,7 @@
 
   const worlds = {
     coast: {
-      number: '01',
+      number: '02',
       pista: 'costa-turbo',
       nameKey: 'world1Name',
       descriptionKey: 'world1Description',
@@ -479,7 +554,7 @@
       image: 'assets/costa-turbo.jpg',
     },
     neon: {
-      number: '02',
+      number: '03',
       pista: 'ciudad-neon',
       nameKey: 'world2Name',
       descriptionKey: 'world2Description',
@@ -487,12 +562,21 @@
       image: 'assets/ciudad-neon.jpg',
     },
     alpine: {
-      number: '03',
+      number: '04',
       pista: 'cumbre-helada',
       nameKey: 'world3Name',
       descriptionKey: 'world3Description',
       altKey: 'alpineAlt',
       image: 'assets/cumbre-helada.jpg',
+    },
+    tutorial: {
+      number: '01',
+      pista: 'circuito-tutorial',
+      nameKey: 'world4Name',
+      descriptionKey: 'world4Description',
+      altKey: 'tutorialAlt',
+      badgeKey: 'tutorialPreview',
+      image: 'assets/circuito-tutorial.svg',
     },
   };
   const languageButtons = [...document.querySelectorAll('[data-language]')];
@@ -507,12 +591,26 @@
   const sceneMarkers = [...document.querySelectorAll('[data-background-scene]')];
   // Velocidad constante en píxeles/segundo: baja el valor para ir más despacio.
   const RIBBON_SPEED = 32;
+  const TUTORIAL_ACCESS_KEY = 'race-circuit-tutorial-access';
   let ribbonResizeTimer;
   let sceneFramePending = false;
   let activeLanguage = 'es';
   const params = new URLSearchParams(window.location.search);
-  let activeWorld = Object.keys(worlds).find((key) => worlds[key].pista === params.get('pista')) || 'coast';
+  let tutorialAccess = readTutorialAccess();
+  let activeWorld = tutorialAccess
+    ? Object.keys(worlds).find((key) => worlds[key].pista === params.get('pista')) || 'coast'
+    : 'tutorial';
   let activeMode = params.get('modo') === '2' ? 'duo' : 'solo';
+
+  function readTutorialAccess() {
+    try {
+      const access = window.localStorage.getItem(TUTORIAL_ACCESS_KEY);
+      return ['completed', 'skipped'].includes(access) ? access : null;
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+  }
 
   // Storage can be unavailable in private browsing or when opening a local file.
   function storedLanguage() {
@@ -610,7 +708,7 @@
     const image = document.getElementById('world-image');
     image.setAttribute('src', world.image);
     image.setAttribute('alt', copy[world.altKey]);
-    setText(document.getElementById('world-badge'), copy.gameScreenshot);
+    setText(document.getElementById('world-badge'), copy[world.badgeKey ?? 'gameScreenshot']);
     setText(document.getElementById('world-name'), copy[world.nameKey]);
     setText(document.getElementById('world-description'), copy[world.descriptionKey]);
     setText(document.getElementById('world-index'), world.number);
@@ -621,6 +719,39 @@
       button.setAttribute('tabindex', selected ? '0' : '-1');
       button.classList.toggle('is-active', selected);
     });
+  }
+  function renderTutorialAccess() {
+    const unlocked = Boolean(tutorialAccess);
+    worldButtons.forEach((button) => {
+      button.hidden = !unlocked && button.dataset.world !== 'tutorial';
+    });
+    document.getElementById('controls-section').hidden = !unlocked;
+    document.querySelectorAll('[data-skip-tutorial]').forEach((button) => {
+      button.hidden = unlocked;
+    });
+    const gate = document.getElementById('tutorial-gate');
+    gate.hidden = tutorialAccess === 'completed';
+    const copy = translations[activeLanguage];
+    const message = tutorialAccess === 'skipped'
+      ? copy.tutorialSkippedMessage
+      : copy.tutorialLockedMessage;
+    setText(document.getElementById('tutorial-gate-message'), message);
+    setText(
+      document.getElementById('world-intro'),
+      unlocked ? copy.unlockedWorldIntro : copy.worldIntro,
+    );
+    setText(
+      document.getElementById('worlds-title'),
+      unlocked ? copy.unlockedWorldTitle : copy.worldTitle,
+    );
+    setText(
+      document.getElementById('play-description'),
+      unlocked ? copy.unlockedPlayDescription : copy.playDescription,
+    );
+    setText(
+      document.querySelector('.play-note'),
+      unlocked ? copy.unlockedPlayNote : copy.playNote,
+    );
   }
   function renderMode() {
     actualizarEnlace();
@@ -650,13 +781,24 @@
     const { pista, nameKey } = worlds[activeWorld];
     const modo = activeMode === 'duo' ? '2' : '1';
     const url = 'jugar.html?' + new URLSearchParams({ lang: activeLanguage, modo, pista });
+    const tutorialUrl = 'tutorial.html?' + new URLSearchParams({ lang: activeLanguage });
     const copy = translations[activeLanguage];
     document.querySelectorAll('[data-play]').forEach((link) => {
-      link.href = url;
+      const entradaTutorial =
+        (link.dataset.play === 'raceHere' && activeWorld === 'tutorial') ||
+        (!tutorialAccess && link.dataset.play === 'playNow');
+      link.href = entradaTutorial ? tutorialUrl : url;
       const action = link.dataset.play === 'modeLaunch'
         ? copy[activeMode === 'duo' ? 'startDuoRace' : 'startSoloRace']
         : copy[link.dataset.play];
-      link.setAttribute('aria-label', [action, copy[nameKey], copy[activeMode + 'Mode']].join(' · '));
+      link.setAttribute(
+        'aria-label',
+        [
+          action,
+          copy[entradaTutorial ? 'world4Name' : nameKey],
+          copy[entradaTutorial ? 'tutorialMode' : activeMode + 'Mode'],
+        ].join(' · '),
+      );
     });
   }
   function setMenu(open, restoreFocus = false) {
@@ -686,6 +828,7 @@
     document
       .querySelectorAll('[data-i18n-aria]')
       .forEach((element) => element.setAttribute('aria-label', copy[element.dataset.i18nAria]));
+    renderTutorialAccess();
     languageButtons.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.language === language)),
     );
@@ -697,27 +840,60 @@
     queueSceneUpdate();
   }
 
+  function skipTutorial() {
+    const copy = translations[activeLanguage];
+    if (!window.confirm(copy.skipTutorialWarning)) return;
+    try {
+      window.localStorage.setItem(TUTORIAL_ACCESS_KEY, 'skipped');
+    } catch (error) {
+      console.error(error);
+      setText(document.getElementById('tutorial-gate-message'), copy.progressSaveError);
+      return;
+    }
+    tutorialAccess = 'skipped';
+    activeWorld = 'coast';
+    activeMode = 'solo';
+    renderTutorialAccess();
+    renderWorld();
+    renderMode();
+    document.getElementById('mundos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-skip-tutorial]').forEach((button) => {
+    button.addEventListener('click', skipTutorial);
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== TUTORIAL_ACCESS_KEY) return;
+    tutorialAccess = ['completed', 'skipped'].includes(event.newValue) ? event.newValue : null;
+    activeWorld = tutorialAccess ? 'coast' : 'tutorial';
+    renderTutorialAccess();
+    renderWorld();
+    renderMode();
+  });
   languageButtons.forEach((button) =>
     button.addEventListener('click', () => setLanguage(button.dataset.language)),
   );
-  worldButtons.forEach((button, index) => {
+  worldButtons.forEach((button) => {
     button.addEventListener('click', () => {
       activeWorld = button.dataset.world;
       renderWorld();
     });
     button.addEventListener('keydown', (event) => {
+      const availableWorldButtons = worldButtons.filter((item) => !item.hidden);
+      const index = availableWorldButtons.indexOf(button);
       let nextIndex;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
-        nextIndex = (index + 1) % worldButtons.length;
+        nextIndex = (index + 1) % availableWorldButtons.length;
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
-        nextIndex = (index - 1 + worldButtons.length) % worldButtons.length;
+        nextIndex = (index - 1 + availableWorldButtons.length) % availableWorldButtons.length;
       else if (event.key === 'Home') nextIndex = 0;
-      else if (event.key === 'End') nextIndex = worldButtons.length - 1;
+      else if (event.key === 'End') nextIndex = availableWorldButtons.length - 1;
       else return;
       event.preventDefault();
-      activeWorld = worldButtons[nextIndex].dataset.world;
+      const nextWorldButton = availableWorldButtons[nextIndex];
+      activeWorld = nextWorldButton.dataset.world;
       renderWorld();
-      worldButtons[nextIndex].focus();
+      nextWorldButton.focus();
     });
   });
   modeButtons.forEach((button) =>

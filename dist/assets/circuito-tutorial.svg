@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810">
+  <defs>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#285b45"/>
+      <stop offset="1" stop-color="#102c2b"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#48525a"/>
+      <stop offset="1" stop-color="#242e38"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="1" y2="1">
+      <stop stop-color="#c5f5ff"/>
+      <stop offset="1" stop-color="#58bfe2"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1440" height="810" fill="url(#ground)"/>
+  <path d="M0 620 280 460 570 530 820 290 1120 355 1440 130M0 215 240 350 470 225 780 390 1050 180 1440 430"
+        fill="none" stroke="#9bcf87" stroke-opacity=".16" stroke-width="5"/>
+  <path d="M-65 630C150 690 220 475 430 470S710 615 805 430 825 195 1030 230s230 235 480 125"
+        fill="none" stroke="#e9b55b" stroke-width="166" stroke-linecap="round"/>
+  <path d="M-65 630C150 690 220 475 430 470S710 615 805 430 825 195 1030 230s230 235 480 125"
+        fill="none" stroke="#141e29" stroke-width="150" stroke-linecap="round"/>
+  <path d="M-65 630C150 690 220 475 430 470S710 615 805 430 825 195 1030 230s230 235 480 125"
+        fill="none" stroke="url(#road)" stroke-width="132" stroke-linecap="round"/>
+  <path d="M-65 630C150 690 220 475 430 470S710 615 805 430 825 195 1030 230s230 235 480 125"
+        fill="none" stroke="#d7e5df" stroke-opacity=".65" stroke-width="4" stroke-dasharray="24 27"/>
+  <g filter="url(#glow)" opacity=".95">
+    <path d="m625 479 65-10-25 34 47-8-80 62 22-48-42 9z" fill="#ffe36e"/>
+    <path d="m1010 171 58-4-23 32 43-6-72 56 19-44-38 7z" fill="#ffe36e"/>
+  </g>
+  <g fill="url(#ice)" stroke="#effcff" stroke-width="5">
+    <path d="m338 416 99-17-13 57-91 15z"/>
+    <path d="m789 334 94 18-21 50-91-18z"/>
+    <path d="m1112 289 83 21-19 47-82-18z"/>
+  </g>
+  <g fill="#69747a" stroke="#b8c2c3" stroke-width="5">
+    <path d="m518 399 27-25 33 12 16 31-23 26-39-5z"/>
+    <path d="m916 498 22-25 35 8 12 31-27 21-34-9z"/>
+  </g>
+  <g fill="none" stroke="#ffd14c" stroke-width="12" stroke-linecap="round">
+    <path d="M701 362q-28-30-55 0t-55 0"/>
+    <path d="M1118 404q-28-30-55 0t-55 0"/>
+  </g>
+  <g transform="translate(126 540)">
+    <rect x="0" y="0" width="12" height="78" rx="4" fill="#f3f5e8"/>
+    <rect x="12" y="0" width="42" height="42" fill="#f3f5e8"/>
+    <path d="M12 0h21v21H12zm21 21h21v21H33z" fill="#e5484d"/>
+  </g>
+  <text x="74" y="108" fill="#eff8ee" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="7">RACE CIRCUIT</text>
+  <text x="74" y="164" fill="#ffe36e" font-family="Arial, sans-serif" font-size="52" font-weight="800">TUTORIAL</text>
+  <text x="76" y="205" fill="#d0dfd5" font-family="Arial, sans-serif" font-size="22" letter-spacing="2">NITRO · OBSTACULOS · HIELO</text>
+</svg>

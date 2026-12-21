@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Race Circuit · Circuito Tutorial</title>
+    <script>
+      const destino = new URL('./jugar.html', location.href);
+      const parametros = new URLSearchParams(location.search);
+      parametros.set('pista', 'circuito-tutorial');
+      parametros.set('tutorial', '1');
+      destino.search = parametros.toString();
+      location.replace(destino);
+    </script>
+  </head>
+  <body>
+    <p>
+      Abriendo el Circuito Tutorial…
+      <a href="./jugar.html?pista=circuito-tutorial&amp;tutorial=1">Continuar al juego</a>
+    </p>
+  </body>
+</html>

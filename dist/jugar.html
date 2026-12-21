@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#07111e" />
     <title>Race Circuit · Arcade</title>
+    <script>
+      (() => {
+        const parametrosAcceso = new URLSearchParams(location.search);
+        if (parametrosAcceso.get('tutorial') === '1' || parametrosAcceso.has('test')) return;
+        try {
+          if (['completed', 'skipped'].includes(localStorage.getItem('race-circuit-tutorial-access')))
+            return;
+        } catch (error) {
+          console.error(error);
+        }
+        const lang = parametrosAcceso.get('lang') || 'es';
+        location.replace('./tutorial.html?lang=' + encodeURIComponent(lang));
+      })();
+    </script>
     <link rel="icon" href="./assets/favicon.svg" />
     <link rel="stylesheet" href="./juego.css" />
     <script type="importmap">
@@ -70,7 +84,13 @@
                     <tr><th scope="row" data-i18n="acelerarControl">Acelerar</th><td><kbd>W</kbd><span data-control-solo> / <kbd>↑</kbd></span></td><td data-control-j2 hidden><kbd>↑</kbd></td></tr>
                     <tr><th scope="row" data-i18n="frenarControl">Frenar y marcha atrás</th><td><kbd>S</kbd><span data-control-solo> / <kbd>↓</kbd></span></td><td data-control-j2 hidden><kbd>↓</kbd></td></tr>
                     <tr><th scope="row" data-i18n="girarControl">Girar</th><td><kbd>A</kbd> <kbd>D</kbd><span data-control-solo> / <kbd>←</kbd> <kbd>→</kbd></span></td><td data-control-j2 hidden><kbd>←</kbd> <kbd>→</kbd></td></tr>
-                    <tr><th scope="row" data-i18n="marchasControl">Bajar / subir marcha</th><td><kbd>Q</kbd> <kbd>E</kbd></td><td data-control-j2 hidden><kbd>K</kbd> <kbd>L</kbd></td></tr>
+                    <tr data-control-manual><th scope="row" data-i18n="marchasControl">Bajar / subir marcha</th><td><kbd>Q</kbd> <kbd>E</kbd></td><td data-control-j2 hidden><kbd>K</kbd> <kbd>L</kbd></td></tr>
+                    <tr id="control-caja-automatica" hidden>
+                      <th scope="row" data-i18n="cambiosAutomaticosControl">Cambios</th>
+                      <td colspan="2" data-i18n="cajaAutomaticaAyuda">
+                        El coche cambia de marcha automáticamente.
+                      </td>
+                    </tr>
                     <tr><th scope="row" data-i18n="derrapeControl">Derrapar</th><td><kbd data-i18n="shiftIzq">Mayús izq.</kbd></td><td data-control-j2 hidden><kbd data-i18n="shiftDer">Mayús der.</kbd></td></tr>
                     <tr><th scope="row" data-i18n="recuperarControl">Volver al último control</th><td><kbd>F</kbd></td><td data-control-j2 hidden><kbd>Enter</kbd></td></tr>
                   </tbody>
@@ -164,6 +184,14 @@
                     <span class="numero-circuito" aria-hidden="true">03</span>
                     <span class="nombre-circuito" data-i18n="ciudadNeon">Ciudad Neón</span>
                     <small data-i18n="nivelDificil">Difícil</small>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="pista" value="circuito-tutorial" />
+                  <span class="segmento">
+                    <span class="numero-circuito" aria-hidden="true">04</span>
+                    <span class="nombre-circuito" data-i18n="circuitoTutorial">Circuito Tutorial</span>
+                    <small data-i18n="nivelPractica">Práctica</small>
                   </span>
                 </label>
               </div>
@@ -301,8 +329,13 @@
       <section id="pantalla-pausa" class="capa compacta" hidden>
         <div class="tarjeta pausa-tarjeta">
           <span class="etiqueta">PIT STOP</span>
-          <h2 data-i18n="enPausa">CARRERA EN PAUSA</h2>
-          <p data-i18n="pausaAyuda">El tiempo, los turbos y los objetos están detenidos.</p>
+          <div id="tutorial-instruccion" hidden aria-live="polite">
+            <span id="tutorial-progreso" class="etiqueta"></span>
+            <h2 id="tutorial-titulo"></h2>
+            <p id="tutorial-texto"></p>
+          </div>
+          <h2 id="pausa-titulo" data-i18n="enPausa">CARRERA EN PAUSA</h2>
+          <p id="pausa-ayuda" data-i18n="pausaAyuda">El tiempo, los turbos y los objetos están detenidos.</p>
           <button id="continuar" class="primario" data-i18n="continuar">Continuar</button>
           <div class="botones">
             <button id="reiniciar" class="secundario" data-i18n="reiniciar">Reiniciar · R</button
