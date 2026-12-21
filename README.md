@@ -10,7 +10,7 @@ El juego incluye carreras con checkpoints obligatorios, contrarreloj y récord l
 
 El selector ofrece seis vehículos. El Clásico es equilibrado, el Mustang derrapa con facilidad, la Moto acelera rápido, el Monster Truck pierde menos velocidad en el césped, el Retro tiene una dirección progresiva y el Deportivo tiene la mayor velocidad punta y la frenada más fuerte.
 
-Durante la carrera se oyen únicamente muestras MP3 en bucle, con velocidad y volumen ajustados a las RPM, el acelerador y el nitro. La Moto usa el efecto de motocicleta; el Mustang, el Lamborghini; el Deportivo, el coche deportivo; y Clásico, Retro y Monster Truck comparten el motor genérico de coche disponible. No se generan tonos de motor ni pitidos. El sonido está activado de forma predeterminada y se puede silenciar desde el menú.
+Cada vehículo tiene su propio sonido de motor. El tono sigue las RPM y el sonido gana presencia al acelerar o usar el turbo. La cuenta atrás, los checkpoints, los derrapes, los impactos y la llegada tienen efectos propios. En pantalla dividida se oyen los dos motores, repartidos entre izquierda y derecha. El sonido está activado de forma predeterminada y se puede silenciar desde el menú.
 
 La portada incluye un garaje 3D tipo box: al elegir un vehículo, entra automáticamente al taller y el portón se cierra. También puedes moverlo con WASD, las flechas o los controles táctiles.
 
