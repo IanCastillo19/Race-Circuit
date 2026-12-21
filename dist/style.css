@@ -1062,6 +1062,45 @@ svg {
   margin-top: 21px;
   line-height: 1.7;
 }
+.feedback-section {
+  padding-block: 4px 13px;
+}
+.feedback-section .development-note {
+  display: block;
+}
+.feedback-section summary {
+  cursor: pointer;
+}
+.feedback-section form,
+.feedback-section label {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.feedback-section form {
+  gap: 13px;
+  max-width: 550px;
+  margin-top: 16px;
+}
+.feedback-section label {
+  width: 100%;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.feedback-section input,
+.feedback-section textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.feedback-section textarea {
+  resize: vertical;
+}
 .site-footer {
   padding-block: 29px;
   display: flex;
