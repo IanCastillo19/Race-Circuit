@@ -19,6 +19,10 @@ export async function crearFisica(dt) {
   const obstaculos = [];
 
   function instalarObjetos(objetos, terreno) {
+    for (const collider of obstaculos) mundo.removeCollider(collider, false);
+    obstaculos.length = 0;
+    sensores.clear();
+    rocas.clear();
     for (const p of [...objetos.rocas, ...objetos.platanos]) {
       const sensor = objetos.platanos.includes(p);
       const y = terreno.alturaEn(p.x, p.z) ?? 0;
@@ -38,7 +42,7 @@ export async function crearFisica(dt) {
       .enabledTranslations(true, false, true).enabledRotations(false, true, false)
       .setCcdEnabled(true));
     const caja = mundo.createCollider(RAPIER.ColliderDesc.cuboid(h.semiancho, h.semialto, h.semilargo)
-      .setTranslation(0, h.semialto, 0).setMass(1000).setContactSkin(.012)
+      .setTranslation(0, h.semialto, 0).setMass(j.definicion.masa).setContactSkin(.012)
       .setFriction(0.45).setRestitution(0.46)
       .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS)
       .setCollisionGroups(grupos(COCHE, COCHE | ROCA | PLATANO)), cuerpo);
@@ -47,6 +51,7 @@ export async function crearFisica(dt) {
   }
   function colocar(j, pose, altura) {
     const f = j.fisica;
+    j.estado.y = altura;
     f.cuerpo.setTranslation({ x: pose.x, y: altura, z: pose.z }, true);
     f.cuerpo.setRotation(rotacionY(pose.rumbo), true);
     f.cuerpo.setLinvel(cero, true);
@@ -72,7 +77,9 @@ export async function crearFisica(dt) {
     if (Math.abs(altura - pos.y) > .002) b.setTranslation({ ...pos, y: altura }, true);
     const objetivo = { ...e };
     const derrapando = j.derrape?.activo;
-    const factorGiro = derrapando ? j.derrape.ajustes.factorGiro : 1;
+    // El hielo conserva la inercia lateral y suaviza la entrada en curva.
+    const agarre = j.hielo ? 0.32 : 1;
+    const factorGiro = (derrapando ? j.derrape.ajustes.factorGiro : 1) * (j.hielo ? 0.8 : 1);
     avanzar(objetivo, entrada, dt, ajustes, j.vehiculo.distanciaEjes / factorGiro);
     e.direccion = objetivo.direccion;
     const s = Math.sin(e.rumbo), c = Math.cos(e.rumbo), vel = b.linvel();
@@ -83,15 +90,19 @@ export async function crearFisica(dt) {
       const giro = Number(entrada.has('KeyA')) - Number(entrada.has('KeyD'));
       const lateralObjetivo =
         giro * Math.abs(objetivo.velocidad) * j.derrape.ajustes.deslizamiento;
-      const respuesta = 1 - Math.exp(-j.derrape.ajustes.agarreLateral * dt);
+      const respuesta = 1 - Math.exp(-j.derrape.ajustes.agarreLateral * agarre * dt);
       lateral = lateralActual + (lateralObjetivo - lateralActual) * respuesta;
     } else {
-      lateral = lateralActual * Math.exp(-8 * dt);
+      lateral = lateralActual * Math.exp(-8 * agarre * dt);
     }
-    b.setLinvel({ x: -s * objetivo.velocidad + c * lateral, y: 0,
-      z: -c * objetivo.velocidad - s * lateral }, true);
+    const cambioRumbo = objetivo.rumbo - e.rumbo;
+    // Acompaña parte del giro para que el deslizamiento lateral no frene tanto el avance.
+    const rumboMovimiento = derrapando ? e.rumbo + cambioRumbo * j.derrape.config.seguimientoRumbo : e.rumbo;
+    const seno = Math.sin(rumboMovimiento), coseno = Math.cos(rumboMovimiento);
+    b.setLinvel({ x: -seno * objetivo.velocidad + coseno * lateral, y: 0,
+      z: -coseno * objetivo.velocidad - seno * lateral }, true);
     const giroImpacto = (b.angvel().y - f.giroMotor) * Math.exp(-7 * dt);
-    f.giroMotor = (objetivo.rumbo - e.rumbo) / dt;
+    f.giroMotor = cambioRumbo / dt;
     b.setAngvel({ x: 0, y: f.giroMotor + giroImpacto, z: 0 }, true);
   }
   function leer(j, limite, terreno) {
@@ -99,14 +110,14 @@ export async function crearFisica(dt) {
     if (f.inmovil) { e.velocidad = 0; return 0; }
     const pos = f.cuerpo.translation(), q = f.cuerpo.rotation();
     const rumbo = 2 * Math.atan2(q.y, q.w);
-    if (limite && !limite.contiene(pos.x, pos.z, rumbo, j.vehiculo.huella)) {
-      colocar(j, e, terreno.alturaEn(e.x, e.z) ?? pos.y);
+    if (limite && !limite.contiene(pos.x, pos.z, rumbo, j.vehiculo.huella, pos.y)) {
+      colocar(j, e, terreno.alturaEn(e.x, e.z, pos.y) ?? pos.y);
       e.velocidad = 0;
       return 0;
     }
     const s = Math.sin(rumbo), c = Math.cos(rumbo), v = f.cuerpo.linvel();
     const avance = -(pos.x - e.x) * s - (pos.z - e.z) * c;
-    Object.assign(e, { x: pos.x, z: pos.z, rumbo, velocidad: -v.x * s - v.z * c });
+    Object.assign(e, { x: pos.x, y: pos.y, z: pos.z, rumbo, velocidad: -v.x * s - v.z * c });
     return avance;
   }
   return {

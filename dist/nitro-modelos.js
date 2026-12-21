@@ -70,8 +70,8 @@ export async function crearZonasNitro(loader, circuito, detector, escena, config
   circuito.updateWorldMatrix(true, true);
   for (const [indice, p] of config.posiciones.entries()) {
     const centro = circuito.localToWorld(new THREE.Vector3(p.x, 0, p.z));
-    const y = detector.alturaEn(centro.x, centro.z);
-    if (y === null || detector.tipoEn(centro.x, centro.z) !== 'asfalto') {
+    const { y, normal, tipo } = detector.superficieEn(centro.x, centro.z) ?? {};
+    if (tipo !== 'asfalto') {
       avisos.push(`Nitro ${indice + 1}: la posición no está en asfalto; se omite esta zona.`);
       continue;
     }
@@ -82,7 +82,8 @@ export async function crearZonasNitro(loader, circuito, detector, escena, config
     const grupo = new THREE.Group();
     grupo.name = `Nitro_${indice + 1}`;
     grupo.position.set(centro.x, y + 0.025, centro.z);
-    grupo.rotation.y = Math.atan2(-direccion.x, -direccion.z);
+    if (normal) grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+    grupo.rotateY(Math.atan2(-direccion.x, -direccion.z));
     grupo.add(modelo.clone(true));
     escena.add(grupo);
     grupos.push(grupo);

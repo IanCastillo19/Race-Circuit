@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 # Instrucciones para agentes
 
 ## Proyecto
@@ -24,18 +22,10 @@ Antes de implementar o proponer cambios:
 - Antes de operar con GitHub, verificar que el repositorio sea
   `IanCastillo19/Race-Circuit`.
 
->>>>>>> MS2
 ## Agent skills
 
 ### Issue tracker
 
-<<<<<<< HEAD
-Las tareas y especificaciones se gestionan en GitHub Issues de `IanCastillo19/Race-Circuit`. Ver `docs/agents/issue-tracker.md`.
-
-### Domain docs
-
-Proyecto de contexto único: consultar `GLOSSARY.md` y las decisiones relevantes en `docs/adr/` si existen. Ver `docs/agents/domain.md`.
-=======
 Las tareas y especificaciones se gestionan mediante GitHub Issues y milestones
 de `IanCastillo19/Race-Circuit`. Ver `docs/agents/issue-tracker.md`.
 
@@ -44,4 +34,3 @@ de `IanCastillo19/Race-Circuit`. Ver `docs/agents/issue-tracker.md`.
 Proyecto de contexto único: consultar la documentación técnica, `GLOSSARY.md`
 y las decisiones relevantes de `docs/adr/` cuando existan. Ver
 `docs/agents/domain.md`.
->>>>>>> MS2

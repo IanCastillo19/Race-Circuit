@@ -1,456 +1,597 @@
-/* Race Circuit — HTML, CSS y JavaScript sin frameworks.
- * Prototipo jugable: los mundos ilustrados siguen siendo conceptos visuales.
- */
+/* Race Circuit — HTML, CSS y JavaScript sin frameworks. */
 (() => {
   'use strict';
 
   const translations = {
     es: {
       pageTitle: 'Race Circuit — Un mundo en cada curva',
-      ribbonLaps: '3 VUELTAS',
+      ribbonLaps: '1–3 VUELTAS',
       ribbonFun: 'BUENOS RATOS',
       metaDescription:
-        'Race Circuit: un proyecto de carreras arcade con mundos por explorar. Descubre la idea, las mecánicas previstas y al equipo.',
+        'Compite en cuatro circuitos y aprende a conducir en el Circuito Tutorial. Juega a Race Circuit en solitario o a pantalla dividida desde el navegador.',
       skip: 'Saltar al contenido',
       navLabel: 'Navegación principal',
       navGame: 'El juego',
-      navWorlds: 'Los mundos',
+      navGarage: 'Garaje',
+      navWorlds: 'Circuitos',
       navTeam: 'El equipo',
       language: 'Idioma',
       openMenu: 'Abrir menú',
       closeMenu: 'Cerrar menú',
-      heroEyebrow: 'PROYECTO ARCADE EN DESARROLLO',
+      heroEyebrow: 'CARRERAS ARCADE EN 3D',
       heroTitle1: 'Un mundo nuevo',
       heroTitle2: 'en cada curva.',
       heroDescription:
-        'Tres vueltas, objetos en la pista y mucho por explorar. Estamos creando un juego de carreras en el que cada escenario tendrá su propia personalidad.',
-      discover: 'Descubre el juego',
-      exploreWorlds: 'Explora los mundos',
+        'Empieza aprendiendo a conducir en el Circuito Tutorial. Después podrás elegir entre cuatro circuitos y jugar en solitario o con otra persona.',
+      exploreWorlds: 'Elegir circuito',
       laps: 'vueltas',
-      players: 'jugadores',
-      manyWorlds: 'Mundos por imaginar',
+      players: 'jugadores locales',
+      manyWorlds: '4 circuitos',
       madeToHaveFun: 'HECHO PARA DIVERTIRSE',
-      conceptLabel: 'ARTE CONCEPTUAL · NO ES UNA CAPTURA DEL JUEGO',
-      gameEyebrow: 'LA IDEA DEL JUEGO',
+      heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
+      gameEyebrow: 'CÓMO SE JUEGA',
       gameTitle: 'Una carrera sencilla.\nUn montón de posibilidades.',
       gameDescription:
-        'Sal desde la línea de salida, completa el circuito y cruza la meta después de tres vueltas. El reto está en controlar las curvas y aprovechar lo que encuentres por el camino.',
-      plannedTag: 'Mecánicas previstas para el prototipo',
-      rule1Title: 'Tres vueltas a la meta',
-      rule1Text:
-        'Un circuito completo, tres veces. Mantente en la pista: salir al césped reducirá la velocidad.',
+        'Elige el coche y decide si prefieres un sprint de una vuelta o una carrera de dos o tres. Aprovecha el nitro al salir de las curvas.',
+      plannedTag: 'Cambio manual · 6 marchas',
+      rule1Title: 'Pasa por cada control',
+      rule1Text: 'Cruza los controles en orden y en el sentido correcto para que cuente la vuelta.',
       rule2Title: 'Tu mejor tiempo',
-      rule2Text: 'En el modo individual, el cronómetro marcará el reto: superar tu propia marca.',
+      rule2Text:
+        'Activa el fantasma personal para competir contra la grabación de tu mejor carrera.',
       rule3Title: 'Un rival en la salida',
       rule3Text:
-        'Con dos jugadores, ganará quien termine primero las tres vueltas. Una animación anunciará al ganador.',
-      worldEyebrow: 'UN CIRCUITO, DIFERENTES UNIVERSOS',
-      worldTitle: '¿Dónde será la próxima carrera?',
+        'Compartid teclado y jugad a pantalla dividida. Gana quien complete primero las vueltas elegidas.',
+      garageEyebrow: 'ELIGE TU MÁQUINA',
+      garageTitle: 'Un garaje para probarlos todos.',
+      garageIntro:
+        'Elige uno de los seis vehículos: entrará automáticamente al garaje y cerrará el portón. Compara sus prestaciones y prueba tu favorito.',
+      chooseVehicle: 'Elige un vehículo',
+      garageSelectionLabel: 'CONFIGURACIÓN DE VEHÍCULO',
+      garageTelemetryLabel: 'DATOS DE RENDIMIENTO',
+      garageLiveLabel: 'FICHA TÉCNICA',
+      garageStats: 'Prestaciones del vehículo',
+      previousVehicle: 'Vehículo anterior',
+      nextVehicle: 'Vehículo siguiente',
+      garageDriveStart: 'Mover coche',
+      garageDriveStop: 'Volver al expositor',
+      garageDriveHint: 'W / ↑ acelera · S / ↓ marcha atrás · A D / ← → giran · Esc vuelve',
+      garageCanvasLabel: 'Vista 3D del coche. Entra automáticamente al garaje al seleccionarlo. Usa WASD o las flechas para moverlo.',
+      garageTouchControls: 'Controles táctiles de conducción',
+      driveForward: 'Avanzar',
+      driveReverse: 'Marcha atrás',
+      driveLeft: 'Girar a la izquierda',
+      driveRight: 'Girar a la derecha',
+      garageSpeed: 'Velocidad punta',
+      garageAcceleration: 'Aceleración',
+      garageBraking: 'Frenada',
+      garageHandling: 'Giro máximo',
+      testVehicle: 'Probar este vehículo',
+      loadingVehicle: 'Cargando vehículo…',
+      vehicleLoadError: 'No se ha podido cargar este vehículo. Prueba otro o inténtalo de nuevo.',
+      garageUnavailable: 'Vista 3D no disponible en este navegador.',
+      clasico: 'Clásico',
+      mustang: 'Mustang',
+      moto: 'Moto',
+      monster: 'Monster Truck',
+      retro: 'Retro',
+      deportivo: 'Deportivo',
+      worldEyebrow: 'CUATRO CIRCUITOS',
+      worldTitle: 'Empieza por el Circuito Tutorial',
+      unlockedWorldTitle: '¿Dónde será la próxima carrera?',
       worldIntro:
-        'Estos son tres ambientes que imaginamos para el juego. Son propuestas visuales para explorar, no niveles terminados.',
-      chooseWorld: 'Elige un escenario',
-      world1Type: '01 / TROPICAL',
+        'Aprende primero los controles en el Circuito Tutorial; después podrás elegir cualquier circuito.',
+      unlockedWorldIntro:
+        'Elige una pista y pulsa «Correr aquí». En Controles podrás escoger contrarreloj o pantalla dividida.',
+      chooseWorld: 'Elige un circuito',
+      world1Type: '02 / TROPICAL',
       world1Name: 'Costa Turbo',
       world1Short: 'Sol, palmeras y curvas junto al mar.',
       world1Description:
         'Un circuito costero entre palmeras, agua turquesa y curvas llenas de color.',
-      world2Type: '02 / NOCTURNO',
+      world2Type: '03 / NOCTURNO',
       world2Name: 'Ciudad Neón',
       world2Short: 'Una ciudad que ilumina cada curva.',
       world2Description:
-        'Una propuesta urbana con luces de colores, puentes y una pista que atraviesa la ciudad.',
-      world3Type: '03 / MONTAÑA',
+        'Cruza los canales por una pista elevada con 17 controles y 8 zonas de nitro entre torres de neón.',
+      world3Type: '04 / MONTAÑA',
       world3Name: 'Cumbre Helada',
       world3Short: 'Aire fresco y carreteras entre montañas.',
       world3Description:
-        'Un paisaje de nieve, pinos y montañas para imaginar una carrera con vistas diferentes.',
-      coastAlt: 'Concepto de dos coches arcade en un circuito tropical junto al mar',
-      neonAlt: 'Concepto de dos coches arcade en una ciudad futurista con luces de neón',
-      alpineAlt: 'Concepto de dos coches arcade en un circuito entre montañas nevadas',
-      conceptShort: 'Concepto visual',
-      conceptNote:
-        'Imágenes conceptuales creadas con IA para comunicar la dirección artística. Los modelos y escenarios del juego se construirán en Blender.',
-      objectsEyebrow: 'ALGO MÁS QUE ACELERAR',
-      objectsTitle: 'La pista también juega.',
+        'Corre entre pinos y telecabinas. Anticipa las cinco placas de hielo para mantener la trazada.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Circuito Tutorial',
+      world4Short: 'Aprende a conducir con consejos en plena carrera.',
+      world4Description:
+        'Practica aceleración, curvas, frenada, nitro y hielo con pausas guiadas y cambios automáticos.',
+      coastAlt: 'Un coche en el asfalto de Costa Turbo, entre palmeras y junto al agua',
+      neonAlt: 'Curvas elevadas de Ciudad Neón sobre los canales iluminados en rosa y azul.',
+      alpineAlt: 'Un coche en Cumbre Helada, entre pinos nevados, montañas y un refugio',
+      tutorialAlt: 'Ilustración del Circuito Tutorial con una pista, zonas de nitro, obstáculos y placas de hielo',
+      gameScreenshot: 'Captura del juego',
+      tutorialPreview: 'Ilustración del circuito',
+      tutorialMode: 'Tutorial guiado · un jugador · cambios automáticos',
+      skipTutorial: 'Saltar tutorial',
+      skipTutorialWarning:
+        'Si saltas el tutorial, podrás jugar todos los circuitos y modos, pero no aprenderás los controles ni las mecánicas. ¿Quieres continuar?',
+      tutorialLockedMessage:
+        'Empieza por el Circuito Tutorial. Al completarlo desbloquearás los demás circuitos y modos.',
+      tutorialCompletedMessage: '¡Tutorial completado! Ya están desbloqueados todos los circuitos y modos.',
+      tutorialSkippedMessage:
+        'Has omitido el tutorial. Los circuitos están desbloqueados, pero no has aprendido los controles; puedes hacer el tutorial cuando quieras.',
+      progressSaveError: 'No se pudo guardar el acceso. Activa el almacenamiento del navegador e inténtalo de nuevo.',
+      raceHere: 'Correr aquí',
+      objectsEyebrow: 'MODELOS Y OBJETOS DE PISTA',
+      objectsTitle: 'Cada pieza cumple una función.',
       objectsIntro:
-        'Pensamos en objetos fáciles de reconocer que hagan cada vuelta diferente. Estos efectos todavía son propuestas de diseño.',
-      obstacle: 'OBSTÁCULO',
-      boost: 'IMPULSO',
+        'La zona de nitro usa un modelo GLB. Las rocas y los plátanos se generan con geometría de Three.js y también cambian la carrera.',
+      nitroModelType: 'GLB · IMPULSO',
+      proceduralType: 'OBJETO 3D · NO GLB',
+      nitroName: 'Zona de nitro',
+      nitroModelText:
+        'Al cruzarla en movimiento sobre asfalto, aumenta durante 3 s la velocidad máxima un 35 % y multiplica por 2,5 la aceleración. Se recarga en 6 s.',
       bananaName: 'Plátano',
-      bananaText: 'Podría hacer resbalar al coche y dificultar el control durante un momento.',
-      rockName: 'Roca',
+      bananaText:
+        'Se genera con geometría de Three.js. Reduce la velocidad al 45 %, provoca un trompo de 1,2 s y reaparece tras 10 s.',
       rockText:
-        'Un obstáculo que reduciría la velocidad al chocar. Mejor encontrar otra trayectoria.',
-      turboName: 'Turbo',
-      turboText: 'Un aumento temporal de velocidad para darle un poco más de emoción a la carrera.',
-      controlsEyebrow: 'CÓMO SE JUGARÁ',
+        'La normal es de piedra; la variante helada lleva cristales y nieve. Ambas aturden el coche 1,5 s y cancelan el derrape y el nitro.',
+      rockVariantsName: 'Dos tipos de roca',
+      rockNormalName: 'Normal',
+      rockIceName: 'Helada',
+      controlsEyebrow: 'CONTROLES',
       controlsTitle: 'Al volante,\nsin complicaciones.',
       controlsDescription:
-        'Acelera progresivamente, frena hasta detenerte y sigue pulsando para dar marcha atrás. La cámara seguirá al coche desde detrás para ver lo que viene.',
-      cameraText:
-        'Cámara prevista: gran angular, a unos 4 metros del coche y con un ángulo aproximado de 60°.',
-      chooseMode: 'Explorar los controles',
+        'Acelera, frena y mantén pulsado el freno para ir marcha atrás. La dirección se suaviza a alta velocidad.',
+      cameraText: 'Cámara de seguimiento para cada jugador, más amplia durante el nitro.',
+      chooseMode: 'Elige el número de jugadores',
       soloMode: '1 jugador',
       duoMode: '2 jugadores',
       arrowLabel: 'FLECHAS',
       accelerate: 'Acelerar',
       brake: 'Frenar / marcha atrás',
       turn: 'Girar',
-      soloDescription: 'Contra tu marca personal. Controles previstos: WASD o las flechas.',
-      duoDescription: 'Una carrera entre dos. Propuesta: J1 con WASD y J2 con las flechas.',
+      gears: 'Bajar / subir marcha',
+      drift: 'Derrapar',
+      soloDescription:
+        'Compite contra tu récord con WASD o las flechas. F te recoloca en el último control.',
+      duoDescription: 'En pantalla dividida, J1 usa WASD y J2 las flechas.',
+      startSoloRace: 'Empezar contrarreloj',
+      startDuoRace: 'Jugar a pantalla dividida',
       wasdP1: 'J1 / WASD',
       arrowsP2: 'J2 / FLECHAS',
-      controlNote:
-        'Esquema de controles propuesto. La experiencia de dos jugadores está pensada para compartir teclado.',
+      controlNote: 'P o Esc pausa. R reinicia la carrera. F recoloca a J1 y Enter a J2.',
       teamEyebrow: 'DETRÁS DE LA LÍNEA DE SALIDA',
       teamTitle: 'Tres compañeros.\nUna idea en marcha.',
       teamIntro:
-        'Somos Ian, Eric y Wassim. Estamos dando forma a Race Circuit, desde esta web hasta los primeros prototipos de un coche y un circuito.',
-      ianRole: 'Web del proyecto',
+        'Somos Ian, Eric y Wassim. Hemos creado los coches y los circuitos de Race Circuit en Blender.',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Equipo del proyecto',
-      developmentTitle: 'Estamos en la fase de prototipo.',
+      developmentTitle: 'Del modelado a la carrera',
       developmentText:
-        'Creamos los modelos en Blender y queremos darles vida con Three.js. El siguiente paso será probar la conducción y construir la primera versión jugable.',
+        'Three.js dibuja los circuitos en el navegador y Rapier calcula las colisiones. También puedes correr en el Prototipo nostálgico desde el menú.',
       playEyebrow: 'LA PRÓXIMA PARADA',
       playTitle: 'Nos vemos en\nla línea de salida.',
       playDescription:
-        'El juego sigue en desarrollo. Aquí estará el acceso a la futura versión jugable de Race Circuit.',
+        'Jugar ahora abre primero el tutorial guiado. Completa sus lecciones para desbloquear los demás circuitos y modos.',
+      unlockedPlayDescription:
+        'Elige un circuito y un modo de juego. El tutorial seguirá disponible si quieres repasar los controles.',
       playNow: 'Jugar ahora',
-      playNote: 'Versión jugable próximamente · Página del juego pendiente',
+      playNote: 'Circuito Tutorial · 1 jugador · cambios automáticos',
+      unlockedPlayNote: 'Circuitos y modos desbloqueados',
       footerText: 'Un proyecto de Ian Castillo, Eric Abidal y Wassim Akka.',
+      feedbackTitle: 'Opiniones y sugerencias',
+      feedbackSubject: 'Asunto',
+      feedbackMessage: 'Tu comentario',
+      feedbackNote: 'Se abre un borrador en GitHub. Necesitas una cuenta para publicarlo y el comentario será público.',
+      feedbackSubmit: 'Revisar en GitHub',
       backTop: 'Volver arriba',
     },
     ca: {
       pageTitle: 'Race Circuit — Un món a cada revolt',
-      ribbonLaps: '3 VOLTES',
+      ribbonLaps: '1–3 VOLTES',
       ribbonFun: 'BONS MOMENTS',
       metaDescription:
-        'Race Circuit: un projecte de curses arcade amb mons per explorar. Descobreix la idea, les mecàniques previstes i l’equip.',
+        'Competeix en quatre circuits i aprèn a conduir al Circuit Tutorial. Juga a Race Circuit tot sol o en pantalla dividida des del navegador.',
       skip: 'Saltar al contingut',
       navLabel: 'Navegació principal',
       navGame: 'El joc',
-      navWorlds: 'Els mons',
+      navGarage: 'Garatge',
+      navWorlds: 'Circuits',
       navTeam: 'L’equip',
       language: 'Idioma',
       openMenu: 'Obrir menú',
       closeMenu: 'Tancar menú',
-      heroEyebrow: 'PROJECTE ARCADE EN DESENVOLUPAMENT',
+      heroEyebrow: 'CURSES ARCADE EN 3D',
       heroTitle1: 'Un món nou',
       heroTitle2: 'a cada revolt.',
       heroDescription:
-        'Tres voltes, objectes a la pista i molt per explorar. Estem creant un joc de curses en què cada escenari tindrà la seva pròpia personalitat.',
-      discover: 'Descobreix el joc',
-      exploreWorlds: 'Explora els mons',
+        'Comença aprenent a conduir al Circuit Tutorial. Després podràs triar entre quatre circuits i jugar sol o amb una altra persona.',
+      exploreWorlds: 'Tria un circuit',
       laps: 'voltes',
-      players: 'jugadors',
-      manyWorlds: 'Mons per imaginar',
+      players: 'jugadors locals',
+      manyWorlds: '4 circuits',
       madeToHaveFun: 'FET PER DIVERTIR-SE',
-      conceptLabel: 'ART CONCEPTUAL · NO ÉS UNA CAPTURA DEL JOC',
-      gameEyebrow: 'LA IDEA DEL JOC',
+      heroCaptureLabel: 'CAPTURA DE COSTA TURBO',
+      gameEyebrow: 'COM S’HI JUGA',
       gameTitle: 'Una cursa senzilla.\nUn munt de possibilitats.',
       gameDescription:
-        'Surt des de la línia de sortida, completa el circuit i travessa la meta després de tres voltes. El repte és controlar els revolts i aprofitar el que trobis pel camí.',
-      plannedTag: 'Mecàniques previstes per al prototip',
-      rule1Title: 'Tres voltes fins a la meta',
-      rule1Text:
-        'Un circuit complet, tres vegades. Mantén-te a la pista: sortir a la gespa reduirà la velocitat.',
+        'Tria el cotxe i decideix si prefereixes un esprint d’una volta o una cursa de dues o tres. Aprofita el nitro en sortir dels revolts.',
+      plannedTag: 'Canvi manual · 6 marxes',
+      rule1Title: 'Passa per cada control',
+      rule1Text: 'Passa pels controls en ordre i en el sentit correcte perquè compti la volta.',
       rule2Title: 'El teu millor temps',
       rule2Text:
-        'En el mode individual, el cronòmetre marcarà el repte: superar la teva pròpia marca.',
+        'Activa el fantasma personal per competir contra l’enregistrament de la teva millor cursa.',
       rule3Title: 'Un rival a la sortida',
       rule3Text:
-        'Amb dos jugadors, guanyarà qui acabi primer les tres voltes. Una animació anunciarà el guanyador.',
-      worldEyebrow: 'UN CIRCUIT, DIFERENTS UNIVERSOS',
-      worldTitle: 'On serà la pròxima cursa?',
+        'Compartiu teclat i jugueu en pantalla dividida. Guanya qui completi primer les voltes triades.',
+      garageEyebrow: 'TRIA LA TEVA MÀQUINA',
+      garageTitle: 'Un garatge per provar-los tots.',
+      garageIntro:
+        'Tria un dels sis vehicles: entrarà automàticament al garatge i tancarà el portal. Compara’n les prestacions i prova el teu preferit.',
+      chooseVehicle: 'Tria un vehicle',
+      garageSelectionLabel: 'CONFIGURACIÓ DEL VEHICLE',
+      garageTelemetryLabel: 'DADES DE RENDIMENT',
+      garageLiveLabel: 'FITXA TÈCNICA',
+      garageStats: 'Prestacions del vehicle',
+      previousVehicle: 'Vehicle anterior',
+      nextVehicle: 'Vehicle següent',
+      garageDriveStart: 'Mou el cotxe',
+      garageDriveStop: 'Torna a l’expositor',
+      garageDriveHint: 'W / ↑ accelera · S / ↓ marxa enrere · A D / ← → giren · Esc torna',
+      garageCanvasLabel: 'Vista 3D del cotxe. Entra automàticament al garatge en seleccionar-lo. Usa WASD o les fletxes per moure’l.',
+      garageTouchControls: 'Controls tàctils de conducció',
+      driveForward: 'Avançar',
+      driveReverse: 'Marxa enrere',
+      driveLeft: 'Girar a l’esquerra',
+      driveRight: 'Girar a la dreta',
+      garageSpeed: 'Velocitat màxima',
+      garageAcceleration: 'Acceleració',
+      garageBraking: 'Frenada',
+      garageHandling: 'Gir màxim',
+      testVehicle: 'Prova aquest vehicle',
+      loadingVehicle: 'Carregant vehicle…',
+      vehicleLoadError: 'No s’ha pogut carregar aquest vehicle. Prova’n un altre o torna-ho a provar.',
+      garageUnavailable: 'Vista 3D no disponible en aquest navegador.',
+      clasico: 'Clàssic',
+      mustang: 'Mustang',
+      moto: 'Moto',
+      monster: 'Monster Truck',
+      retro: 'Retro',
+      deportivo: 'Esportiu',
+      worldEyebrow: 'QUATRE CIRCUITS',
+      worldTitle: 'Comença pel Circuit Tutorial',
+      unlockedWorldTitle: 'On serà la pròxima cursa?',
       worldIntro:
-        'Aquests són tres ambients que imaginem per al joc. Són propostes visuals per explorar, no nivells acabats.',
-      chooseWorld: 'Tria un escenari',
-      world1Type: '01 / TROPICAL',
+        'Aprèn primer els controls al Circuit Tutorial; després podràs triar qualsevol circuit.',
+      unlockedWorldIntro:
+        'Tria un circuit i prem «Corre aquí». A Controls podràs escollir contrarellotge o pantalla dividida.',
+      chooseWorld: 'Tria un circuit',
+      world1Type: '02 / TROPICAL',
       world1Name: 'Costa Turbo',
       world1Short: 'Sol, palmeres i revolts vora el mar.',
       world1Description:
         'Un circuit costaner entre palmeres, aigua turquesa i revolts plens de color.',
-      world2Type: '02 / NOCTURN',
+      world2Type: '03 / NOCTURN',
       world2Name: 'Ciutat Neó',
       world2Short: 'Una ciutat que il·lumina cada revolt.',
       world2Description:
-        'Una proposta urbana amb llums de colors, ponts i una pista que travessa la ciutat.',
-      world3Type: '03 / MUNTANYA',
+        'Travessa els canals per una pista elevada amb 17 controls i 8 zones de nitro entre torres de neó.',
+      world3Type: '04 / MUNTANYA',
       world3Name: 'Cim Gelat',
       world3Short: 'Aire fresc i carreteres entre muntanyes.',
       world3Description:
-        'Un paisatge de neu, pins i muntanyes per imaginar una cursa amb vistes diferents.',
-      coastAlt: 'Concepte de dos cotxes arcade en un circuit tropical vora el mar',
-      neonAlt: 'Concepte de dos cotxes arcade en una ciutat futurista amb llums de neó',
-      alpineAlt: 'Concepte de dos cotxes arcade en un circuit entre muntanyes nevades',
-      conceptShort: 'Concepte visual',
-      conceptNote:
-        'Imatges conceptuals creades amb IA per comunicar la direcció artística. Els models i escenaris del joc es construiran a Blender.',
-      objectsEyebrow: 'ALGUNA COSA MÉS QUE ACCELERAR',
-      objectsTitle: 'La pista també juga.',
+        'Corre entre pins i telecabines. Anticipa les cinc plaques de gel per mantenir la traçada.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Circuit Tutorial',
+      world4Short: 'Aprèn a conduir amb consells durant la cursa.',
+      world4Description:
+        'Practica acceleració, revolts, frenada, nitro i gel amb pauses guiades i canvis automàtics.',
+      coastAlt: 'Un cotxe a l’asfalt de Costa Turbo, entre palmeres i vora l’aigua',
+      neonAlt: 'Revolts elevats de Ciutat Neó sobre els canals il·luminats de rosa i blau.',
+      alpineAlt: 'Un cotxe a Cim Gelat, entre pins nevats, muntanyes i un refugi',
+      tutorialAlt: 'Il·lustració del Circuit Tutorial amb pista, zones de nitro, obstacles i plaques de gel',
+      gameScreenshot: 'Captura del joc',
+      tutorialPreview: 'Il·lustració del circuit',
+      tutorialMode: 'Tutorial guiat · un jugador · canvis automàtics',
+      skipTutorial: 'Ometre el tutorial',
+      skipTutorialWarning:
+        'Si omets el tutorial, podràs jugar a tots els circuits i modes, però no aprendràs els controls ni les mecàniques. Vols continuar?',
+      tutorialLockedMessage:
+        'Comença pel Circuit Tutorial. En completar-lo desbloquejaràs els altres circuits i modes.',
+      tutorialCompletedMessage: 'Tutorial completat! Ja tens tots els circuits i modes desbloquejats.',
+      tutorialSkippedMessage:
+        'Has omès el tutorial. Els circuits estan desbloquejats, però no has après els controls; pots fer el tutorial quan vulguis.',
+      progressSaveError: 'No s’ha pogut desar l’accés. Activa l’emmagatzematge del navegador i torna-ho a provar.',
+      raceHere: 'Corre aquí',
+      objectsEyebrow: 'MODELS I OBJECTES DE PISTA',
+      objectsTitle: 'Cada peça té una funció.',
       objectsIntro:
-        'Pensem en objectes fàcils de reconèixer que facin cada volta diferent. Aquests efectes encara són propostes de disseny.',
-      obstacle: 'OBSTACLE',
-      boost: 'IMPULS',
+        'La zona de nitro fa servir un model GLB. Les roques i els plàtans es generen amb geometria de Three.js i també canvien la cursa.',
+      nitroModelType: 'GLB · IMPULS',
+      proceduralType: 'OBJECTE 3D · NO GLB',
+      nitroName: 'Zona de nitro',
+      nitroModelText:
+        'En travessar-la en moviment sobre asfalt, augmenta durant 3 s la velocitat màxima un 35 % i multiplica per 2,5 l’acceleració. Es recarrega en 6 s.',
       bananaName: 'Plàtan',
-      bananaText: 'Podria fer relliscar el cotxe i dificultar-ne el control durant un moment.',
-      rockName: 'Roca',
+      bananaText:
+        'Es genera amb geometria de Three.js. Redueix la velocitat al 45 %, provoca un trompo d’1,2 s i reapareix al cap de 10 s.',
       rockText:
-        'Un obstacle que reduiria la velocitat en xocar-hi. Millor trobar una altra trajectòria.',
-      turboName: 'Turbo',
-      turboText: 'Un augment temporal de velocitat per donar una mica més d’emoció a la cursa.',
-      controlsEyebrow: 'COM S’HI JUGARÀ',
+        'La normal és de pedra; la variant glaçada porta cristalls i neu. Totes dues atordeixen el cotxe 1,5 s i cancel·len el derrapatge i el nitro.',
+      rockVariantsName: 'Dos tipus de roca',
+      rockNormalName: 'Normal',
+      rockIceName: 'Glaçada',
+      controlsEyebrow: 'CONTROLS',
       controlsTitle: 'Al volant,\nsense complicacions.',
       controlsDescription:
-        'Accelera progressivament, frena fins a aturar-te i continua prement per fer marxa enrere. La càmera seguirà el cotxe des de darrere per veure el que ve.',
-      cameraText:
-        'Càmera prevista: gran angular, a uns 4 metres del cotxe i amb un angle aproximat de 60°.',
-      chooseMode: 'Explorar els controls',
+        'Accelera, frena i mantén premut el fre per anar marxa enrere. La direcció se suavitza a alta velocitat.',
+      cameraText: 'Càmera de seguiment per a cada jugador, més àmplia durant el nitro.',
+      chooseMode: 'Tria el nombre de jugadors',
       soloMode: '1 jugador',
       duoMode: '2 jugadors',
       arrowLabel: 'FLETXES',
       accelerate: 'Accelerar',
       brake: 'Frenar / marxa enrere',
       turn: 'Girar',
-      soloDescription: 'Contra la teva marca personal. Controls previstos: WASD o les fletxes.',
-      duoDescription: 'Una cursa entre dos. Proposta: J1 amb WASD i J2 amb les fletxes.',
+      gears: 'Baixar / pujar de marxa',
+      drift: 'Derrapar',
+      soloDescription:
+        'Competeix contra el teu rècord amb WASD o les fletxes. F et recol·loca a l’últim control.',
+      duoDescription: 'En pantalla dividida, J1 fa servir WASD i J2 les fletxes.',
+      startSoloRace: 'Començar contrarellotge',
+      startDuoRace: 'Jugar en pantalla dividida',
       wasdP1: 'J1 / WASD',
       arrowsP2: 'J2 / FLETXES',
-      controlNote:
-        'Esquema de controls proposat. L’experiència de dos jugadors està pensada per compartir teclat.',
+      controlNote: 'P o Esc pausa. R reinicia la cursa. F recol·loca J1 i Retorn J2.',
       teamEyebrow: 'DARRERE DE LA LÍNIA DE SORTIDA',
       teamTitle: 'Tres companys.\nUna idea en marxa.',
       teamIntro:
-        'Som l’Ian, l’Eric i el Wassim. Estem donant forma a Race Circuit, des d’aquesta web fins als primers prototips d’un cotxe i un circuit.',
-      ianRole: 'Web del projecte',
+        'Som l’Ian, l’Eric i el Wassim. Hem creat els cotxes i els circuits de Race Circuit amb Blender.',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Equip del projecte',
-      developmentTitle: 'Som a la fase de prototip.',
+      developmentTitle: 'Del modelatge a la cursa',
       developmentText:
-        'Creem els models a Blender i volem donar-los vida amb Three.js. El següent pas serà provar la conducció i construir la primera versió jugable.',
+        'Three.js dibuixa els circuits al navegador i Rapier calcula les col·lisions. També pots córrer al Prototip nostàlgic des del menú.',
       playEyebrow: 'LA PRÒXIMA PARADA',
       playTitle: 'Ens veiem a\nla línia de sortida.',
       playDescription:
-        'El joc continua en desenvolupament. Aquí hi haurà l’accés a la futura versió jugable de Race Circuit.',
+        'Jugar ara obre primer el tutorial guiat. Completa’n les lliçons per desbloquejar els altres circuits i modes.',
+      unlockedPlayDescription:
+        'Tria un circuit i un mode de joc. El tutorial continuarà disponible si vols repassar els controls.',
       playNow: 'Jugar ara',
-      playNote: 'Versió jugable pròximament · Pàgina del joc pendent',
+      playNote: 'Circuit Tutorial · 1 jugador · canvis automàtics',
+      unlockedPlayNote: 'Circuits i modes desbloquejats',
       footerText: 'Un projecte d’Ian Castillo, Eric Abidal i Wassim Akka.',
+      feedbackTitle: 'Opinions i suggeriments',
+      feedbackSubject: 'Assumpte',
+      feedbackMessage: 'El teu comentari',
+      feedbackNote: 'S’obre un esborrany a GitHub. Necessites un compte per publicar-lo i el comentari serà públic.',
+      feedbackSubmit: 'Revisar a GitHub',
       backTop: 'Tornar amunt',
     },
     en: {
       pageTitle: 'Race Circuit — A world around every corner',
-      ribbonLaps: '3 LAPS',
+      ribbonLaps: '1–3 LAPS',
       ribbonFun: 'GOOD TIMES',
       metaDescription:
-        'Race Circuit: an arcade racing project with worlds to explore. Discover the idea, the planned mechanics and the team.',
+        'Race across four tracks and learn to drive in the Tutorial Circuit. Play Race Circuit solo or in split screen in your browser.',
       skip: 'Skip to content',
       navLabel: 'Main navigation',
       navGame: 'The game',
-      navWorlds: 'The worlds',
+      navGarage: 'Garage',
+      navWorlds: 'Tracks',
       navTeam: 'The team',
       language: 'Language',
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
-      heroEyebrow: 'ARCADE PROJECT IN DEVELOPMENT',
+      heroEyebrow: '3D ARCADE RACING',
       heroTitle1: 'A new world',
       heroTitle2: 'around every corner.',
       heroDescription:
-        'Three laps, objects on the track and plenty to explore. We’re creating a racing game where every setting will have a personality of its own.',
-      discover: 'Discover the game',
-      exploreWorlds: 'Explore the worlds',
+        'Start by learning to drive in the Tutorial Circuit. Then choose from four tracks and play solo or with a friend.',
+      exploreWorlds: 'Choose a track',
       laps: 'laps',
-      players: 'players',
-      manyWorlds: 'Worlds to imagine',
+      players: 'local players',
+      manyWorlds: '4 tracks',
       madeToHaveFun: 'BUILT FOR GOOD TIMES',
-      conceptLabel: 'CONCEPT ART · NOT A GAME SCREENSHOT',
-      gameEyebrow: 'THE GAME IDEA',
+      heroCaptureLabel: 'COSTA TURBO SCREENSHOT',
+      gameEyebrow: 'HOW TO PLAY',
       gameTitle: 'A simple race.\nSo many possibilities.',
       gameDescription:
-        'Start at the grid, complete the circuit and cross the finish line after three laps. The challenge is to handle the corners and make the most of what you find along the way.',
-      plannedTag: 'Planned mechanics for the prototype',
-      rule1Title: 'Three laps to the finish',
-      rule1Text:
-        'One full circuit, three times. Stay on the track: driving onto the grass will slow you down.',
+        'Pick a car and choose a one-lap sprint or a two- or three-lap race. Use nitro as you exit corners.',
+      plannedTag: 'Manual transmission · 6 gears',
+      rule1Title: 'Hit every checkpoint',
+      rule1Text: 'Pass each checkpoint in order and in the right direction for your lap to count.',
       rule2Title: 'Your personal best',
-      rule2Text: 'In solo mode, the stopwatch will set the challenge: beating your own time.',
+      rule2Text: 'Turn on your personal ghost to race against a recording of your best run.',
       rule3Title: 'A rival on the grid',
       rule3Text:
-        'With two players, the first to finish all three laps will win. An animation will announce the winner.',
-      worldEyebrow: 'ONE CIRCUIT, DIFFERENT UNIVERSES',
-      worldTitle: 'Where’s the next race?',
+        'Share a keyboard and race in split screen. The first player to finish the selected laps wins.',
+      garageEyebrow: 'PICK YOUR RIDE',
+      garageTitle: 'A garage to try them all.',
+      garageIntro:
+        'Choose one of the six vehicles: it will drive into the garage automatically and close the door. Compare their stats and test your favourite.',
+      chooseVehicle: 'Choose a vehicle',
+      garageSelectionLabel: 'VEHICLE CONFIGURATION',
+      garageTelemetryLabel: 'PERFORMANCE DATA',
+      garageLiveLabel: 'TECHNICAL SPEC',
+      garageStats: 'Vehicle performance',
+      previousVehicle: 'Previous vehicle',
+      nextVehicle: 'Next vehicle',
+      garageDriveStart: 'Move car',
+      garageDriveStop: 'Return to showroom',
+      garageDriveHint: 'W / ↑ accelerate · S / ↓ reverse · A D / ← → steer · Esc to exit',
+      garageCanvasLabel: '3D car display. The selected car automatically enters the garage. Use WASD or the arrow keys to move it.',
+      garageTouchControls: 'Touch driving controls',
+      driveForward: 'Accelerate',
+      driveReverse: 'Reverse',
+      driveLeft: 'Turn left',
+      driveRight: 'Turn right',
+      garageSpeed: 'Top speed',
+      garageAcceleration: 'Acceleration',
+      garageBraking: 'Braking',
+      garageHandling: 'Steering angle',
+      testVehicle: 'Test this vehicle',
+      loadingVehicle: 'Loading vehicle…',
+      vehicleLoadError: 'Could not load this vehicle. Try another one or try again.',
+      garageUnavailable: '3D preview is unavailable in this browser.',
+      clasico: 'Classic',
+      mustang: 'Mustang',
+      moto: 'Motorbike',
+      monster: 'Monster Truck',
+      retro: 'Retro',
+      deportivo: 'Sports car',
+      worldEyebrow: 'FOUR TRACKS',
+      worldTitle: 'Start with the Tutorial Circuit',
+      unlockedWorldTitle: 'Where’s the next race?',
       worldIntro:
-        'These are three settings we’re imagining for the game. They’re visual ideas to explore, not finished levels.',
-      chooseWorld: 'Choose a setting',
-      world1Type: '01 / TROPICAL',
-      world1Name: 'Turbo Coast',
+        'Learn the controls in the Tutorial Circuit first, then choose any track.',
+      unlockedWorldIntro:
+        'Pick a track and select “Race here”. In Controls, choose a time trial or split-screen race.',
+      chooseWorld: 'Choose a track',
+      world1Type: '02 / TROPICAL',
+      world1Name: 'Costa Turbo',
       world1Short: 'Sun, palms and corners by the sea.',
       world1Description:
         'A coastal circuit surrounded by palm trees, turquoise water and colourful corners.',
-      world2Type: '02 / NIGHT',
+      world2Type: '03 / NIGHT',
       world2Name: 'Neon City',
       world2Short: 'A city that lights up every corner.',
       world2Description:
-        'An urban concept with colourful lights, bridges and a track winding through the city.',
-      world3Type: '03 / MOUNTAIN',
+        'Race above the canals through 17 checkpoints and 8 nitro zones among neon towers.',
+      world3Type: '04 / MOUNTAIN',
       world3Name: 'Frozen Peak',
       world3Short: 'Fresh air and mountain roads.',
       world3Description:
-        'Snow, pine trees and mountains for imagining a race with a different view.',
-      coastAlt: 'Concept of two arcade cars on a tropical circuit beside the sea',
-      neonAlt: 'Concept of two arcade cars in a futuristic city with neon lights',
-      alpineAlt: 'Concept of two arcade cars racing between snowy mountains',
-      conceptShort: 'Visual concept',
-      conceptNote:
-        'AI-generated concept images showing the artistic direction. The game’s models and environments will be built in Blender.',
-      objectsEyebrow: 'MORE THAN JUST ACCELERATING',
-      objectsTitle: 'The track plays a part, too.',
+        'Race past pines and cable cars. Plan ahead for five ice patches to hold your line.',
+      world4Type: '01 / TUTORIAL',
+      world4Name: 'Tutorial Circuit',
+      world4Short: 'Learn to drive with tips during the race.',
+      world4Description:
+        'Practice accelerating, cornering, braking, nitro and ice with guided pauses and automatic gears.',
+      coastAlt: 'A car on Costa Turbo, between palm trees and beside the water',
+      neonAlt: 'Elevated bends in Neon City above canals lit in pink and blue.',
+      alpineAlt: 'A car on Frozen Peak, between snowy pines, mountains and a chalet',
+      tutorialAlt: 'Illustration of the Tutorial Circuit with a track, nitro zones, obstacles and ice patches',
+      gameScreenshot: 'Game screenshot',
+      tutorialPreview: 'Track illustration',
+      tutorialMode: 'Guided tutorial · one player · automatic gears',
+      skipTutorial: 'Skip tutorial',
+      skipTutorialWarning:
+        'If you skip the tutorial, you can play every track and mode, but you will not learn the controls or mechanics. Continue?',
+      tutorialLockedMessage:
+        'Start with the Tutorial Circuit. Complete it to unlock the other tracks and game modes.',
+      tutorialCompletedMessage: 'Tutorial complete! All tracks and game modes are now unlocked.',
+      tutorialSkippedMessage:
+        'You skipped the tutorial. Tracks are unlocked, but you have not learned the controls; you can take the tutorial any time.',
+      progressSaveError: 'Could not save your access. Enable browser storage and try again.',
+      raceHere: 'Race here',
+      objectsEyebrow: 'TRACK MODELS AND OBJECTS',
+      objectsTitle: 'Every piece has a purpose.',
       objectsIntro:
-        'We’re thinking of easy-to-recognise objects that make every lap different. These effects are still design proposals.',
-      obstacle: 'OBSTACLE',
-      boost: 'BOOST',
+        'The nitro pad uses a GLB model. Rocks and bananas are generated with Three.js geometry and also affect the race.',
+      nitroModelType: 'GLB · BOOST',
+      proceduralType: '3D OBJECT · NOT GLB',
+      nitroName: 'Nitro pad',
+      nitroModelText:
+        'Drive across it on asphalt to gain 3 seconds of nitro: 35% more top speed and 2.5× acceleration. It recharges in 6 seconds.',
       bananaName: 'Banana',
-      bananaText: 'It could make the car slip and become harder to control for a moment.',
-      rockName: 'Rock',
-      rockText: 'An obstacle that would slow the car down on impact. Better find another line.',
-      turboName: 'Turbo',
-      turboText: 'A temporary speed boost to make the race a little more exciting.',
-      controlsEyebrow: 'HOW YOU’LL PLAY',
+      bananaText:
+        'Generated with Three.js geometry, not a GLB. It cuts speed to 45%, spins the car for 1.2 seconds and respawns after 10 seconds.',
+      rockText:
+        'The standard version is stone; the icy variant has ice crystals and snow. Both stun the car for 1.5 seconds and cancel drift and nitro.',
+      rockVariantsName: 'Two rock variants',
+      rockNormalName: 'Standard',
+      rockIceName: 'Icy',
+      controlsEyebrow: 'CONTROLS',
       controlsTitle: 'Behind the wheel.\nKeeping it simple.',
       controlsDescription:
-        'Build up speed, brake to a stop and keep holding the key to reverse. A camera will follow the car from behind so you can see what’s ahead.',
-      cameraText:
-        'Planned camera: a wide-angle view, about 4 metres behind the car and at an angle of roughly 60°.',
-      chooseMode: 'Explore the controls',
+        'Accelerate, brake and hold the brake to reverse. Steering becomes gentler at high speed.',
+      cameraText: 'A follow camera for each player, with a wider view during nitro.',
+      chooseMode: 'Select the number of players',
       soloMode: '1 player',
       duoMode: '2 players',
       arrowLabel: 'ARROW KEYS',
       accelerate: 'Accelerate',
       brake: 'Brake / reverse',
       turn: 'Steer',
-      soloDescription: 'Race against your personal best. Planned controls: WASD or arrow keys.',
-      duoDescription: 'A race for two. Proposed controls: P1 uses WASD and P2 uses the arrow keys.',
+      gears: 'Shift down / up',
+      drift: 'Drift',
+      soloDescription:
+        'Beat your best with WASD or the arrow keys. F returns you to the last checkpoint.',
+      duoDescription: 'In split screen, P1 uses WASD and P2 uses the arrow keys.',
+      startSoloRace: 'Start time trial',
+      startDuoRace: 'Start split-screen race',
       wasdP1: 'P1 / WASD',
       arrowsP2: 'P2 / ARROWS',
-      controlNote:
-        'Proposed controls. The two-player experience is designed around a shared keyboard.',
+      controlNote: 'P or Esc pauses. R restarts. F recovers P1 and Enter recovers P2.',
       teamEyebrow: 'BEHIND THE STARTING LINE',
       teamTitle: 'Three teammates.\nAn idea in motion.',
       teamIntro:
-        'We’re Ian, Eric and Wassim. We’re bringing Race Circuit to life, from this website to the first car and circuit prototypes.',
-      ianRole: 'Project website',
+        'We’re Ian, Eric and Wassim. We built the cars and tracks for Race Circuit in Blender.',
+      ianRole: 'J1',
+      ericRole: 'J2',
+      wassimRole: 'J3',
       teamRole: 'Project team',
-      developmentTitle: 'We’re at the prototype stage.',
+      developmentTitle: 'From models to racing',
       developmentText:
-        'We’re creating the models in Blender and want to bring them to life with Three.js. Next comes testing the driving mechanics and building the first playable version.',
+        'Three.js renders the tracks in your browser and Rapier handles collisions. You can also race the Nostalgic Prototype from the game menu.',
       playEyebrow: 'THE NEXT STOP',
       playTitle: 'See you at\nthe starting line.',
       playDescription:
-        'The game is still in development. This will be the way into the future playable version of Race Circuit.',
+        'Play now starts the guided tutorial. Complete its lessons to unlock the other tracks and game modes.',
+      unlockedPlayDescription:
+        'Choose a track and a game mode. The tutorial is still available if you want to review the controls.',
       playNow: 'Play now',
-      playNote: 'Playable version coming soon · Game page not yet created',
+      playNote: 'Tutorial Circuit · 1 player · automatic gears',
+      unlockedPlayNote: 'Tracks and game modes unlocked',
       footerText: 'A project by Ian Castillo, Eric Abidal and Wassim Akka.',
+      feedbackTitle: 'Feedback and suggestions',
+      feedbackSubject: 'Subject',
+      feedbackMessage: 'Your feedback',
+      feedbackNote: 'This opens a draft on GitHub. You need an account to post it, and the feedback will be public.',
+      feedbackSubmit: 'Review on GitHub',
       backTop: 'Back to top',
     },
   };
 
-  Object.assign(translations.es, {
-    metaDescription:
-      'Race Circuit: prototipo arcade jugable para uno o dos jugadores, con tres vueltas, nitro y obstáculos.',
-    plannedTag: 'Mecánicas del prototipo jugable',
-    rule1Text:
-      'Completa los controles en orden durante tres vueltas. El césped reduce la velocidad.',
-    rule2Text: 'El cronómetro y el récord local te permiten competir contra tu propia marca.',
-    rule3Text:
-      'Comparte teclado y pantalla dividida. Gana quien complete primero las tres vueltas.',
-    objectsIntro:
-      'El prototipo ya incluye nitro, rocas y plátanos. Las rocas y los plátanos utilizan modelos provisionales.',
-    bananaText: 'Te hace perder velocidad y girar brevemente. Después reaparece en la pista.',
-    rockText: 'Tiene colisión: esquívala para no detener el coche.',
-    turboText: 'Aumenta durante tres segundos la velocidad máxima y la aceleración.',
-    controlsDescription:
-      'Acelera, frena y mantén pulsado el freno para ir marcha atrás. La dirección se suaviza a alta velocidad.',
-    cameraText: 'Cámara de seguimiento para cada jugador, más amplia durante el nitro.',
-    soloDescription:
-      'Compite contra tu récord con WASD o las flechas. F te recoloca en el último control.',
-    duoDescription: 'Multijugador local con pantalla dividida: J1 usa WASD y J2 las flechas.',
-    controlNote: 'P o Esc pausa. R reinicia la carrera. F recoloca a J1 y Enter a J2.',
-    developmentText:
-      'Los modelos del coche, circuito y nitro se han creado en Blender. El prototipo funciona con Three.js e incluye un modo local de dos jugadores.',
-    playDescription:
-      'Prueba el prototipo jugable: tres vueltas, controles obligatorios, nitro y obstáculos. Elige contrarreloj o dos jugadores en el mismo ordenador.',
-    playNote: 'Prototipo jugable · Multijugador local · Teclado',
-  });
-  Object.assign(translations.ca, {
-    metaDescription:
-      'Race Circuit: prototip arcade jugable per a un o dos jugadors, amb tres voltes, nitro i obstacles.',
-    plannedTag: 'Mecàniques del prototip jugable',
-    rule1Text: 'Completa els controls en ordre durant tres voltes. La gespa redueix la velocitat.',
-    rule2Text: 'El cronòmetre i el rècord local et permeten competir contra la teva pròpia marca.',
-    rule3Text: 'Comparteix teclat i pantalla dividida. Guanya qui completi primer les tres voltes.',
-    objectsIntro:
-      'El prototip ja inclou nitro, roques i plàtans. Les roques i els plàtans utilitzen models provisionals.',
-    bananaText: 'Et fa perdre velocitat i girar breument. Després reapareix al circuit.',
-    rockText: 'Té col·lisió: esquiva-la per no aturar el cotxe.',
-    turboText: 'Augmenta durant tres segons la velocitat màxima i l’acceleració.',
-    controlsDescription:
-      'Accelera, frena i mantén premut el fre per anar marxa enrere. La direcció se suavitza a alta velocitat.',
-    cameraText: 'Càmera de seguiment per a cada jugador, més àmplia durant el nitro.',
-    soloDescription:
-      'Competeix contra el teu rècord amb WASD o les fletxes. F et recol·loca a l’últim control.',
-    duoDescription: 'Multijugador local amb pantalla dividida: J1 fa servir WASD i J2 les fletxes.',
-    controlNote: 'P o Esc pausa. R reinicia la cursa. F recol·loca J1 i Retorn J2.',
-    developmentText:
-      'Els models del cotxe, circuit i nitro s’han creat a Blender. El prototip funciona amb Three.js i inclou un mode local de dos jugadors.',
-    playDescription:
-      'Prova el prototip jugable: tres voltes, controls obligatoris, nitro i obstacles. Tria contrarellotge o dos jugadors al mateix ordinador.',
-    playNote: 'Prototip jugable · Multijugador local · Teclat',
-  });
-  Object.assign(translations.en, {
-    metaDescription:
-      'Race Circuit: a playable arcade prototype for one or two players, with three laps, nitro and obstacles.',
-    plannedTag: 'Playable prototype mechanics',
-    rule1Text: 'Complete the checkpoints in order over three laps. Grass slows the car down.',
-    rule2Text: 'The stopwatch and local personal best let you compete against your own time.',
-    rule3Text: 'Share a keyboard and split screen. The first player to complete three laps wins.',
-    objectsIntro:
-      'The prototype includes nitro, rocks and bananas. Rocks and bananas use placeholder models.',
-    bananaText: 'You lose speed and briefly spin. The banana then respawns on the track.',
-    rockText: 'A solid obstacle: avoid it to keep moving.',
-    turboText: 'Raises maximum speed and acceleration for three seconds.',
-    controlsDescription:
-      'Accelerate, brake and hold the brake to reverse. Steering becomes gentler at high speed.',
-    cameraText: 'A follow camera for each player, with a wider view during nitro.',
-    soloDescription:
-      'Beat your best with WASD or the arrow keys. F returns you to the last checkpoint.',
-    duoDescription: 'Local split-screen multiplayer: P1 uses WASD and P2 uses the arrow keys.',
-    controlNote: 'P or Esc pauses. R restarts. F recovers P1 and Enter recovers P2.',
-    developmentText:
-      'The car, track and nitro models were made in Blender. The prototype runs on Three.js and includes a local two-player mode.',
-    playDescription:
-      'Try the playable prototype: three laps, mandatory checkpoints, nitro and obstacles. Choose time trial or two players on the same computer.',
-    playNote: 'Playable prototype · Local multiplayer · Keyboard',
-  });
-
   const worlds = {
     coast: {
-      number: '01',
+      number: '02',
+      pista: 'costa-turbo',
       nameKey: 'world1Name',
       descriptionKey: 'world1Description',
       altKey: 'coastAlt',
-      image: 'assets/coast.webp',
+      image: 'assets/costa-turbo.jpg',
     },
     neon: {
-      number: '02',
+      number: '03',
+      pista: 'ciudad-neon',
       nameKey: 'world2Name',
       descriptionKey: 'world2Description',
       altKey: 'neonAlt',
-      image: 'assets/neon.webp',
+      image: 'assets/ciudad-neon.jpg',
     },
     alpine: {
-      number: '03',
+      number: '04',
+      pista: 'cumbre-helada',
       nameKey: 'world3Name',
       descriptionKey: 'world3Description',
       altKey: 'alpineAlt',
-      image: 'assets/alpine.webp',
+      image: 'assets/cumbre-helada.jpg',
+    },
+    tutorial: {
+      number: '01',
+      pista: 'circuito-tutorial',
+      nameKey: 'world4Name',
+      descriptionKey: 'world4Description',
+      altKey: 'tutorialAlt',
+      badgeKey: 'tutorialPreview',
+      image: 'assets/circuito-tutorial.svg',
     },
   };
   const languageButtons = [...document.querySelectorAll('[data-language]')];
@@ -465,11 +606,26 @@
   const sceneMarkers = [...document.querySelectorAll('[data-background-scene]')];
   // Velocidad constante en píxeles/segundo: baja el valor para ir más despacio.
   const RIBBON_SPEED = 32;
+  const TUTORIAL_ACCESS_KEY = 'race-circuit-tutorial-access';
   let ribbonResizeTimer;
   let sceneFramePending = false;
   let activeLanguage = 'es';
-  let activeWorld = 'coast';
-  let activeMode = 'solo';
+  const params = new URLSearchParams(window.location.search);
+  let tutorialAccess = readTutorialAccess();
+  let activeWorld = tutorialAccess
+    ? Object.keys(worlds).find((key) => worlds[key].pista === params.get('pista')) || 'coast'
+    : 'tutorial';
+  let activeMode = params.get('modo') === '2' ? 'duo' : 'solo';
+
+  function readTutorialAccess() {
+    try {
+      const access = window.localStorage.getItem(TUTORIAL_ACCESS_KEY);
+      return ['completed', 'skipped'].includes(access) ? access : null;
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+  }
 
   // Storage can be unavailable in private browsing or when opening a local file.
   function storedLanguage() {
@@ -567,6 +723,7 @@
     const image = document.getElementById('world-image');
     image.setAttribute('src', world.image);
     image.setAttribute('alt', copy[world.altKey]);
+    setText(document.getElementById('world-badge'), copy[world.badgeKey ?? 'gameScreenshot']);
     setText(document.getElementById('world-name'), copy[world.nameKey]);
     setText(document.getElementById('world-description'), copy[world.descriptionKey]);
     setText(document.getElementById('world-index'), world.number);
@@ -577,6 +734,39 @@
       button.setAttribute('tabindex', selected ? '0' : '-1');
       button.classList.toggle('is-active', selected);
     });
+  }
+  function renderTutorialAccess() {
+    const unlocked = Boolean(tutorialAccess);
+    worldButtons.forEach((button) => {
+      button.hidden = !unlocked && button.dataset.world !== 'tutorial';
+    });
+    document.getElementById('controls-section').hidden = !unlocked;
+    document.querySelectorAll('[data-skip-tutorial]').forEach((button) => {
+      button.hidden = unlocked;
+    });
+    const gate = document.getElementById('tutorial-gate');
+    gate.hidden = tutorialAccess === 'completed';
+    const copy = translations[activeLanguage];
+    const message = tutorialAccess === 'skipped'
+      ? copy.tutorialSkippedMessage
+      : copy.tutorialLockedMessage;
+    setText(document.getElementById('tutorial-gate-message'), message);
+    setText(
+      document.getElementById('world-intro'),
+      unlocked ? copy.unlockedWorldIntro : copy.worldIntro,
+    );
+    setText(
+      document.getElementById('worlds-title'),
+      unlocked ? copy.unlockedWorldTitle : copy.worldTitle,
+    );
+    setText(
+      document.getElementById('play-description'),
+      unlocked ? copy.unlockedPlayDescription : copy.playDescription,
+    );
+    setText(
+      document.querySelector('.play-note'),
+      unlocked ? copy.unlockedPlayNote : copy.playNote,
+    );
   }
   function renderMode() {
     actualizarEnlace();
@@ -592,6 +782,10 @@
       document.querySelector('#arrow-group .keyboard-label'),
       duo ? copy.arrowsP2 : copy.arrowLabel,
     );
+    setText(
+      document.getElementById('mode-play-label'),
+      copy[duo ? 'startDuoRace' : 'startSoloRace'],
+    );
     modeButtons.forEach((button) => {
       const selected = button.dataset.mode === activeMode;
       button.setAttribute('aria-pressed', String(selected));
@@ -599,13 +793,28 @@
     });
   }
   function actualizarEnlace() {
-    document.getElementById('play-link').href =
-      'jugar.html?lang=' +
-      activeLanguage +
-      '&modo=' +
-      (activeMode === 'duo' ? '2' : '1') +
-      '&ambiente=' +
-      { coast: 'costa', neon: 'neon', alpine: 'alpino' }[activeWorld];
+    const { pista, nameKey } = worlds[activeWorld];
+    const modo = activeMode === 'duo' ? '2' : '1';
+    const url = 'jugar.html?' + new URLSearchParams({ lang: activeLanguage, modo, pista });
+    const tutorialUrl = 'tutorial.html?' + new URLSearchParams({ lang: activeLanguage });
+    const copy = translations[activeLanguage];
+    document.querySelectorAll('[data-play]').forEach((link) => {
+      const entradaTutorial =
+        (link.dataset.play === 'raceHere' && activeWorld === 'tutorial') ||
+        (!tutorialAccess && link.dataset.play === 'playNow');
+      link.href = entradaTutorial ? tutorialUrl : url;
+      const action = link.dataset.play === 'modeLaunch'
+        ? copy[activeMode === 'duo' ? 'startDuoRace' : 'startSoloRace']
+        : copy[link.dataset.play];
+      link.setAttribute(
+        'aria-label',
+        [
+          action,
+          copy[entradaTutorial ? 'world4Name' : nameKey],
+          copy[entradaTutorial ? 'tutorialMode' : activeMode + 'Mode'],
+        ].join(' · '),
+      );
+    });
   }
   function setMenu(open, restoreFocus = false) {
     navigation.classList.toggle('is-open', open);
@@ -634,10 +843,10 @@
     document
       .querySelectorAll('[data-i18n-aria]')
       .forEach((element) => element.setAttribute('aria-label', copy[element.dataset.i18nAria]));
+    renderTutorialAccess();
     languageButtons.forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.language === language)),
     );
-    document.getElementById('play-link').setAttribute('href', 'jugar.html?lang=' + language);
     saveLanguage(language);
     renderWorld();
     renderMode();
@@ -646,27 +855,60 @@
     queueSceneUpdate();
   }
 
+  function skipTutorial() {
+    const copy = translations[activeLanguage];
+    if (!window.confirm(copy.skipTutorialWarning)) return;
+    try {
+      window.localStorage.setItem(TUTORIAL_ACCESS_KEY, 'skipped');
+    } catch (error) {
+      console.error(error);
+      setText(document.getElementById('tutorial-gate-message'), copy.progressSaveError);
+      return;
+    }
+    tutorialAccess = 'skipped';
+    activeWorld = 'coast';
+    activeMode = 'solo';
+    renderTutorialAccess();
+    renderWorld();
+    renderMode();
+    document.getElementById('mundos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-skip-tutorial]').forEach((button) => {
+    button.addEventListener('click', skipTutorial);
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== TUTORIAL_ACCESS_KEY) return;
+    tutorialAccess = ['completed', 'skipped'].includes(event.newValue) ? event.newValue : null;
+    activeWorld = tutorialAccess ? 'coast' : 'tutorial';
+    renderTutorialAccess();
+    renderWorld();
+    renderMode();
+  });
   languageButtons.forEach((button) =>
     button.addEventListener('click', () => setLanguage(button.dataset.language)),
   );
-  worldButtons.forEach((button, index) => {
+  worldButtons.forEach((button) => {
     button.addEventListener('click', () => {
       activeWorld = button.dataset.world;
       renderWorld();
     });
     button.addEventListener('keydown', (event) => {
+      const availableWorldButtons = worldButtons.filter((item) => !item.hidden);
+      const index = availableWorldButtons.indexOf(button);
       let nextIndex;
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
-        nextIndex = (index + 1) % worldButtons.length;
+        nextIndex = (index + 1) % availableWorldButtons.length;
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
-        nextIndex = (index - 1 + worldButtons.length) % worldButtons.length;
+        nextIndex = (index - 1 + availableWorldButtons.length) % availableWorldButtons.length;
       else if (event.key === 'Home') nextIndex = 0;
-      else if (event.key === 'End') nextIndex = worldButtons.length - 1;
+      else if (event.key === 'End') nextIndex = availableWorldButtons.length - 1;
       else return;
       event.preventDefault();
-      activeWorld = worldButtons[nextIndex].dataset.world;
+      const nextWorldButton = availableWorldButtons[nextIndex];
+      activeWorld = nextWorldButton.dataset.world;
       renderWorld();
-      worldButtons[nextIndex].focus();
+      nextWorldButton.focus();
     });
   });
   modeButtons.forEach((button) =>
@@ -702,7 +944,7 @@
     });
   }
 
-  const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+  const requestedLanguage = params.get('lang');
   const initialLanguage = requestedLanguage || storedLanguage() || 'es';
   setLanguage(Object.hasOwn(translations, initialLanguage) ? initialLanguage : 'es');
 })();

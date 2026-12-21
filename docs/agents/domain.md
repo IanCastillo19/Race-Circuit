@@ -1,10 +1,5 @@
 # Documentación del dominio
 
-<<<<<<< HEAD
-Este proyecto usa un único contexto. Antes de explorar una parte del código, leer `GLOSSARY.md` y las decisiones pertinentes en `docs/adr/`, si existen. Su ausencia no bloquea el trabajo: `domain-modeling` los crea cuando se definan términos o decisiones.
-
-Usar los términos del glosario en issues, pruebas y propuestas. Si una propuesta contradice una decisión registrada, señalarlo expresamente antes de cambiarla.
-=======
 Race Circuit utiliza un único contexto de dominio.
 
 ## Antes de explorar o modificar el código
@@ -52,4 +47,3 @@ que merezcan documentación permanente.
 - Usar los términos definidos por el proyecto en issues, pruebas y propuestas.
 - Si una propuesta contradice un ADR, señalarlo antes de realizar el cambio.
 - Mantener los cambios limitados al alcance de la tarea y su rama.
->>>>>>> MS2

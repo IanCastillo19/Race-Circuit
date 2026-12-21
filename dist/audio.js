@@ -1,106 +1,175 @@
+import { COCHES } from './config.js';
+
+const EFECTOS = {
+  cuenta: 0.21,
+  salida: 0.36,
+  control: 0.21,
+  marcha: 0.22,
+  derrape: 0.40,
+  miniturbo: 0.37,
+  nitro: 0.45,
+  golpe: 0.48,
+  platano: 0.38,
+  recuperar: 0.28,
+  victoria: 0.35,
+};
+const rutaEfecto = (nombre) => './assets/sounds/race/' + nombre + '.wav';
+const RUTAS = [
+  ...new Set(Object.values(COCHES).map(({ sonidoMotor }) => sonidoMotor.muestra)),
+  ...Object.keys(EFECTOS).map(rutaEfecto),
+];
+const SUAVIDAD = 0.045;
+
 export function crearAudio() {
   let contexto = null,
-    maestro = null,
+    mezcla = null,
     motores = [],
-    chirridos = [],
-    habilitado = false;
+    habilitado = false,
+    sesion = 0;
+  const muestras = new Map(), cargas = new Map(), reproduciendo = new Set(),
+    ultimoEfecto = new Map();
+
+  function crearVozMotor() {
+    const filtro = contexto.createBiquadFilter(),
+      ganancia = contexto.createGain(),
+      panorama = contexto.createStereoPanner();
+    filtro.type = 'lowpass';
+    filtro.Q.value = 0.48;
+    ganancia.gain.value = 0;
+    filtro.connect(ganancia).connect(panorama).connect(mezcla);
+    return { filtro, ganancia, panorama, ruta: null, fuente: null };
+  }
+
+  function cargarMuestra(ruta) {
+    if (!cargas.has(ruta)) {
+      const carga = fetch(ruta)
+        .then((respuesta) => {
+          if (!respuesta.ok) throw new Error(`No se pudo cargar ${ruta}: ${respuesta.status}`);
+          return respuesta.arrayBuffer();
+        })
+        .then((datos) => contexto.decodeAudioData(datos))
+        .then((muestra) => {
+          muestras.set(ruta, muestra);
+          return muestra;
+        })
+        .catch((error) => {
+          cargas.delete(ruta);
+          console.error(error);
+          return null;
+        });
+      cargas.set(ruta, carga);
+    }
+    return cargas.get(ruta);
+  }
+
   async function activar(valor) {
     habilitado = valor;
+    if (!valor) {
+      detener();
+      return true;
+    }
     try {
-      if (valor && !contexto) {
+      if (!contexto) {
         const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
         if (!Audio) return false;
         contexto = new Audio();
-        maestro = contexto.createGain();
-        maestro.gain.value = 0.15;
-        maestro.connect(contexto.destination);
-        for (let i = 0; i < 2; i++) {
-          const osc = contexto.createOscillator(),
-            gain = contexto.createGain();
-          osc.type = 'sawtooth';
-          gain.gain.value = 0;
-          osc.connect(gain);
-          gain.connect(maestro);
-          osc.start();
-          motores.push({ osc, gain });
-          const roce = contexto.createOscillator(),
-            roceGain = contexto.createGain();
-          roce.type = 'triangle';
-          roce.frequency.value = 165;
-          roceGain.gain.value = 0;
-          roce.connect(roceGain);
-          roceGain.connect(maestro);
-          roce.start();
-          chirridos.push({ osc: roce, gain: roceGain });
-        }
+        mezcla = contexto.createDynamicsCompressor();
+        mezcla.threshold.value = -12;
+        mezcla.ratio.value = 4;
+        mezcla.connect(contexto.destination);
+        motores = Array.from({ length: 2 }, crearVozMotor);
       }
-      if (valor && contexto.state === 'suspended') await contexto.resume();
-      if (!valor) actualizar([], false);
-      return true;
-    } catch {
+      const reanudar = contexto.state === 'running' ? null : contexto.resume();
+      const cargasAudio = Promise.all(RUTAS.map(cargarMuestra));
+      await reanudar;
+      return (await cargasAudio).some(Boolean);
+    } catch (error) {
+      console.error('No se pudo preparar el audio de la carrera.', error);
       return false;
     }
   }
-  function actualizar(jugadores, corriendo) {
+
+  function detenerMotor(motor) {
+    if (!motor.fuente) return;
+    const ahora = contexto.currentTime;
+    motor.ganancia.gain.setTargetAtTime(0, ahora, 0.008);
+    motor.fuente.stop(ahora + 0.034);
+    motor.fuente = null;
+  }
+
+  function detener() {
+    sesion++;
+    ultimoEfecto.clear();
+    for (const motor of motores) detenerMotor(motor);
+    for (const fuente of reproduciendo) fuente.stop();
+    reproduciendo.clear();
+  }
+
+  function actualizar(jugadores, enPista) {
     if (!contexto) return;
-    jugadores.forEach((j, i) =>
-      motores[i]?.osc.frequency.setTargetAtTime(
-        35 + j.estado.cambio.rpm * .025,
-        contexto.currentTime,
-        0.08,
-      ),
-    );
-    motores.forEach((m, i) =>
-      m.gain.gain.setTargetAtTime(
-        habilitado && corriendo && jugadores[i] && jugadores[i].carrera.fase !== 'terminada' && !jugadores[i].estado.cambio.calado ? 0.035 : 0,
-        contexto.currentTime,
-        0.06,
-      ),
-    );
-    chirridos.forEach((roce, i) => {
-      const jugador = jugadores[i];
-      roce.osc.frequency.setTargetAtTime(
-        145 + Math.abs(jugador?.estado.velocidad ?? 0) * 3,
-        contexto.currentTime,
-        0.05,
+    const ahora = contexto.currentTime;
+    motores.forEach((motor, i) => {
+      const jugador = jugadores[i], perfil = jugador?.definicion?.sonidoMotor;
+      if (!habilitado || !enPista || !perfil || jugador.carrera.fase === 'terminada' || jugador.estado.cambio.calado) {
+        detenerMotor(motor);
+        return;
+      }
+
+      if (motor.ruta !== perfil.muestra) {
+        detenerMotor(motor);
+        motor.ruta = perfil.muestra;
+      }
+      const muestra = muestras.get(perfil.muestra);
+      if (!muestra) return;
+
+      const rpm = Math.max(0, Math.min(1, (jugador.estado.cambio.rpm - 750) / 6750)),
+        acelerador = Math.max(0, Math.min(1, jugador.acelerador ?? 0)),
+        impulso = Number(jugador.nitro.restante > 0 || jugador.derrape.impulso > 0),
+        tasa = perfil.tono * (0.65 + rpm * 1.65 + acelerador * 0.09);
+      if (!motor.fuente) {
+        const fuente = contexto.createBufferSource();
+        fuente.buffer = muestra;
+        fuente.loop = true;
+        fuente.playbackRate.value = tasa;
+        fuente.connect(motor.filtro);
+        fuente.onended = () => fuente.disconnect();
+        fuente.start();
+        motor.fuente = fuente;
+      }
+      motor.fuente.playbackRate.setTargetAtTime(tasa, ahora, SUAVIDAD);
+      motor.filtro.frequency.setTargetAtTime(650 + rpm * 2750 + acelerador * 1400, ahora, SUAVIDAD);
+      motor.ganancia.gain.setTargetAtTime(
+        perfil.volumen * (0.15 + rpm * 0.12 + acelerador * 0.18 + impulso * 0.045),
+        ahora,
+        SUAVIDAD,
       );
-      roce.gain.gain.setTargetAtTime(
-        habilitado && corriendo && jugador?.derrape?.activo ? 0.022 : 0,
-        contexto.currentTime,
-        0.04,
-      );
+      motor.panorama.pan.setTargetAtTime(jugadores.length === 2 ? (i === 0 ? -0.32 : 0.32) : 0, ahora, SUAVIDAD);
     });
   }
-  function efecto(tipo) {
-    if (!contexto || !habilitado) return;
-    const frecuencias = {
-      marcha: 180,
-      cuenta: 500,
-      salida: 850,
-      control: 740,
-      nitro: 1050,
-      golpe: 90,
-      platano: 230,
-      victoria: 990,
-      recuperar: 390,
-      derrape: 310,
-      miniturbo: 1250,
-    };
-    const osc = contexto.createOscillator(),
-      gain = contexto.createGain(),
-      ahora = contexto.currentTime;
-    osc.type = tipo === 'golpe' || tipo === 'derrape' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(frecuencias[tipo] ?? 440, ahora);
-    osc.frequency.exponentialRampToValueAtTime(
-      tipo === 'victoria' ? 1480 : Math.max(50, (frecuencias[tipo] ?? 440) * 0.65),
-      ahora + 0.2,
-    );
-    gain.gain.setValueAtTime(0.25, ahora);
-    gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.28);
-    osc.connect(gain);
-    gain.connect(maestro);
-    osc.start();
-    osc.stop(ahora + 0.3);
+
+  function efecto(nombre) {
+    const volumen = EFECTOS[nombre];
+    if (!habilitado || !contexto || !volumen) return;
+    const ahora = performance.now();
+    if (ahora - (ultimoEfecto.get(nombre) ?? -Infinity) < 120) return;
+    ultimoEfecto.set(nombre, ahora);
+    const sesionEfecto = sesion;
+    cargarMuestra(rutaEfecto(nombre)).then((muestra) => {
+      if (!muestra || !habilitado || contexto.state !== 'running' ||
+          sesion !== sesionEfecto || performance.now() - ahora > 200) return;
+      const fuente = contexto.createBufferSource(), ganancia = contexto.createGain();
+      fuente.buffer = muestra;
+      ganancia.gain.value = volumen;
+      fuente.connect(ganancia).connect(mezcla);
+      reproduciendo.add(fuente);
+      fuente.onended = () => {
+        reproduciendo.delete(fuente);
+        fuente.disconnect();
+        ganancia.disconnect();
+      };
+      fuente.start();
+    });
   }
-  return { activar, actualizar, efecto };
+
+  return { activar, actualizar, detener, efecto };
 }

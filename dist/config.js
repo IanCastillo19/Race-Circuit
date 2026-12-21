@@ -59,10 +59,12 @@ export const CONFIG = {
   derrape: {
     velocidadMinima: 40 / 3.6,
     cargaMaxima: 1.05,
+    seguimientoRumbo: 0.72,
+    toleranciaSinGiro: 0.18,
     niveles: [
-      { carga: 0.28, duracion: 0.55, factorVelocidad: 1.14, factorAceleracion: 1.65, color: '#45dfff' },
-      { carga: 0.58, duracion: 0.8, factorVelocidad: 1.19, factorAceleracion: 1.9, color: '#ffd84a' },
-      { carga: 0.95, duracion: 1.05, factorVelocidad: 1.24, factorAceleracion: 2.15, color: '#b66cff' },
+      { carga: 0.28, duracion: 1.25, factorVelocidad: 1.18, factorAceleracion: 1.85, color: '#45dfff' },
+      { carga: 0.58, duracion: 2, factorVelocidad: 1.26, factorAceleracion: 2.2, color: '#ffd84a' },
+      { carga: 0.95, duracion: 3, factorVelocidad: 1.34, factorAceleracion: 2.65, color: '#b66cff' },
     ],
   },
   cesped: {
@@ -82,9 +84,44 @@ export const CONFIG = {
   },
 };
 
-// Cada coche puede ajustar su respuesta de derrape sin cambiar la conducción base.
+const cuatroRuedas = {
+  delanteraIzquierda: 'Wheel_FL',
+  delanteraDerecha: 'Wheel_FR',
+  traseraIzquierda: 'Wheel_RL',
+  traseraDerecha: 'Wheel_RR',
+};
+
+function vehiculoGLB(archivo, longitudMetros, giroModeloGrados, dosRuedas = false) {
+  const ruedas = dosRuedas
+    ? { delantera: 'Wheel_F', trasera: 'Wheel_R' }
+    : cuatroRuedas;
+  return {
+    modelos: { modelo: './assets/Modelos/' + archivo + '.glb', objetos: ['Chasis', ...Object.values(ruedas)] },
+    ajustes: { ...CONFIG.coche, longitudMetros, giroModeloGrados, piezas: {}, ruedas },
+  };
+}
+
+// Las velocidades se expresan en m/s en la física y en km/h en el menú.
+function prestaciones(kmh, aceleracion, frenada, giroMaximoGrados, respuestaDireccion = 9) {
+  return {
+    ...CONFIG.conduccion,
+    velocidadMaxima: kmh / 3.6,
+    aceleracion,
+    frenada,
+    giroMaximoGrados,
+    respuestaDireccion,
+  };
+}
+
 export const COCHES = {
   clasico: {
+    conduccion: CONFIG.conduccion,
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/clasico.wav',
+      tono: 1,
+      volumen: 0.81,
+    },
+    masa: 1000,
     modelos: {
       chasis: CONFIG.modelos.chasis,
       ruedasDelanteras: CONFIG.modelos.ruedasDelanteras,
@@ -100,6 +137,13 @@ export const COCHES = {
     },
   },
   mustang: {
+    conduccion: prestaciones(132, 3.35, 5.7, 28),
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/mustang.wav',
+      tono: 0.96,
+      volumen: 0.88,
+    },
+    masa: 1500,
     modelos: {
       modelo: CONFIG.modelos.mustang,
       objetos: ['Chasis', 'Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'],
@@ -121,6 +165,82 @@ export const COCHES = {
       deslizamiento: 0.27,
       factorCarga: 1.18,
       factorImpulso: 1.08,
+    },
+  },
+  moto: {
+    ...vehiculoGLB('Moto', 2.45, 0, true),
+    conduccion: prestaciones(144, 5.2, 6.6, 15, 12),
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/moto.wav',
+      tono: 1.09,
+      volumen: 0.72,
+    },
+    masa: 240,
+    inclinacionMaxima: 0.30,
+    camara: { ...CONFIG.camara, distancia: 9, altura: 4.7 },
+    materialPintura: /^Azul deportivo$/,
+    derrape: {
+      factorGiro: 1.13,
+      agarreLateral: 3.8,
+      deslizamiento: 0.12,
+      factorCarga: 1.08,
+      factorImpulso: 0.98,
+    },
+  },
+  monster: {
+    ...vehiculoGLB('Monster_Truck', 5.05, 0),
+    conduccion: prestaciones(105, 3.9, 5.3, 25, 6),
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/monster.wav',
+      tono: 0.9,
+      volumen: 0.91,
+    },
+    masa: 2400,
+    camara: { ...CONFIG.camara, distancia: 14.5, altura: 7.8 },
+    materialPintura: /^Pintura Monster$/,
+    cesped: { factorVelocidad: 0.72, factorAceleracion: 0.76, factorDesaceleracion: 1.65, frenadaExceso: 2 },
+    derrape: {
+      factorGiro: 1.08,
+      agarreLateral: 2.6,
+      deslizamiento: 0.22,
+      factorCarga: 0.9,
+      factorImpulso: 0.93,
+    },
+  },
+  retro: {
+    ...vehiculoGLB('Retro', 4.55, 0),
+    conduccion: prestaciones(112, 2.75, 6.3, 32, 8),
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/retro.wav',
+      tono: 0.94,
+      volumen: 0.78,
+    },
+    masa: 1150,
+    materialPintura: /^Pintura$/,
+    derrape: {
+      factorGiro: 1.25,
+      agarreLateral: 2.9,
+      deslizamiento: 0.21,
+      factorCarga: 1.15,
+      factorImpulso: 1.07,
+    },
+  },
+  deportivo: {
+    ...vehiculoGLB('Deportivo', 4.45, 0),
+    conduccion: prestaciones(155, 4.35, 8.2, 26, 10),
+    sonidoMotor: {
+      muestra: './assets/sounds/engines/deportivo.wav',
+      tono: 1.04,
+      volumen: 0.79,
+    },
+    masa: 1280,
+    materialPintura: /^Pintura_azul$/,
+    derrape: {
+      factorGiro: 1.15,
+      agarreLateral: 4,
+      deslizamiento: 0.14,
+      factorCarga: 0.9,
+      factorImpulso: 1.04,
     },
   },
 };

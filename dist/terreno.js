@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-// Índice espacial del terreno estático. Acepta caras invertidas y elige la
-// superficie superior sin recorrer todas las mallas en cada paso de física.
+// Índice espacial del terreno estático. Acepta caras invertidas y distingue los
+// niveles de un puente sin recorrer todas las mallas en cada paso de física.
 export function crearDetectorTerreno(circuito, config) {
   const nombre = (n) => THREE.PropertyBinding.sanitizeNodeName(n);
   const tipos = new Map([
@@ -20,10 +20,13 @@ export function crearDetectorTerreno(circuito, config) {
   circuito.updateWorldMatrix(true, true);
   circuito.traverse((m) => {
     if (!m.isMesh || !m.geometry?.attributes.position) return;
-    let tipo;
+    let tipo, hielo = false;
     for (let p = m; p; p = p.parent) {
       if (!p.visible) return;
-      if (!tipo) tipo = tipos.get(nombre(p.name));
+      if (!tipo) {
+        tipo = tipos.get(nombre(p.name));
+        hielo = p.name === config.nombreHielo;
+      }
       if (p === circuito) break;
     }
     if (!tipo) return;
@@ -41,7 +44,9 @@ export function crearDetectorTerreno(circuito, config) {
       if (Math.abs(u.y) / Math.max(u.length(), 1e-12) < 0.55) continue;
       const den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
       if (Math.abs(den) < 1e-12) continue;
+      if (u.y < 0) u.negate();
       const t = {
+        normal: config.desniveles ? u.clone().normalize() : null,
         ax: a.x,
         ay: a.y,
         az: a.z,
@@ -53,6 +58,7 @@ export function crearDetectorTerreno(circuito, config) {
         cz: c.z,
         den,
         tipo,
+        hielo,
       };
       caja.expandByPoint(a);
       caja.expandByPoint(b);
@@ -73,11 +79,11 @@ export function crearDetectorTerreno(circuito, config) {
         }
     }
   });
-  const disponible = clases.has('asfalto') && clases.has('cesped');
+  const disponible = clases.has('asfalto') && (!config.nombresCesped.length || clases.has('cesped'));
   const avisos = disponible
     ? []
-    : ['No se encuentran ambas superficies. Revisa los nombres de asfalto y césped en config.js.'];
-  function superficieEn(x, z) {
+    : ['No se encuentran las superficies de la pista. Revisa los nombres de malla configurados.'];
+  function superficieEn(x, z, referencia) {
     if (!disponible) return null;
     let mejor = null;
     for (const t of celdas.get(Math.floor(x / tam) + ',' + Math.floor(z / tam)) ?? []) {
@@ -86,18 +92,20 @@ export function crearDetectorTerreno(circuito, config) {
         r = 1 - p - q;
       if (p < -0.000001 || q < -0.000001 || r < -0.000001) continue;
       const y = p * t.ay + q * t.by + r * t.cy;
-      if (!mejor || y > mejor.y) mejor = { y, tipo: t.tipo };
+      // No saltar entre el tablero del puente y la carretera inferior.
+      if (config.desniveles && Number.isFinite(referencia) && Math.abs(y - referencia) > 3) continue;
+      if (!mejor || y > mejor.y) mejor = { y, tipo: t.tipo, hielo: t.hielo, normal: t.normal };
     }
     return mejor;
   }
-  const tipoEn = (x, z) => superficieEn(x, z)?.tipo ?? null,
-    alturaEn = (x, z) => superficieEn(x, z)?.y ?? null;
+  const tipoEn = (x, z, referencia) => superficieEn(x, z, referencia)?.tipo ?? null,
+    alturaEn = (x, z, referencia) => superficieEn(x, z, referencia)?.y ?? null;
   function porcentajeCesped(e, puntos) {
     if (!config.activo || !puntos.length) return 0;
     const c = Math.cos(e.rumbo),
       s = Math.sin(e.rumbo);
     return (
-      puntos.filter((p) => tipoEn(e.x + p.x * c + p.z * s, e.z - p.x * s + p.z * c) === 'cesped')
+      puntos.filter((p) => tipoEn(e.x + p.x * c + p.z * s, e.z - p.x * s + p.z * c, e.y) === 'cesped')
         .length / puntos.length
     );
   }

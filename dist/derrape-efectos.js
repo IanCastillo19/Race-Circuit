@@ -24,7 +24,7 @@ export function crearEfectosDerrape(escena) {
     const s = Math.sin(jugador.estado.rumbo);
     const x = jugador.estado.x + localX * c + localZ * s;
     const z = jugador.estado.z - localX * s + localZ * c;
-    return { x, y: (alturaEn(x, z) ?? 0) + 0.025, z };
+    return { x, y: (alturaEn(x, z, jugador.estado.y) ?? 0) + 0.025, z };
   }
 
   function crearMarca(posicion, rumbo) {

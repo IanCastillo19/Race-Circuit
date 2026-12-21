@@ -6,11 +6,19 @@
     <meta name="theme-color" content="#fff8ec" />
     <meta
       name="description"
-      content="Race Circuit: un proyecto de carreras arcade con mundos por explorar. Descubre la idea, las mecánicas previstas y al equipo."
+      content="Aprende a conducir en el Circuito Tutorial y desbloquea cuatro circuitos para jugar a Race Circuit en solitario o a pantalla dividida."
     />
     <title>Race Circuit — Un mundo en cada curva</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/"
+        }
+      }
+    </script>
     <link
       rel="preload"
       href="assets/fonts/racing-sans-one.ttf"
@@ -20,6 +28,7 @@
     />
     <link rel="stylesheet" href="themes.css" />
     <script src="script.js" defer></script>
+    <script type="module" src="garaje.js"></script>
   </head>
   <body data-background="coast">
     <div class="scene-background" aria-hidden="true">
@@ -51,7 +60,8 @@
           aria-label="Navegación principal"
         >
           <a href="#juego" data-i18n="navGame">El juego</a>
-          <a href="#mundos" data-i18n="navWorlds">Los mundos</a>
+          <a href="#garaje" data-i18n="navGarage">Garaje</a>
+          <a href="#mundos" data-i18n="navWorlds">Circuitos</a>
           <a href="#equipo" data-i18n="navTeam">El equipo</a>
         </nav>
         <div class="header-actions">
@@ -117,7 +127,7 @@
         <div class="hero-copy">
           <p class="eyebrow">
             <span class="status-dot"></span
-            ><span data-i18n="heroEyebrow">PROYECTO ARCADE EN DESARROLLO</span>
+            ><span data-i18n="heroEyebrow">CARRERAS ARCADE EN 3D</span>
           </p>
           <h1 id="hero-title">
             <span data-i18n="heroTitle1">Un mundo nuevo</span><br /><span
@@ -127,12 +137,12 @@
             >
           </h1>
           <p class="hero-description" data-i18n="heroDescription">
-            Tres vueltas, objetos en la pista y mucho por explorar. Estamos creando un juego de
-            carreras en el que cada escenario tendrá su propia personalidad.
+            Empieza aprendiendo a conducir en el Circuito Tutorial. Después podrás elegir entre
+            cuatro circuitos y jugar en solitario o con otra persona.
           </p>
           <div class="hero-actions">
-            <a class="button button-coral" href="#juego"
-              ><span data-i18n="discover">Descubre el juego</span
+            <a class="button button-coral" data-play="playNow" href="tutorial.html?lang=es"
+              ><span data-i18n="playNow">Jugar ahora</span
               ><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                 <path
                   d="M3 10h13m-5-5 5 5-5 5"
@@ -144,25 +154,28 @@
                 /></svg
             ></a>
             <a class="text-link" href="#mundos"
-              ><span data-i18n="exploreWorlds">Explora los mundos</span
+              ><span data-i18n="exploreWorlds">Elegir circuito</span
               ><span aria-hidden="true">↗</span></a
             >
+            <button type="button" class="text-link" data-skip-tutorial hidden>
+              <span data-i18n="skipTutorial">Saltar tutorial</span><span aria-hidden="true">↗</span>
+            </button>
           </div>
           <div class="hero-facts">
-            <span><strong>3</strong> <span data-i18n="laps">vueltas</span></span
+            <span><strong>1–3</strong> <span data-i18n="laps">vueltas</span></span
             ><span><strong>2</strong> <span data-i18n="players">jugadores</span></span
-            ><span class="fact-tag" data-i18n="manyWorlds">Mundos por imaginar</span>
+            ><span class="fact-tag" data-i18n="manyWorlds">4 circuitos</span>
           </div>
         </div>
         <figure class="hero-art">
           <div class="hero-image-wrap">
             <img
-              src="assets/coast.webp"
-              alt="Concepto de dos coches arcade en un circuito tropical junto al mar"
+              src="assets/costa-turbo.jpg"
+              alt="Un coche en el asfalto de Costa Turbo, entre palmeras y junto al agua"
               data-i18n-alt="coastAlt"
               fetchpriority="high"
-              width="1672"
-              height="941"
+              width="1440"
+              height="810"
             />
           </div>
           <div class="art-sticker">
@@ -171,7 +184,7 @@
           </div>
           <figcaption class="art-caption">
             <span class="small-flag" aria-hidden="true"></span
-            ><span data-i18n="conceptLabel">ARTE CONCEPTUAL · NO ES UNA CAPTURA DEL JUEGO</span>
+            ><span data-i18n="heroCaptureLabel">CAPTURA DE COSTA TURBO</span>
           </figcaption>
         </figure>
       </section>
@@ -180,13 +193,13 @@
         <div class="ribbon-track">
           <div class="ribbon-group">
             <div class="ribbon-unit">
-              <span>RACE CIRCUIT</span><span>✦</span><span data-i18n="ribbonLaps">3 VUELTAS</span
+              <span>RACE CIRCUIT</span><span>✦</span><span data-i18n="ribbonLaps">1–3 VUELTAS</span
               ><span>✦</span><span data-i18n="ribbonFun">BUENOS RATOS</span><span>✦</span>
             </div>
           </div>
           <div class="ribbon-group">
             <div class="ribbon-unit">
-              <span>RACE CIRCUIT</span><span>✦</span><span data-i18n="ribbonLaps">3 VUELTAS</span
+              <span>RACE CIRCUIT</span><span>✦</span><span data-i18n="ribbonLaps">1–3 VUELTAS</span
               ><span>✦</span><span data-i18n="ribbonFun">BUENOS RATOS</span><span>✦</span>
             </div>
           </div>
@@ -195,27 +208,25 @@
 
       <section class="game-section section-shell" id="juego" aria-labelledby="game-title">
         <div class="section-intro game-intro">
-          <p class="eyebrow" data-i18n="gameEyebrow">LA IDEA DEL JUEGO</p>
+          <p class="eyebrow" data-i18n="gameEyebrow">CÓMO SE JUEGA</p>
           <h2 id="game-title" data-i18n="gameTitle">
             Una carrera sencilla.<br />Un montón de posibilidades.
           </h2>
           <p data-i18n="gameDescription">
-            Sal desde la línea de salida, completa el circuito y cruza la meta después de tres
-            vueltas. El reto está en controlar las curvas y aprovechar lo que encuentres por el
-            camino.
+            Elige el coche y decide si prefieres un sprint de una vuelta o una carrera de dos o
+            tres. Aprovecha el nitro al salir de las curvas.
           </p>
           <span class="outlined-tag" data-i18n="plannedTag"
-            >Mecánicas previstas para el prototipo</span
+            >Cambio manual · 6 marchas</span
           >
         </div>
         <div class="race-rules">
           <article>
             <span class="rule-number">01</span>
             <div>
-              <h3 data-i18n="rule1Title">Tres vueltas a la meta</h3>
+              <h3 data-i18n="rule1Title">Pasa por cada control</h3>
               <p data-i18n="rule1Text">
-                Un circuito completo, tres veces. Mantente en la pista: salir al césped reducirá la
-                velocidad.
+                Cruza los controles en orden y en el sentido correcto para que cuente la vuelta.
               </p>
             </div>
           </article>
@@ -224,7 +235,7 @@
             <div>
               <h3 data-i18n="rule2Title">Tu mejor tiempo</h3>
               <p data-i18n="rule2Text">
-                En el modo individual, el cronómetro marcará el reto: superar tu propia marca.
+                Activa el fantasma personal para competir contra la grabación de tu mejor carrera.
               </p>
             </div>
           </article>
@@ -233,11 +244,148 @@
             <div>
               <h3 data-i18n="rule3Title">Un rival en la salida</h3>
               <p data-i18n="rule3Text">
-                Con dos jugadores, ganará quien termine primero las tres vueltas. Una animación
-                anunciará al ganador.
+                Compartid teclado y jugad a pantalla dividida. Gana quien complete primero las
+                vueltas elegidas.
               </p>
             </div>
           </article>
+        </div>
+      </section>
+
+      <section class="garage-section" id="garaje" aria-labelledby="garage-title">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="garageEyebrow">ELIGE TU MÁQUINA</p>
+              <h2 id="garage-title" data-i18n="garageTitle">Un garaje para probarlos todos.</h2>
+            </div>
+            <p data-i18n="garageIntro">
+              Explora los seis vehículos del juego, compara sus prestaciones y sal a probar el que
+              más encaje contigo.
+            </p>
+          </div>
+          <div class="garage-picker">
+            <button
+              type="button"
+              class="garage-step"
+              data-vehicle-step="-1"
+              data-i18n-aria="previousVehicle"
+              aria-label="Vehículo anterior"
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <div
+              class="garage-vehicles"
+              role="group"
+              data-i18n-aria="chooseVehicle"
+              aria-label="Elige un vehículo"
+            >
+              <button type="button" class="garage-vehicle is-active" data-vehicle="clasico" aria-pressed="true">
+                <span>01</span><strong data-i18n="clasico">Clásico</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="mustang" aria-pressed="false">
+                <span>02</span><strong data-i18n="mustang">Mustang</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="moto" aria-pressed="false">
+                <span>03</span><strong data-i18n="moto">Moto</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="monster" aria-pressed="false">
+                <span>04</span><strong data-i18n="monster">Monster Truck</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="retro" aria-pressed="false">
+                <span>05</span><strong data-i18n="retro">Retro</strong>
+              </button>
+              <button type="button" class="garage-vehicle" data-vehicle="deportivo" aria-pressed="false">
+                <span>06</span><strong data-i18n="deportivo">Deportivo</strong>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="garage-step"
+              data-vehicle-step="1"
+              data-i18n-aria="nextVehicle"
+              aria-label="Vehículo siguiente"
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+          <div class="garage-layout">
+            <div class="garage-stage">
+              <div class="garage-stage-hud" aria-hidden="true">
+                <span><i class="garage-stage-light"></i> RACE CIRCUIT / GARAGE</span>
+                <span>3D · INTERACTIVO</span>
+              </div>
+              <canvas
+                id="garage-canvas"
+                role="application"
+                tabindex="0"
+                aria-labelledby="garage-name"
+                aria-describedby="garage-drive-hint"
+                aria-label="Vista 3D del coche. Entra automáticamente al garaje al seleccionarlo. Usa WASD o las flechas para moverlo."
+                data-i18n-aria="garageCanvasLabel"
+              ></canvas>
+              <div class="garage-drive-panel">
+                <button id="garage-drive-toggle" class="garage-drive-toggle" type="button" aria-pressed="false">
+                  <span class="garage-drive-icon" aria-hidden="true">▶</span>
+                  <span data-i18n="garageDriveStart">Mover coche</span>
+                  <span data-i18n="garageDriveStop" hidden>Volver al expositor</span>
+                </button>
+                <p id="garage-drive-hint" class="garage-drive-hint" data-i18n="garageDriveHint">
+                  W / ↑ acelera · S / ↓ marcha atrás · A D / ← → giran · Esc vuelve
+                </p>
+              </div>
+              <div
+                class="garage-touch-controls"
+                role="group"
+                data-i18n-aria="garageTouchControls"
+                aria-label="Controles táctiles de conducción"
+              >
+                <button type="button" data-garage-control="adelante" data-i18n-aria="driveForward" aria-label="Avanzar">↑</button>
+                <button type="button" data-garage-control="izquierda" data-i18n-aria="driveLeft" aria-label="Girar a la izquierda">←</button>
+                <button type="button" data-garage-control="atras" data-i18n-aria="driveReverse" aria-label="Marcha atrás">↓</button>
+                <button type="button" data-garage-control="derecha" data-i18n-aria="driveRight" aria-label="Girar a la derecha">→</button>
+              </div>
+              <p id="garage-status" class="garage-status" role="status" data-i18n="loadingVehicle" hidden>
+                Cargando vehículo…
+              </p>
+            </div>
+            <div class="garage-details">
+              <div class="garage-vehicle-heading">
+                <span data-i18n="garageSelectionLabel">CONFIGURACIÓN DE VEHÍCULO</span>
+                <span id="garage-count">01 / 06</span>
+                <h3 id="garage-name">Clásico</h3>
+              </div>
+              <div class="garage-stats-heading">
+                <span data-i18n="garageTelemetryLabel">DATOS DE RENDIMIENTO</span>
+                <span data-i18n="garageLiveLabel">FICHA TÉCNICA</span>
+              </div>
+              <dl class="garage-stats" data-i18n-aria="garageStats" aria-label="Prestaciones del vehículo">
+                <div>
+                  <dt data-i18n="garageSpeed">Velocidad punta</dt><dd id="garage-speed"></dd>
+                  <span class="garage-meter" id="garage-speed-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageAcceleration">Aceleración</dt><dd id="garage-acceleration"></dd>
+                  <span class="garage-meter" id="garage-acceleration-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageBraking">Frenada</dt><dd id="garage-braking"></dd>
+                  <span class="garage-meter" id="garage-braking-meter" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <dt data-i18n="garageHandling">Giro máximo</dt><dd id="garage-handling"></dd>
+                  <span class="garage-meter" id="garage-handling-meter" aria-hidden="true"></span>
+                </div>
+              </dl>
+              <a
+                id="garage-test"
+                class="button button-coral garage-test"
+                href="jugar.html?lang=es&amp;modo=1&amp;pista=costa-turbo&amp;coche1=clasico"
+              >
+                <span data-i18n="testVehicle">Probar este vehículo</span><span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -250,33 +398,64 @@
         <div class="section-shell">
           <div class="section-heading">
             <div>
-              <p class="eyebrow" data-i18n="worldEyebrow">UN CIRCUITO, DIFERENTES UNIVERSOS</p>
-              <h2 id="worlds-title" data-i18n="worldTitle">¿Dónde será la próxima carrera?</h2>
+              <p class="eyebrow" data-i18n="worldEyebrow">CUATRO CIRCUITOS</p>
+              <h2 id="worlds-title" data-i18n="worldTitle">Empieza por el Circuito Tutorial</h2>
             </div>
-            <p data-i18n="worldIntro">
-              Estos son tres ambientes que imaginamos para el juego. Son propuestas visuales para
-              explorar, no niveles terminados.
+            <p id="world-intro" data-i18n="worldIntro">
+              Aprende primero los controles en el Circuito Tutorial; después podrás elegir
+              cualquier circuito.
             </p>
+          </div>
+          <div class="tutorial-gate" id="tutorial-gate" role="status" hidden>
+            <p id="tutorial-gate-message"></p>
+            <button type="button" class="text-link" data-skip-tutorial>
+              <span data-i18n="skipTutorial">Saltar tutorial</span><span aria-hidden="true">↗</span>
+            </button>
           </div>
           <div class="world-explorer">
             <div
               class="world-selectors"
               role="tablist"
               data-i18n-aria="chooseWorld"
-              aria-label="Elige un escenario"
+              aria-label="Elige un circuito"
             >
               <button
                 type="button"
-                id="tab-coast"
+                id="tab-tutorial"
                 class="world-tab is-active"
-                data-world="coast"
+                data-world="tutorial"
                 role="tab"
                 aria-selected="true"
                 aria-controls="world-panel"
               >
-                <img src="assets/coast.webp" alt="" width="140" height="100" loading="lazy" /><span
+                <img
+                  src="assets/circuito-tutorial.svg"
+                  alt=""
+                  width="140"
+                  height="100"
+                  loading="lazy"
+                /><span class="world-tab-copy"
+                  ><small data-i18n="world4Type">01 / TUTORIAL</small
+                  ><strong data-i18n="world4Name">Circuito Tutorial</strong
+                  ><span data-i18n="world4Short"
+                    >Aprende a conducir con consejos en plena carrera.</span
+                  ></span
+                ><span class="tab-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button
+                type="button"
+                id="tab-coast"
+                class="world-tab"
+                data-world="coast"
+                hidden
+                role="tab"
+                aria-selected="false"
+                aria-controls="world-panel"
+                tabindex="-1"
+              >
+                <img src="assets/costa-turbo.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world1Type">01 / TROPICAL</small
+                  ><small data-i18n="world1Type">02 / TROPICAL</small
                   ><strong data-i18n="world1Name">Costa Turbo</strong
                   ><span data-i18n="world1Short">Sol, palmeras y curvas junto al mar.</span></span
                 ><span class="tab-arrow" aria-hidden="true">↗</span>
@@ -286,14 +465,15 @@
                 id="tab-neon"
                 class="world-tab"
                 data-world="neon"
+                hidden
                 role="tab"
                 aria-selected="false"
                 aria-controls="world-panel"
                 tabindex="-1"
               >
-                <img src="assets/neon.webp" alt="" width="140" height="100" loading="lazy" /><span
+                <img src="assets/ciudad-neon.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world2Type">02 / NOCTURNO</small
+                  ><small data-i18n="world2Type">03 / NOCTURNO</small
                   ><strong data-i18n="world2Name">Ciudad Neón</strong
                   ><span data-i18n="world2Short">Una ciudad que ilumina cada curva.</span></span
                 ><span class="tab-arrow" aria-hidden="true">↗</span>
@@ -303,14 +483,15 @@
                 id="tab-alpine"
                 class="world-tab"
                 data-world="alpine"
+                hidden
                 role="tab"
                 aria-selected="false"
                 aria-controls="world-panel"
                 tabindex="-1"
               >
-                <img src="assets/alpine.webp" alt="" width="140" height="100" loading="lazy" /><span
+                <img src="assets/cumbre-helada.jpg" alt="" width="140" height="100" loading="lazy" /><span
                   class="world-tab-copy"
-                  ><small data-i18n="world3Type">03 / MONTAÑA</small
+                  ><small data-i18n="world3Type">04 / MONTAÑA</small
                   ><strong data-i18n="world3Name">Cumbre Helada</strong
                   ><span data-i18n="world3Short"
                     >Aire fresco y carreteras entre montañas.</span
@@ -322,71 +503,83 @@
               class="world-panel"
               id="world-panel"
               role="tabpanel"
-              aria-labelledby="tab-coast"
+              aria-labelledby="tab-tutorial"
               tabindex="0"
             >
               <img
                 id="world-image"
-                src="assets/coast.webp"
-                alt="Concepto de dos coches arcade en un circuito tropical junto al mar"
-                width="1672"
-                height="941"
+                src="assets/circuito-tutorial.svg"
+                alt="Ilustración del Circuito Tutorial con una pista, zonas de nitro, obstáculos y placas de hielo"
+                width="1440"
+                height="810"
                 loading="lazy"
               />
               <div class="world-image-shade"></div>
-              <span class="concept-badge" data-i18n="conceptShort">Concepto visual</span>
+              <span class="concept-badge" id="world-badge">Ilustración del circuito</span>
+              <a class="button button-yellow world-play" data-play="raceHere" href="tutorial.html?lang=es">
+                <span data-i18n="raceHere">Correr aquí</span><span aria-hidden="true">→</span>
+              </a>
               <div class="world-info">
                 <span class="world-index" id="world-index">01</span>
                 <div>
-                  <h3 id="world-name">Costa Turbo</h3>
+                  <h3 id="world-name">Circuito Tutorial</h3>
                   <p id="world-description">
-                    Un circuito costero entre palmeras, agua turquesa y curvas llenas de color.
+                    Practica aceleración, curvas, frenada, nitro y hielo con pausas guiadas y cambios automáticos.
                   </p>
                 </div>
               </div>
             </div>
           </div>
-          <p class="concept-note" data-i18n="conceptNote">
-            Imágenes conceptuales creadas con IA para comunicar la dirección artística. Los modelos
-            y escenarios del juego se construirán en Blender.
-          </p>
         </div>
       </section>
 
       <section class="objects-section section-shell" aria-labelledby="objects-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow" data-i18n="objectsEyebrow">ALGO MÁS QUE ACELERAR</p>
-            <h2 id="objects-title" data-i18n="objectsTitle">La pista también juega.</h2>
+            <p class="eyebrow" data-i18n="objectsEyebrow">MODELOS Y OBJETOS DE PISTA</p>
+            <h2 id="objects-title" data-i18n="objectsTitle">Cada pieza cumple una función.</h2>
           </div>
           <p data-i18n="objectsIntro">
-            Pensamos en objetos fáciles de reconocer que hagan cada vuelta diferente. Estos efectos
-            todavía son propuestas de diseño.
+            La zona de nitro usa un modelo GLB. Las rocas y los plátanos se generan con geometría de
+            Three.js y también cambian la carrera.
           </p>
         </div>
         <div class="object-list">
-          <article class="object-item banana-item">
-            <div class="object-icon" aria-hidden="true">🍌</div>
-            <span class="object-type" data-i18n="obstacle">OBSTÁCULO</span>
-            <h3 data-i18n="bananaName">Plátano</h3>
-            <p data-i18n="bananaText">
-              Podría hacer resbalar al coche y dificultar el control durante un momento.
-            </p>
-          </article>
-          <article class="object-item rock-item">
-            <div class="object-icon" aria-hidden="true">🪨</div>
-            <span class="object-type" data-i18n="obstacle">OBSTÁCULO</span>
-            <h3 data-i18n="rockName">Roca</h3>
-            <p data-i18n="rockText">
-              Un obstáculo que reduciría la velocidad al chocar. Mejor encontrar otra trayectoria.
-            </p>
-          </article>
           <article class="object-item turbo-item">
             <div class="object-icon" aria-hidden="true">⚡</div>
-            <span class="object-type" data-i18n="boost">IMPULSO</span>
-            <h3 data-i18n="turboName">Turbo</h3>
-            <p data-i18n="turboText">
-              Un aumento temporal de velocidad para darle un poco más de emoción a la carrera.
+            <span class="object-type" data-i18n="nitroModelType">GLB · IMPULSO</span>
+            <h3 data-i18n="nitroName">Zona de nitro</h3>
+            <span class="object-file">nitro.glb</span>
+            <p data-i18n="nitroModelText">
+              Al cruzarla en movimiento sobre asfalto, aumenta durante 3 s la velocidad máxima un
+              35 % y multiplica por 2,5 la aceleración. Se recarga en 6 s.
+            </p>
+          </article>
+          <article class="object-item rock-item has-variants">
+            <div class="rock-variants">
+              <span class="rock-variant">
+                <span class="rock-variant-icon" aria-hidden="true">🪨</span>
+                <strong data-i18n="rockNormalName">Normal</strong>
+              </span>
+              <span class="rock-variant">
+                <span class="rock-variant-icon" aria-hidden="true">🧊</span>
+                <strong data-i18n="rockIceName">Helada</strong>
+              </span>
+            </div>
+            <span class="object-type" data-i18n="proceduralType">OBJETO 3D · NO GLB</span>
+            <h3 data-i18n="rockVariantsName">Dos tipos de roca</h3>
+            <p data-i18n="rockText">
+              La normal es de piedra; la variante helada lleva cristales y nieve. Ambas aturden el
+              coche 1,5 s y cancelan el derrape y el nitro.
+            </p>
+          </article>
+          <article class="object-item banana-item">
+            <div class="object-icon" aria-hidden="true">🍌</div>
+            <span class="object-type" data-i18n="proceduralType">OBJETO 3D · NO GLB</span>
+            <h3 data-i18n="bananaName">Plátano</h3>
+            <p data-i18n="bananaText">
+              Se genera con geometría de Three.js. Reduce la velocidad al 45 %, provoca un trompo
+              de 1,2 s y reaparece tras 10 s.
             </p>
           </article>
         </div>
@@ -394,24 +587,25 @@
 
       <section
         class="controls-section"
+        id="controls-section"
+        hidden
         aria-labelledby="controls-title"
         data-background-scene="alpine"
       >
         <div class="section-shell controls-layout">
           <div class="section-intro">
-            <p class="eyebrow" data-i18n="controlsEyebrow">CÓMO SE JUGARÁ</p>
+            <p class="eyebrow" data-i18n="controlsEyebrow">CONTROLES</p>
             <h2 id="controls-title" data-i18n="controlsTitle">
               Al volante,<br />sin complicaciones.
             </h2>
             <p data-i18n="controlsDescription">
-              Acelera progresivamente, frena hasta detenerte y sigue pulsando para dar marcha atrás.
-              La cámara seguirá al coche desde detrás para ver lo que viene.
+              Acelera, frena y mantén pulsado el freno para ir marcha atrás. La dirección se
+              suaviza a alta velocidad.
             </p>
             <div class="camera-note">
               <span aria-hidden="true">↗</span>
               <p data-i18n="cameraText">
-                Cámara prevista: gran angular, a unos 4 metros del coche y con un ángulo aproximado
-                de 60°.
+                Cámara de seguimiento para cada jugador, más amplia durante el nitro.
               </p>
             </div>
           </div>
@@ -420,7 +614,7 @@
               class="mode-switch"
               role="group"
               data-i18n-aria="chooseMode"
-              aria-label="Explorar los controles"
+              aria-label="Elige el número de jugadores"
             >
               <button
                 type="button"
@@ -435,7 +629,7 @@
               </button>
             </div>
             <p class="control-mode-description" id="mode-description">
-              Contra tu marca personal. Controles previstos: WASD o las flechas.
+              Compite contra tu récord con WASD o las flechas. F te recoloca en el último control.
             </p>
             <div class="keyboard-layout">
               <div class="keyboard-group">
@@ -455,11 +649,21 @@
               <span><b>W / ↑</b><span data-i18n="accelerate">Acelerar</span></span
               ><span><b>S / ↓</b><span data-i18n="brake">Frenar / marcha atrás</span></span
               ><span><b>A D / ← →</b><span data-i18n="turn">Girar</span></span>
+              <span><b>Q E / K L</b><span data-i18n="gears">Bajar / subir marcha</span></span>
+              <span><b>Shift</b><span data-i18n="drift">Derrapar</span></span>
             </div>
             <small class="control-footnote" data-i18n="controlNote"
-              >Esquema de controles propuesto. La experiencia de dos jugadores está pensada para
-              compartir teclado.</small
+              >P o Esc pausa. R reinicia la carrera. F recoloca a J1 y Enter a J2.</small
             >
+            <a
+              id="mode-play"
+              class="button button-coral control-launch"
+              data-play="modeLaunch"
+              href="jugar.html?lang=es&amp;modo=1&amp;pista=costa-turbo"
+            >
+              <span id="mode-play-label">Empezar contrarreloj</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </section>
@@ -471,47 +675,53 @@
             <h2 id="team-title" data-i18n="teamTitle">Tres compañeros.<br />Una idea en marcha.</h2>
           </div>
           <p data-i18n="teamIntro">
-            Somos Ian, Eric y Wassim. Estamos dando forma a Race Circuit, desde esta web hasta los
-            primeros prototipos de un coche y un circuito.
+            Somos Ian, Eric y Wassim. Hemos creado los coches y los circuitos de Race Circuit en
+            Blender.
           </p>
         </div>
         <div class="team-roster">
           <article>
-            <div class="team-avatar avatar-coral" aria-hidden="true">IC</div>
+            <div class="team-avatar avatar-coral" aria-hidden="true">
+              <img src="assets/casco-ian.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">01</span>
               <h3>Ian Castillo</h3>
-              <p data-i18n="ianRole">Web del proyecto</p>
+              <p data-i18n="ianRole">J1</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
           <article>
-            <div class="team-avatar avatar-teal" aria-hidden="true">EA</div>
+            <div class="team-avatar avatar-teal" aria-hidden="true">
+              <img src="assets/casco-eric.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">02</span>
-              <h3>Eric Abidal</h3>
-              <p data-i18n="teamRole">Equipo del proyecto</p>
+              <h3>Eric Abellan</h3>
+              <p data-i18n="ericRole">J2</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
           <article>
-            <div class="team-avatar avatar-lilac" aria-hidden="true">WA</div>
+            <div class="team-avatar avatar-lilac" aria-hidden="true">
+              <img src="assets/casco-wassim.svg" alt="" />
+            </div>
             <div>
               <span class="team-number">03</span>
               <h3>Wassim Akka</h3>
-              <p data-i18n="teamRole">Equipo del proyecto</p>
+              <p data-i18n="wassimRole">J3</p>
             </div>
-            <span class="roster-mark" aria-hidden="true">✦</span>
+            <span class="roster-mark" aria-hidden="true"></span>
           </article>
         </div>
         <div class="development-note">
           <div>
             <span class="status-dot"></span
-            ><strong data-i18n="developmentTitle">Estamos en la fase de prototipo.</strong>
+            ><strong data-i18n="developmentTitle">Del modelado a la carrera</strong>
           </div>
           <p data-i18n="developmentText">
-            Creamos los modelos en Blender y queremos darles vida con Three.js. El siguiente paso
-            será probar la conducción y construir la primera versión jugable.
+            Three.js dibuja los circuitos en el navegador y Rapier calcula las colisiones. También
+            puedes correr en el Prototipo nostálgico desde el menú.
           </p>
         </div>
       </section>
@@ -521,23 +731,45 @@
           <div class="play-flag" aria-hidden="true"></div>
           <p class="eyebrow" data-i18n="playEyebrow">LA PRÓXIMA PARADA</p>
           <h2 id="play-title" data-i18n="playTitle">Nos vemos en<br />la línea de salida.</h2>
-          <p data-i18n="playDescription">
-            Prueba el prototipo jugable: tres vueltas, controles obligatorios, nitro y obstáculos.
-            Elige contrarreloj o dos jugadores en el mismo ordenador.
+          <p id="play-description" data-i18n="playDescription">
+            Jugar ahora abre primero el tutorial guiado. Completa sus lecciones para desbloquear
+            los demás circuitos y modos.
           </p>
-          <a id="play-link" class="button button-yellow" href="jugar.html?lang=es"
+          <a id="play-link" class="button button-yellow" data-play="playNow" href="tutorial.html?lang=es"
             ><span data-i18n="playNow">Jugar ahora</span
             ><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
               <path d="m7 4 9 6-9 6Z" fill="currentColor" /></svg></a
           ><span class="play-note" data-i18n="playNote"
-            >Prototipo jugable · Multijugador local · Teclado</span
+            >1–2 jugadores locales · Teclado</span
           >
         </div>
+      </section>
+      <section class="section-shell feedback-section" aria-labelledby="feedback-title">
+        <details class="development-note">
+          <summary><strong id="feedback-title" data-i18n="feedbackTitle">Opiniones y sugerencias</strong></summary>
+          <form action="https://github.com/IanCastillo19/Race-Circuit/issues/new" method="get"
+            target="_blank" rel="noopener" aria-describedby="feedback-note">
+            <label>
+              <span data-i18n="feedbackSubject">Asunto</span>
+              <input name="title" type="text" required maxlength="100" />
+            </label>
+            <label>
+              <span data-i18n="feedbackMessage">Tu comentario</span>
+              <textarea name="body" rows="4" required maxlength="1500"></textarea>
+            </label>
+            <p id="feedback-note" data-i18n="feedbackNote">
+              Se abre un borrador en GitHub. Necesitas una cuenta para publicarlo y el comentario será público.
+            </p>
+            <button type="submit" class="button button-coral" data-i18n="feedbackSubmit">
+              Revisar en GitHub
+            </button>
+          </form>
+        </details>
       </section>
     </main>
     <footer class="site-footer section-shell">
       <a class="brand footer-brand" href="#inicio">RACE<span class="brand-second">CIRCUIT</span></a>
-      <p data-i18n="footerText">Un proyecto de Ian Castillo, Eric Abidal y Wassim Akka.</p>
+      <p data-i18n="footerText">Un proyecto de Ian Castillo, Eric Abellan y Wassim Akka.</p>
       <a href="#inicio" class="back-top"
         ><span data-i18n="backTop">Volver arriba</span><span aria-hidden="true">↑</span></a
       >
