@@ -117,9 +117,9 @@ export const COCHES = {
   clasico: {
     conduccion: CONFIG.conduccion,
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
+      muestra: './assets/sounds/engines/clasico.wav',
       tono: 1,
-      volumen: 0.92,
+      volumen: 0.81,
     },
     masa: 1000,
     modelos: {
@@ -139,9 +139,9 @@ export const COCHES = {
   mustang: {
     conduccion: prestaciones(132, 3.35, 5.7, 28),
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/mizanstock-lamborghini-aventador-svj-racing-sound-effect-161994.mp3',
-      tono: 0.76,
-      volumen: 1.1,
+      muestra: './assets/sounds/engines/mustang.wav',
+      tono: 0.96,
+      volumen: 0.88,
     },
     masa: 1500,
     modelos: {
@@ -171,9 +171,9 @@ export const COCHES = {
     ...vehiculoGLB('Moto', 2.45, 0, true),
     conduccion: prestaciones(144, 5.2, 6.6, 15, 12),
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/lesiakower-high-speed-motorcycle-fly-by-484814.mp3',
-      tono: 1.42,
-      volumen: 0.9,
+      muestra: './assets/sounds/engines/moto.wav',
+      tono: 1.09,
+      volumen: 0.72,
     },
     masa: 240,
     inclinacionMaxima: 0.30,
@@ -191,9 +191,9 @@ export const COCHES = {
     ...vehiculoGLB('Monster_Truck', 5.05, 0),
     conduccion: prestaciones(105, 3.9, 5.3, 25, 6),
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
-      tono: 0.58,
-      volumen: 1.14,
+      muestra: './assets/sounds/engines/monster.wav',
+      tono: 0.9,
+      volumen: 0.91,
     },
     masa: 2400,
     camara: { ...CONFIG.camara, distancia: 14.5, altura: 7.8 },
@@ -211,9 +211,9 @@ export const COCHES = {
     ...vehiculoGLB('Retro', 4.55, 0),
     conduccion: prestaciones(112, 2.75, 6.3, 32, 8),
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/dragon-studio-car-engine-roaring-376881.mp3',
-      tono: 1.08,
-      volumen: 0.9,
+      muestra: './assets/sounds/engines/retro.wav',
+      tono: 0.94,
+      volumen: 0.78,
     },
     masa: 1150,
     materialPintura: /^Pintura$/,
@@ -229,9 +229,9 @@ export const COCHES = {
     ...vehiculoGLB('Deportivo', 4.45, 0),
     conduccion: prestaciones(155, 4.35, 8.2, 26, 10),
     sonidoMotor: {
-      muestra: 'assets/sounds/engines/chrysalyn-sports-car-acceleration-and-driving-away-562433.mp3',
-      tono: 1.24,
-      volumen: 1.02,
+      muestra: './assets/sounds/engines/deportivo.wav',
+      tono: 1.04,
+      volumen: 0.79,
     },
     masa: 1280,
     materialPintura: /^Pintura_azul$/,

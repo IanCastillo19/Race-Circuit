@@ -682,10 +682,17 @@ function pintarFantasma() {
   cocheFantasma.posicionado = true;
 }
 
-async function iniciarPartida() {
+function prepararSonidoCarrera() {
+  audio.activar(opciones.sonido).then((disponible) => {
+    if (opciones.sonido && !disponible) mensaje(ui.t.noSonido);
+  });
+}
+
+function iniciarPartida() {
   if (!listo || iniciando || bloquearSalidaLocal(jugadores, partida.fase)) return;
   iniciando = true;
   detenerRadioMenu();
+  audio.detener();
   for (const id of ['empezar', 'revancha', 'reiniciar']) $(id).disabled = true;
   try {
     leerOpciones();
@@ -732,8 +739,7 @@ async function iniciarPartida() {
     for (const t of aceleradoresPulsados) comprobarSalida(t);
     redimensionar();
     $('escena').focus({ preventScroll: true });
-    if (opciones.sonido && !(await audio.activar(true))) mensaje(ui.t.noSonido);
-    else if (!opciones.sonido) audio.activar(false);
+    if (!modoTutorial) prepararSonidoCarrera();
     if (partida.fase === 'cuenta') {
       if (partida.cuenta <= 0) salida();
       pintarPantallas();
@@ -779,6 +785,7 @@ function continuar() {
   ultimoInstante = undefined;
   teclas.clear();
   $('escena').focus({ preventScroll: true });
+  prepararSonidoCarrera();
   pintarPantallas();
 }
 function continuarTutorial() {
@@ -880,7 +887,7 @@ function volverMenu() {
   if (orbit) orbit.enabled = false;
   teclas.clear();
   $('mensaje').textContent = '';
-  audio.actualizar([], false);
+  audio.detener();
   pintarPantallas();
   reproducirRadioMenu();
 }
@@ -1208,7 +1215,7 @@ function actualizarVisuales(dt) {
   nitroVisual?.actualizar({ zonas: compartidas });
   senales?.actualizar(jugadores.filter((j) => j.carrera.fase !== 'terminada'));
   ui.pintar(jugadores);
-  audio.actualizar(jugadores, partida.fase === 'corriendo');
+  audio.actualizar(jugadores, ['cuenta', 'corriendo'].includes(partida.fase));
 }
 function cuadro(delta) {
   if (!listo) return;
@@ -1477,11 +1484,11 @@ function enlazar() {
     const b = e.target.closest('[data-jugador]');
     if (b) recuperar(Number(b.dataset.jugador));
   });
-  $('audio').addEventListener('click', async () => {
+  $('audio').addEventListener('click', () => {
     opciones.sonido = !opciones.sonido;
     $('sonido').checked = opciones.sonido;
     guardarOpciones();
-    if (!(await audio.activar(opciones.sonido))) mensaje(ui.t.noSonido);
+    prepararSonidoCarrera();
     pintarPantallas();
   });
   $('radio-control').addEventListener('click', async () => {
@@ -1798,7 +1805,7 @@ async function inicializar() {
     pintarExpositor();
     fisica = mundoFisico;
     await seleccionarPista();
-    if (modoTutorial) await iniciarPartida();
+    if (modoTutorial) iniciarPartida();
   } catch (error) {
     mostrarErrorCarga(error);
   }

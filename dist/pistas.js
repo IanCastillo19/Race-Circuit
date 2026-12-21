@@ -238,7 +238,7 @@ export const PISTAS = {
     },
   },
   'circuito-tutorial': {
-    modelo: './Circuito_Tutorial.glb',
+    modelo: './assets/Modelos/Circuito_Tutorial.glb',
     ocultar: /^Turbo_[1-4]$/,
     cesped: {
       ...CONFIG.cesped,
