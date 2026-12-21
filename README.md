@@ -29,6 +29,8 @@ Al seleccionar una pista, el menú muestra su descripción, el recuento de contr
 
 Al entrar por primera vez, solo aparece el Circuito Tutorial y los modos de juego quedan bloqueados. «Jugar ahora» abre `dist/tutorial.html`; la carrera empieza automáticamente pausada en la primera instrucción, con un jugador, el coche Clásico y cambios automáticos. Completa las lecciones y los consejos de pista para desbloquear los otros circuitos y modos. También puedes omitir el tutorial desde la portada; una advertencia explica que así no aprenderás los controles. El acceso se guarda en el navegador.
 
+Si acabas la vuelta guiada con algún consejo pendiente, los resultados indican qué falta y permiten seguir practicando con las lecciones ya superadas. La sección «Opiniones y sugerencias» de la portada prepara un borrador de incidencia en el GitHub del proyecto.
+
 ## Ejecutar
 
 Sirve la carpeta del proyecto con Live Server y abre `dist/index.html`; también puedes abrir `dist/jugar.html` directamente. Otra opción desde la raíz del repositorio es `py -m http.server 8000` y después `http://localhost:8000/dist/index.html`. El juego carga módulos JavaScript, Three.js, Rapier y recursos locales desde `dist/`; utiliza un servidor HTTP local, no `file://`. No requiere instalar paquetes npm para jugar.

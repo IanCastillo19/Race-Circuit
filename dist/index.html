@@ -744,6 +744,28 @@
           >
         </div>
       </section>
+      <section class="section-shell feedback-section" aria-labelledby="feedback-title">
+        <details class="development-note">
+          <summary><strong id="feedback-title" data-i18n="feedbackTitle">Opiniones y sugerencias</strong></summary>
+          <form action="https://github.com/IanCastillo19/Race-Circuit/issues/new" method="get"
+            target="_blank" rel="noopener" aria-describedby="feedback-note">
+            <label>
+              <span data-i18n="feedbackSubject">Asunto</span>
+              <input name="title" type="text" required maxlength="100" />
+            </label>
+            <label>
+              <span data-i18n="feedbackMessage">Tu comentario</span>
+              <textarea name="body" rows="4" required maxlength="1500"></textarea>
+            </label>
+            <p id="feedback-note" data-i18n="feedbackNote">
+              Se abre un borrador en GitHub. Necesitas una cuenta para publicarlo y el comentario será público.
+            </p>
+            <button type="submit" class="button button-coral" data-i18n="feedbackSubmit">
+              Revisar en GitHub
+            </button>
+          </form>
+        </details>
+      </section>
     </main>
     <footer class="site-footer section-shell">
       <a class="brand footer-brand" href="#inicio">RACE<span class="brand-second">CIRCUIT</span></a>

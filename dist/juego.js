@@ -270,6 +270,7 @@ function detenerRadioMenu() {
   pintarRadio();
 }
 function guardarOpciones() {
+  if (modoTutorial) return;
   try {
     localStorage.setItem('race-circuit-ajustes-v2', JSON.stringify({ ...opciones, vueltasPorPista }));
     localStorage.setItem('race-circuit-language', opciones.idioma);
@@ -690,6 +691,7 @@ function prepararSonidoCarrera() {
 
 function iniciarPartida() {
   if (!listo || iniciando || bloquearSalidaLocal(jugadores, partida.fase)) return;
+  const retomarTutorial = modoTutorial && partida.fase === 'resultado' && tutorialGuiaActiva;
   iniciando = true;
   detenerRadioMenu();
   audio.detener();
@@ -716,16 +718,18 @@ function iniciarPartida() {
     segundoCuenta = 0;
     recordAnterior = leerRecord(pistaActiva.trazado);
     nuevoRecord = false;
-    tutorialPaso = modoTutorial ? 0 : -1;
-    tutorialGuiaActiva = modoTutorial;
+    if (!retomarTutorial) {
+      tutorialPaso = modoTutorial ? 0 : -1;
+      tutorialGuiaActiva = modoTutorial;
+      tutorialConsejoFinalVisto = false;
+      tutorialAvisosPendientes = [];
+      tutorialAvisosProgramados = new Set();
+      tutorialAvisosMostrados = new Set();
+    }
     tutorialEsperandoAccion = false;
     tutorialAccionPendiente = false;
     tutorialDemoraPausa = 0;
     tutorialAvisoActual = null;
-    tutorialConsejoFinalVisto = false;
-    tutorialAvisosPendientes = [];
-    tutorialAvisosProgramados = new Set();
-    tutorialAvisosMostrados = new Set();
     document.querySelector('.resultado-tarjeta').classList.remove('ganador');
     objetos.grupo.visible = opciones.objetos;
     fisica.activarObjetos(opciones.objetos);
@@ -761,7 +765,7 @@ function salida() {
   jugadores.forEach((j) => iniciarCarrera(j.carrera));
   audio.efecto('salida');
   mensaje(ui.t.juega);
-  if (modoTutorial && tutorialGuiaActiva) {
+  if (tutorialGuiaActiva && !tutorialConsejoFinalVisto) {
     pausar();
   } else {
     pintarPantallas();
@@ -792,6 +796,7 @@ function continuarTutorial() {
   if (partida.fase !== 'pausa') return;
   if (modoTutorial && tutorialGuiaActiva) {
     if (tutorialAvisoActual) {
+      tutorialAvisosMostrados.add(tutorialAvisoActual);
       tutorialAvisoActual = null;
       terminarSiTutorialCompleto();
       continuar();
@@ -843,7 +848,6 @@ function mostrarAvisoTutorialPendiente(dt = 0) {
   if (siguiente.demora > 0 || tutorialAccionPendiente) return;
   tutorialAvisosPendientes.shift();
   tutorialAvisoActual = siguiente.clave;
-  tutorialAvisosMostrados.add(siguiente.clave);
   pausar();
 }
 function terminarSiTutorialCompleto() {
@@ -870,6 +874,13 @@ function alternarPausa() {
 }
 function volverMenu() {
   if (bloquearSalidaLocal(jugadores, partida.fase)) return;
+  if (modoTutorial) {
+    const pagina = tutorialGuiaActiva ? './index.html' : './jugar.html';
+    const destino = new URL(pagina, location.href);
+    destino.searchParams.set('lang', opciones.idioma);
+    location.assign(destino);
+    return;
+  }
   limpiarFantasma();
   salidaPrueba = null;
   partida.fase = 'menu';
@@ -1128,7 +1139,6 @@ function paso(dt) {
       pausar();
     }
   }
-  mostrarAvisoTutorialPendiente(dt);
   if (localesFinalizados(jugadores)) {
     const ganador = resolverGanador(jugadores);
     partida.ganador = ganador;
@@ -1154,6 +1164,8 @@ function paso(dt) {
     audio.efecto('victoria');
     mostrarResultados();
     pintarPantallas();
+  } else {
+    mostrarAvisoTutorialPendiente(dt);
   }
 }
 
@@ -1378,9 +1390,21 @@ function mostrarResultados() {
     ? partida.ganador === 'empate' ? t.empate : t.gana + ' J' + partida.ganador
     : t.completada;
   $('pista-resultado').textContent = nombrePista();
-  const resumen = multi
-    ? ''
-    : modoTutorial ? t.tutorialResumen : !comparacion ? t.entrenamiento : nuevoRecord ? t.nuevoRecord : '';
+  let resumen = multi ? '' : !comparacion ? t.entrenamiento : nuevoRecord ? t.nuevoRecord : '';
+  let claveRevancha = 'otraCarrera';
+  if (modoTutorial && tutorialGuiaActiva) {
+    const pendientes = avisosTutorial
+      .filter((clave) => !tutorialAvisosMostrados.has(clave))
+      .map((clave) => t.tutorialObjetivos[clave]);
+    if (!tutorialConsejoFinalVisto) pendientes.unshift(t.tutorialPasos[tutorialPaso].titulo);
+    const lista = new Intl.ListFormat(opciones.idioma).format(pendientes);
+    resumen = t.tutorialPendientes.replace('{lista}', lista);
+    claveRevancha = 'tutorialRetomar';
+  } else if (modoTutorial) {
+    resumen = t.tutorialCompletado;
+  }
+  $('revancha').dataset.i18n = claveRevancha;
+  $('revancha').textContent = t[claveRevancha];
   estado.replaceChildren();
   if (resumen) estado.append(resumen);
   if (diferencia !== null) {
@@ -1540,7 +1564,6 @@ function enlazar() {
     }
     if (e.target.matches('input,textarea,select,[contenteditable=true]')) return;
     if (
-      partida.fase === 'menu' &&
       e.target.closest('button,a,summary') &&
       ['Space', 'Enter'].includes(e.code)
     ) return;
